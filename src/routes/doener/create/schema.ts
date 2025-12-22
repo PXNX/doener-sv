@@ -32,6 +32,10 @@ export const createDoenerReviewSchema = v.object({
 	),
 
 	// Bread criteria
+	breadShape: v.pipe(
+		v.string('Bread shape is required'),
+		v.picklist(['triangular', 'circular', 'long'], 'Please select bread shape')
+	),
 	breadHasSesame: v.boolean(),
 	breadFluffyInside: v.boolean(),
 	breadCrispyOutside: v.boolean(),
@@ -50,11 +54,16 @@ export const createDoenerReviewSchema = v.object({
 		v.picklist(['pure', 'seasoned', 'phosphate'], 'Please select seasoning level')
 	),
 
-	// Toppings & spice
-	hasOnions: v.boolean(),
-	spiceLevel: v.pipe(
-		v.string('Spice level is required'),
-		v.picklist(['mild', 'spicy'], 'Please select spice level')
+	// Toppings
+	hasOnions: v.pipe(
+		v.string('Onion preference is required'),
+		v.picklist(['none', 'mild', 'spicy'], 'Please select onion preference')
+	),
+
+	// Kraut (sauerkraut/fermented cabbage)
+	krautLevel: v.pipe(
+		v.string('Kraut preference is required'),
+		v.picklist(['none', 'mild', 'sour'], 'Please select kraut preference')
 	),
 
 	// Sauces
