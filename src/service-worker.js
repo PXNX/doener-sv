@@ -1,12 +1,15 @@
 /// <reference types="@sveltejs/kit" />
-import { build, files, version } from '$service-worker';
+import { assets, immutable, prerendered } from '$app/manifest';
+import { version } from '$app/env';
+import { asset, resolve } from '$app/paths';
 
 // Create a unique cache name for this deployment
 const CACHE = `cache-${version}`;
 
 const ASSETS = [
-	...build, // the app itself
-	...files // everything in `static`
+	...immutable.map(({ path }) => resolve(path)),
+	...assets.map(({ path }) => asset(path)),
+	...prerendered.map(({ path }) => resolve(path))
 ];
 
 self.addEventListener('install', (event) => {
@@ -42,7 +45,7 @@ self.addEventListener('fetch', (event) => {
 		const url = new URL(event.request.url);
 		const cache = await caches.open(CACHE);
 
-		// `build`/`files` can always be served from the cache
+		// `immutable`/`assets`/`prerendered` can always be served from the cache
 		if (ASSETS.includes(url.pathname)) {
 			const response = await cache.match(url.pathname);
 
@@ -75,7 +78,7 @@ self.addEventListener('fetch', (event) => {
 			}
 
 			// if there's no cache, then just error out
-			// as there is nothing we can do to respond to this request
+			// as there is nothing we can do
 			throw err;
 		}
 	}

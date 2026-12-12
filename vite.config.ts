@@ -1,27 +1,31 @@
+import adapter from '@sveltejs/adapter-vercel';
 import { sveltekit } from '@sveltejs/kit/vite';
-import stylex from '@stylexjs/unplugin';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import Icons from 'unplugin-icons/vite';
-import { SvelteKitPWA } from '@vite-pwa/sveltekit';
 
 export default defineConfig({
 	plugins: [
-		sveltekit(),
-		{
-			...stylex.vite({ useCSSLayers: true }),
-			enforce: undefined
-		},
+		tailwindcss(),
+		sveltekit({
+			adapter: adapter({ runtime: 'bun1.x' }),
+			alias: { $lib: 'src/lib' }
+		}),
 		Icons({
 			compiler: 'svelte',
 			autoInstall: true,
 			iconCustomizer(collection, icon, props) {
 				props.mode = 'url';
 			}
-		}),
-		SvelteKitPWA()
+		})
 	],
 	server: {
 		allowedHosts: true,
-		port: 3021
+		port: 5188
+	},
+	build: {
+		// Keep the CSS payload small: lightningcss minifies and drops unused layers.
+		cssMinify: 'lightningcss',
+		reportCompressedSize: true
 	}
 });

@@ -1,4 +1,48 @@
-@import './styles/utility-compat.css';
+@import 'tailwindcss';
+
+@plugin 'daisyui' {
+	themes: false;
+	logs: false;
+}
+
+@plugin 'daisyui/theme' {
+	name: 'doener';
+	default: true;
+	prefersdark: true;
+	color-scheme: 'dark';
+	--color-base-100: oklch(21% 0.034 264);
+	--color-base-200: oklch(18% 0.032 264);
+	--color-base-300: oklch(15% 0.03 264);
+	--color-base-content: oklch(97% 0.01 250);
+	--color-primary: oklch(70.5% 0.213 47.604);
+	--color-primary-content: oklch(98% 0.016 73.684);
+	--color-secondary: oklch(63.7% 0.237 25.331);
+	--color-secondary-content: oklch(97% 0.013 17.38);
+	--color-accent: oklch(82.8% 0.189 84.429);
+	--color-accent-content: oklch(27% 0.077 45.635);
+	--color-neutral: oklch(28% 0.041 260.031);
+	--color-neutral-content: oklch(96% 0.007 247.896);
+	--color-info: oklch(70.7% 0.165 254.624);
+	--color-info-content: oklch(97% 0.014 254.604);
+	--color-success: oklch(72.3% 0.219 149.579);
+	--color-success-content: oklch(26% 0.065 152.934);
+	--color-warning: oklch(82.8% 0.189 84.429);
+	--color-warning-content: oklch(27% 0.077 45.635);
+	--color-error: oklch(63.7% 0.237 25.331);
+	--color-error-content: oklch(97% 0.013 17.38);
+	--radius-selector: 0.5rem;
+	--radius-field: 0.5rem;
+	--radius-box: 1rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 1;
+	--noise: 0;
+}
+
+@theme {
+	--font-sans: 'HPSimplified', system-ui, sans-serif;
+}
 
 @font-face {
 	font-family: 'HPSimplified';
@@ -8,31 +52,27 @@
 	font-display: swap;
 }
 
-:root {
-	color-scheme: dark;
-	font-family: 'HPSimplified', system-ui, sans-serif;
-	background: #0f172a;
-	color: #f8fafc;
+@layer base {
+	html,
+	body {
+		min-width: 320px;
+		min-height: 100%;
+		margin: 0;
+	}
+
+	button,
+	input,
+	select,
+	textarea {
+		font: inherit;
+	}
 }
 
-* {
-	box-sizing: border-box;
+/* Shared surface used across cards and panels. */
+@utility surface {
+	@apply rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/15 to-secondary/10 backdrop-blur-md;
 }
 
-html,
-body {
-	min-width: 320px;
-	min-height: 100%;
-	margin: 0;
-}
-
-body {
-	background: #0f172a;
-}
-
-button,
-input,
-select,
-textarea {
-	font: inherit;
+@utility surface-strong {
+	@apply rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/25 to-secondary/20 backdrop-blur-md;
 }
