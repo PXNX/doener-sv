@@ -1,6 +1,8 @@
+import { dev } from '$app/env';
+import { MN_DEV_AUTH } from '$app/env/private';
 import { validateSessionToken } from '$lib/server/auth';
 import { resolveLocale } from '$lib/i18n/messages';
-import type { Handle } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 
 export const handle: Handle = async ({ event, resolve }) => {
 	event.locals.locale = resolveLocale(event.request.headers.get('accept-language'));
@@ -13,6 +15,25 @@ export const handle: Handle = async ({ event, resolve }) => {
 			event.locals.user = result.user;
 			event.locals.session = result.session;
 		}
+	}
+
+	// Development-only sign-in shortcut: MN_DEV_AUTH=admin (or any role) fakes a
+	// viewer so protected screens can be checked without Google OAuth.
+	// It is compiled out of production builds because `dev` is false there.
+	if (!event.locals.user && dev && MN_DEV_AUTH) {
+		const role = MN_DEV_AUTH;
+		const id = `dev-${role}`;
+		event.locals.user = {
+			id,
+			email: `${role}@dev.local`,
+			name: `Dev ${role.charAt(0).toUpperCase()}${role.slice(1)}`,
+			picture: null,
+			isAdmin: role === 'admin'
+		};
+		event.locals.session = {
+			id: `dev-session-${role}`,
+			expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+		};
 	}
 
 	if (!event.locals.user) {
