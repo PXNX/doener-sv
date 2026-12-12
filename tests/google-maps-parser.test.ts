@@ -55,7 +55,7 @@ function parseGoogleMapsUrl(url: string): {
 		}
 
 		return { name, latitude, longitude };
-	} catch (error) {
+	} catch {
 		return null;
 	}
 }
