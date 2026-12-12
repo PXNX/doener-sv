@@ -1,19 +1,42 @@
 // src/lib/server/backblaze.ts
 import { randomUUID } from 'crypto';
-import { env } from '$env/dynamic/private';
+import {
+	BACKBLAZE_APPLICATION_KEY,
+	BACKBLAZE_BUCKET_NAME,
+	BACKBLAZE_ENDPOINT,
+	BACKBLAZE_KEY_ID,
+	BACKBLAZE_REGION,
+	DATABASE_URL,
+	MOCK_DB,
+	MOCK_STORAGE
+} from '$app/env/private';
 import { db } from './db';
-import { eq } from 'drizzle-orm/sql';
+import { inArray } from 'drizzle-orm/sql';
 import { files } from './schema';
+import { getMockImageUrl } from './mock/storage';
 
-const s3Client = new Bun.S3Client({
-	accessKeyId: env.BACKBLAZE_KEY_ID,
-	secretAccessKey: env.BACKBLAZE_APPLICATION_KEY,
-	bucket: env.BACKBLAZE_BUCKET_NAME,
-	region: env.BACKBLAZE_REGION,
-	endpoint: env.BACKBLAZE_ENDPOINT,
-	// Backblaze B2's S3-compatible endpoint uses path-style bucket addressing.
-	virtualHostedStyle: false
-});
+// The S3 client is created on first use so mock mode (and tests) never need
+// storage credentials just to render a page.
+let s3Client: Bun.S3Client | null = null;
+
+function s3(): Bun.S3Client {
+	if (!s3Client) {
+		s3Client = new Bun.S3Client({
+			accessKeyId: BACKBLAZE_KEY_ID,
+			secretAccessKey: BACKBLAZE_APPLICATION_KEY,
+			bucket: BACKBLAZE_BUCKET_NAME,
+			region: BACKBLAZE_REGION,
+			endpoint: BACKBLAZE_ENDPOINT,
+			// Backblaze B2's S3-compatible endpoint uses path-style bucket addressing.
+			virtualHostedStyle: false
+		});
+	}
+	return s3Client;
+}
+
+function isMockStorage(): boolean {
+	return MOCK_STORAGE === '1' || MOCK_DB === '1' || DATABASE_URL?.startsWith('memory://') === true;
+}
 
 export interface UploadResult {
 	success: boolean;
@@ -54,10 +77,12 @@ export async function uploadFile(buffer: Buffer): Promise<UploadResult> {
 		// Generate unique key with .webp extension
 		const uniqueKey = `${randomUUID()}.webp`;
 
-		await s3Client.write(uniqueKey, processedBuffer, {
-			type: 'image/webp',
-			retry: 3
-		});
+		if (!isMockStorage()) {
+			await s3().write(uniqueKey, processedBuffer, {
+				type: 'image/webp',
+				retry: 3
+			});
+		}
 
 		return {
 			success: true,
@@ -113,7 +138,8 @@ export async function uploadFileFromForm(file: File): Promise<UploadResult> {
 }
 
 export function getPresignedUploadUrl(key: string): string {
-	return s3Client.presign(key, {
+	if (isMockStorage()) return getMockImageUrl(key);
+	return s3().presign(key, {
 		method: 'PUT',
 		type: 'image/webp',
 		expiresIn: 3600
@@ -130,7 +156,8 @@ export function getSignedDownloadUrl(
 	key: string,
 	expiresIn: number = 604800 // 7 days
 ): string {
-	return s3Client.presign(key, {
+	if (isMockStorage()) return getMockImageUrl(key);
+	return s3().presign(key, {
 		method: 'GET',
 		expiresIn
 	});
@@ -144,11 +171,42 @@ export function getSignedDownloadUrl(
  */
 export async function getImageUrl(fileId: string | null): Promise<string | null> {
 	if (!fileId) return null;
-	if (/^https?:\/\//.test(fileId)) return fileId;
+	const urls = await getImageUrls([fileId]);
+	return urls.get(fileId) ?? null;
+}
 
-	const file = await db.query.files.findFirst({
-		where: eq(files.id, fileId)
+/**
+ * Resolve many file ids with a single database round trip. Direct http(s)
+ * values pass through unchanged, missing files are simply absent from the map.
+ */
+export async function getImageUrls(
+	fileIds: readonly (string | null | undefined)[]
+): Promise<Map<string, string>> {
+	const urls = new Map<string, string>();
+	const ids = new Set<string>();
+
+	for (const fileId of fileIds) {
+		if (!fileId) continue;
+		if (/^https?:\/\//.test(fileId)) urls.set(fileId, fileId);
+		else ids.add(fileId);
+	}
+
+	if (ids.size === 0) return urls;
+
+	const rows = await db.query.files.findMany({
+		where: inArray(files.id, [...ids])
 	});
 
-	return file ? getSignedDownloadUrl(file.key) : null;
+	for (const row of rows) {
+		urls.set(row.id, isMockStorage() ? getMockImageUrl(row.key) : getSignedDownloadUrl(row.key));
+	}
+
+	// Mock mode still shows something for file rows created by uploads.
+	if (isMockStorage()) {
+		for (const id of ids) {
+			if (!urls.has(id)) urls.set(id, getMockImageUrl(id));
+		}
+	}
+
+	return urls;
 }

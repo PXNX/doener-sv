@@ -1,5 +1,5 @@
 // src/routes/admin/doener/+page.server.ts
-import { error, redirect, fail } from '@sveltejs/kit';
+import { redirect, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
 import { doenerRestaurants, users, files } from '$lib/server/schema';

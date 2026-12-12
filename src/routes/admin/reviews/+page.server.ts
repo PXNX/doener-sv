@@ -1,12 +1,13 @@
 // src/routes/admin/reviews/+page.server.ts
-import { error, redirect, fail } from '@sveltejs/kit';
+import { redirect, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
 import { doenerReviews, doenerRestaurants, users } from '$lib/server/schema';
 import { eq, desc } from 'drizzle-orm';
 import { getImageUrl } from '$lib/server/backblaze';
+import { summarizeRatings } from '$lib/server/stats';
 
-export const load: PageServerLoad = async ({ locals, url }) => {
+export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user?.isAdmin) {
 		throw redirect(302, '/');
 	}
@@ -91,40 +92,14 @@ export const actions: Actions = {
 
 		await db.delete(doenerReviews).where(eq(doenerReviews.id, reviewIdNum));
 
-		// Update restaurant stats
+		// Update restaurant stats from the remaining reviews
 		const remainingReviews = await db.query.doenerReviews.findMany({
 			where: eq(doenerReviews.restaurantId, review.restaurantId)
 		});
 
-		const avgMeat =
-			remainingReviews.length > 0
-				? remainingReviews.reduce((s, r) => s + r.meatRating, 0) / remainingReviews.length
-				: 0;
-		const avgBread =
-			remainingReviews.length > 0
-				? remainingReviews.reduce((s, r) => s + r.breadRating, 0) / remainingReviews.length
-				: 0;
-		const avgVeggies =
-			remainingReviews.length > 0
-				? remainingReviews.reduce((s, r) => s + r.veggiesRating, 0) / remainingReviews.length
-				: 0;
-		const avgSauce =
-			remainingReviews.length > 0
-				? remainingReviews.reduce((s, r) => s + r.sauceRating, 0) / remainingReviews.length
-				: 0;
-		const avgOverall = (avgMeat + avgBread + avgVeggies + avgSauce) / 4;
-
 		await db
 			.update(doenerRestaurants)
-			.set({
-				reviewCount: remainingReviews.length,
-				averageMeatRating: avgMeat > 0 ? avgMeat : null,
-				averageBreadRating: avgBread > 0 ? avgBread : null,
-				averageVeggiesRating: avgVeggies > 0 ? avgVeggies : null,
-				averageSauceRating: avgSauce > 0 ? avgSauce : null,
-				averageOverallRating: avgOverall > 0 ? avgOverall : null,
-				updatedAt: new Date()
-			})
+			.set({ ...summarizeRatings(remainingReviews), updatedAt: new Date() })
 			.where(eq(doenerRestaurants.id, review.restaurantId));
 
 		return { success: true };

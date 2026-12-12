@@ -50,9 +50,7 @@ function cleanRestaurantName(name: string): string {
 	return name.split(',')[0].trim();
 }
 
-export const load: PageServerLoad = async ({ locals, url }) => {
-	const account = locals.user!;
-
+export const load: PageServerLoad = async ({ url }) => {
 	const form = await superValidate(valibot(createDoenerSchema));
 
 	const lat = url.searchParams.get('lat');
@@ -86,7 +84,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 export const actions: Actions = {
 	default: async ({ request, locals }) => {
 		const account = locals.user!;
-
 		const form = await superValidate(request, valibot(createDoenerSchema));
 
 		if (!form.valid) {

@@ -1,32 +1,19 @@
 // src/routes/+page.server.ts
 import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
-import { doenerRestaurants } from '$lib/server/schema';
-import { and, or, sql, gte } from 'drizzle-orm';
+import { doenerRestaurants, doenerReviews } from '$lib/server/schema';
+import { and, or, sql, gte, inArray, desc } from 'drizzle-orm';
 import type { DoenerRestaurantResult } from '$lib/types';
-import { getImageUrl } from '$lib/server/backblaze';
-import { aggregateRestaurantData } from '$lib/server/aggregate';
-
-/**
- * Calculate distance between two coordinates using Haversine formula
- * Returns distance in kilometers
- */
-function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
-	const R = 6371; // Earth's radius in km
-	const dLat = ((lat2 - lat1) * Math.PI) / 180;
-	const dLon = ((lon2 - lon1) * Math.PI) / 180;
-	const a =
-		Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-		Math.cos((lat1 * Math.PI) / 180) *
-			Math.cos((lat2 * Math.PI) / 180) *
-			Math.sin(dLon / 2) *
-			Math.sin(dLon / 2);
-	const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-	return R * c;
-}
-
-const sortOptions = ['overall', 'meat', 'bread', 'veggies', 'sauce', 'distance'] as const;
-type SortBy = (typeof sortOptions)[number];
+import { getImageUrls } from '$lib/server/backblaze';
+import { aggregateReviews } from '$lib/server/review-stats';
+import {
+	calculateDistance,
+	hasReviewFilters,
+	matchesReviewFilters,
+	parseSortBy,
+	type ReviewFilters,
+	type SortBy
+} from '$lib/server/search';
 
 const ratingSortColumns = {
 	overall: doenerRestaurants.averageOverallRating,
@@ -36,10 +23,6 @@ const ratingSortColumns = {
 	sauce: doenerRestaurants.averageSauceRating
 } as const;
 
-function parseSortBy(value: string | null | undefined): SortBy {
-	return sortOptions.includes(value as SortBy) ? (value as SortBy) : 'overall';
-}
-
 /**
  * Search restaurants with filters
  */
@@ -48,22 +31,7 @@ async function searchRestaurants(
 	userLat?: number,
 	userLon?: number,
 	maxDistanceKm: number = 50,
-	filters?: {
-		minRating?: number;
-		breadSesame?: boolean;
-		breadFluffy?: boolean;
-		breadCrispy?: boolean;
-		meatMinced?: boolean;
-		meatLayered?: boolean;
-		meatChicken?: boolean;
-		meatBeef?: boolean;
-		meatLamb?: boolean;
-		yoghurtSauce?: boolean;
-		garlicSauce?: boolean;
-		herbalSauce?: boolean;
-		cocktailSauce?: boolean;
-		spicySauce?: boolean;
-	},
+	filters?: ReviewFilters,
 	sortBy: SortBy = 'overall'
 ) {
 	try {
@@ -128,82 +96,54 @@ async function searchRestaurants(
 			restaurants = restaurants.slice(0, 50);
 		}
 
-		// If we have review-based filters, we need to check each restaurant's reviews
-		const hasReviewFilters =
-			filters &&
-			(filters.breadSesame ||
-				filters.breadFluffy ||
-				filters.breadCrispy ||
-				filters.meatMinced ||
-				filters.meatLayered ||
-				filters.meatChicken ||
-				filters.meatBeef ||
-				filters.meatLamb ||
-				filters.yoghurtSauce ||
-				filters.garlicSauce ||
-				filters.herbalSauce ||
-				filters.cocktailSauce ||
-				filters.spicySauce);
+		// Load every review for the candidate restaurants in one query, then
+		// aggregate in memory instead of one query per restaurant.
+		const restaurantIds = restaurants.map((restaurant) => restaurant.id);
+		const allReviews =
+			restaurantIds.length > 0
+				? await db.query.doenerReviews.findMany({
+						where: inArray(doenerReviews.restaurantId, restaurantIds),
+						orderBy: desc(doenerReviews.createdAt)
+					})
+				: [];
 
+		const reviewsByRestaurant = new Map<number, typeof allReviews>();
+		for (const review of allReviews) {
+			const list = reviewsByRestaurant.get(review.restaurantId) ?? [];
+			list.push(review);
+			reviewsByRestaurant.set(review.restaurantId, list);
+		}
+
+		// One lookup for all images (restaurant photos + latest review photos).
+		const imageUrls = await getImageUrls([
+			...restaurants.map((restaurant) => restaurant.doenerImage),
+			...allReviews.map((review) => review.reviewImage)
+		]);
+
+		const reviewFilterActive = hasReviewFilters(filters);
 		const results: DoenerRestaurantResult[] = [];
 
 		for (const restaurant of restaurants) {
-			// Get aggregated data
-			const aggregated = await aggregateRestaurantData(restaurant.id);
+			const aggregated = aggregateReviews(reviewsByRestaurant.get(restaurant.id) ?? []);
 
-			// Apply review-based filters
-			if (hasReviewFilters && filters) {
-				let matches = true;
-
-				// Bread filters (OR logic within bread)
-				if (filters.breadSesame || filters.breadFluffy || filters.breadCrispy) {
-					const breadMatch =
-						(filters.breadSesame && aggregated.mostCommonBreadSesame) ||
-						(filters.breadFluffy && aggregated.mostCommonBreadFluffy) ||
-						(filters.breadCrispy && aggregated.mostCommonBreadCrispy);
-					if (!breadMatch) matches = false;
-				}
-
-				// Meat type filters (OR logic)
-				if (filters.meatMinced || filters.meatLayered) {
-					const meatTypeMatch =
-						(filters.meatMinced && aggregated.mostCommonMeatType === 'minced') ||
-						(filters.meatLayered && aggregated.mostCommonMeatType === 'layered');
-					if (!meatTypeMatch) matches = false;
-				}
-
-				// Protein filters (OR logic)
-				if (filters.meatChicken || filters.meatBeef || filters.meatLamb) {
-					const proteinMatch =
-						(filters.meatChicken && aggregated.mostCommonMeatProtein === 'Chicken') ||
-						(filters.meatBeef && aggregated.mostCommonMeatProtein === 'Beef') ||
-						(filters.meatLamb && aggregated.mostCommonMeatProtein === 'Lamb');
-					if (!proteinMatch) matches = false;
-				}
-
-				// Sauce filters (must have if selected)
-				if (filters.yoghurtSauce && !aggregated.mostCommonYoghurtSauce) matches = false;
-				if (filters.garlicSauce && !aggregated.mostCommonGarlicSauce) matches = false;
-				if (filters.herbalSauce && !aggregated.mostCommonHerbalSauce) matches = false;
-				if (filters.cocktailSauce && !aggregated.mostCommonCocktailSauce) matches = false;
-				if (filters.spicySauce && !aggregated.mostCommonSpicySauce) matches = false;
-
-				if (!matches) continue;
-			}
-
-			const doenerImage = await getImageUrl(restaurant.doenerImage);
+			if (reviewFilterActive && !matchesReviewFilters(aggregated, filters)) continue;
 
 			results.push({
 				id: restaurant.id,
 				name: restaurant.name,
-				doenerImage: doenerImage,
+				doenerImage: restaurant.doenerImage
+					? (imageUrls.get(restaurant.doenerImage) ?? null)
+					: null,
 				city: restaurant.city,
 				country: restaurant.country,
 				latitude: restaurant.latitude,
 				longitude: restaurant.longitude,
 				reviewCount: restaurant.reviewCount,
-				distance: 'distance' in restaurant ? (restaurant as any).distance : undefined,
-				...aggregated
+				distance: 'distance' in restaurant ? Number(restaurant.distance) : undefined,
+				...aggregated,
+				latestReviewImage: aggregated.latestReviewImageId
+					? (imageUrls.get(aggregated.latestReviewImageId) ?? null)
+					: null
 			});
 		}
 

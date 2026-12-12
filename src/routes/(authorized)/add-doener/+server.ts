@@ -126,7 +126,6 @@ async function extractPlaceInfo(url: string): Promise<{
 
 export const GET: RequestHandler = async ({ url }) => {
 	// Extract shared data from query parameters
-	const title = url.searchParams.get('title');
 	const text = url.searchParams.get('text');
 	const sharedUrl = url.searchParams.get('url');
 

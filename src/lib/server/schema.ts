@@ -7,7 +7,6 @@ import {
 	text,
 	doublePrecision,
 	timestamp,
-	serial,
 	index
 } from 'drizzle-orm/pg-core';
 

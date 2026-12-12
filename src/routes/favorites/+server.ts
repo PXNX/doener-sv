@@ -1,10 +1,10 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { db } from '$lib/server/db';
-import { doenerRestaurants } from '$lib/server/schema';
-import { inArray } from 'drizzle-orm';
-import { getImageUrl } from '$lib/server/backblaze';
-import { aggregateRestaurantData } from '$lib/server/aggregate';
+import { doenerRestaurants, doenerReviews } from '$lib/server/schema';
+import { desc, inArray } from 'drizzle-orm';
+import { getImageUrls } from '$lib/server/backblaze';
+import { aggregateReviews } from '$lib/server/review-stats';
 
 export const GET: RequestHandler = async ({ url }) => {
 	const idsParam = url.searchParams.get('ids');
@@ -27,24 +27,46 @@ export const GET: RequestHandler = async ({ url }) => {
 		.from(doenerRestaurants)
 		.where(inArray(doenerRestaurants.id, restaurantIds));
 
-	const restaurantsWithData = await Promise.all(
-		dbRestaurants.map(async (restaurant) => {
-			const aggregated = await aggregateRestaurantData(restaurant.id);
-			const doenerImage = await getImageUrl(restaurant.doenerImage);
+	// One query for all reviews and one for all images, regardless of how many
+	// favorites there are.
+	const reviews = await db.query.doenerReviews.findMany({
+		where: inArray(
+			doenerReviews.restaurantId,
+			dbRestaurants.map((restaurant) => restaurant.id)
+		),
+		orderBy: desc(doenerReviews.createdAt)
+	});
 
-			return {
-				id: restaurant.id,
-				name: restaurant.name,
-				doenerImage,
-				city: restaurant.city,
-				country: restaurant.country,
-				latitude: restaurant.latitude,
-				longitude: restaurant.longitude,
-				reviewCount: restaurant.reviewCount,
-				...aggregated
-			};
-		})
-	);
+	const reviewsByRestaurant = new Map<number, typeof reviews>();
+	for (const review of reviews) {
+		const list = reviewsByRestaurant.get(review.restaurantId) ?? [];
+		list.push(review);
+		reviewsByRestaurant.set(review.restaurantId, list);
+	}
+
+	const imageUrls = await getImageUrls([
+		...dbRestaurants.map((restaurant) => restaurant.doenerImage),
+		...reviews.map((review) => review.reviewImage)
+	]);
+
+	const restaurantsWithData = dbRestaurants.map((restaurant) => {
+		const aggregated = aggregateReviews(reviewsByRestaurant.get(restaurant.id) ?? []);
+
+		return {
+			id: restaurant.id,
+			name: restaurant.name,
+			doenerImage: restaurant.doenerImage ? (imageUrls.get(restaurant.doenerImage) ?? null) : null,
+			city: restaurant.city,
+			country: restaurant.country,
+			latitude: restaurant.latitude,
+			longitude: restaurant.longitude,
+			reviewCount: restaurant.reviewCount,
+			...aggregated,
+			latestReviewImage: aggregated.latestReviewImageId
+				? (imageUrls.get(aggregated.latestReviewImageId) ?? null)
+				: null
+		};
+	});
 
 	return json({ restaurants: restaurantsWithData });
 };
