@@ -1,0 +1,88 @@
+export type ChangeKind = 'added' | 'changed' | 'fixed' | 'removed' | 'performance' | 'security';
+
+export interface Change {
+	kind: ChangeKind;
+	text: string;
+}
+
+export interface Release {
+	/** UTC day, used as the key and anchor. */
+	date: string;
+	title: string;
+	summary?: string;
+	changes: Change[];
+}
+
+/**
+ * User-facing release history. Newest first, one entry per UTC day.
+ * Only list things people notice on the site; keep internal work out.
+ */
+export const releases: Release[] = [
+	{
+		date: '2026-12-12',
+		title: 'Desktop sidebar, changelog and a faster app',
+		summary:
+			'Navigation moves into a sidebar on desktop, the site gets a changelog page, and search results arrive faster.',
+		changes: [
+			{ kind: 'added', text: 'A persistent sidebar on desktop with every section in one place.' },
+			{ kind: 'added', text: 'This changelog page, including filters by kind of change.' },
+			{ kind: 'added', text: 'A mobile menu drawer for small screens.' },
+			{ kind: 'changed', text: 'The cookie banner now offers granular preferences.' },
+			{ kind: 'performance', text: 'Search results load much faster on large listings.' },
+			{
+				kind: 'performance',
+				text: 'Images and icons load lazily, and the favorites counter no longer polls every second.'
+			},
+			{ kind: 'fixed', text: 'Layout no longer wastes vertical space on wide screens.' },
+			{ kind: 'fixed', text: 'Submitting a review without a description no longer gets stuck.' }
+		]
+	},
+	{
+		date: '2026-08-26',
+		title: 'Discovery and detail redesign',
+		summary: 'Image-led discovery cards, five point ratings and a richer restaurant profile.',
+		changes: [
+			{ kind: 'added', text: 'A radar chart that breaks down the taste of every spot.' },
+			{ kind: 'added', text: 'German and English, detected from your device language.' },
+			{ kind: 'changed', text: 'Search results and detail pages redesigned around photos.' },
+			{
+				kind: 'changed',
+				text: 'Rank results by overall, meat, bread, veggies, sauce or distance.'
+			},
+			{ kind: 'fixed', text: 'Stable image sizes and better rating contrast.' },
+			{ kind: 'performance', text: 'Images load straight from storage instead of through the app.' }
+		]
+	},
+	{
+		date: '2026-05-14',
+		title: 'Detailed reviews',
+		summary: 'Review the meat, bread, veggies, sauces, price and cleanliness separately.',
+		changes: [
+			{ kind: 'added', text: 'Category ratings for meat, bread, veggies and sauces.' },
+			{ kind: 'added', text: 'Restaurant profiles summarised from all community reviews.' },
+			{ kind: 'changed', text: 'The review form is split into clear sections.' },
+			{ kind: 'fixed', text: 'Rating calculations and review display.' }
+		]
+	},
+	{
+		date: '2026-02-03',
+		title: 'Maps, search and location',
+		summary: 'Search by place, pick a location on the map and paste Google Maps links.',
+		changes: [
+			{ kind: 'added', text: 'An interactive map and location picker when adding a spot.' },
+			{ kind: 'added', text: 'Search by city or place, and rank by distance from you.' },
+			{ kind: 'added', text: 'Paste a Google Maps link to fill in the name and coordinates.' }
+		]
+	},
+	{
+		date: '2025-12-22',
+		title: 'First döner',
+		summary: 'The first release: browse, review and rate döner spots.',
+		changes: [
+			{ kind: 'added', text: 'Discover döner spots with search and filters.' },
+			{ kind: 'added', text: 'Reviews with photos, ratings and tasting notes.' },
+			{ kind: 'added', text: 'Sign in with Google, plus admin moderation screens.' },
+			{ kind: 'added', text: 'Favorites, a privacy policy and a responsive dark layout.' }
+		]
+	}
+];
