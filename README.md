@@ -1,38 +1,57 @@
-# sv
+# Döner Rating
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
-
-## Creating a project
-
-If you're seeing this, you've probably already done this step. Congrats!
-
-```bash
-# create a new project in the current directory
-npx sv create
-
-# create a new project in my-app
-npx sv create my-app
-```
+A community map for discovering and rating döner spots across Europe. Built with SvelteKit 3,
+Svelte 5, Tailwind CSS 4 and daisyUI, running on Bun and deployed to Vercel.
 
 ## Developing
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
 ```bash
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
+bun install
+bun run dev
 ```
 
-## Building
+The dev server runs on [http://localhost:5188](http://localhost:5188).
 
-To create a production version of your app:
+### Mock mode (no database or storage needed)
+
+Every screen can run against an in-memory Postgres (PGlite) with seed data and placeholder images:
 
 ```bash
-npm run build
+MOCK_DB=1 bun run dev
+# or fake a signed-in viewer as well:
+MOCK_DB=1 MN_DEV_AUTH=admin bun run dev
 ```
 
-You can preview the production build with `npm run preview`.
+`MN_DEV_AUTH` accepts any role string; `admin` unlocks the admin screens. It is ignored in
+production builds. Without mock mode the app reads `DATABASE_URL`, the `BACKBLAZE_*` storage
+variables and the `GOOGLE_*` OAuth variables from the environment (see `src/env.ts`).
 
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+## Scripts
+
+| Script                          | What it does                                       |
+| ------------------------------- | -------------------------------------------------- |
+| `bun run dev`                   | Vite dev server on port 5188                       |
+| `bun run build`                 | Production build (Vercel adapter)                  |
+| `bun run preview`               | Preview the production build                       |
+| `bun run check`                 | `svelte-check` with the native TypeScript compiler |
+| `bun fmt` / `bun run fmt:check` | Format / verify formatting with Prettier           |
+| `bun lint`                      | ESLint                                             |
+| `bun run test`                  | Vitest unit and component tests                    |
+| `bun run test:e2e`              | Playwright end-to-end tests                        |
+| `bun run ci`                    | check + lint + format check + tests + build        |
+
+All memory-heavy scripts run through `bun --smol`.
+
+## Project layout
+
+- `src/routes` - pages and endpoints
+- `src/lib/components` - shared UI, including the responsive `Sidebar`
+- `src/lib/server` - database, storage, auth and pure aggregation helpers
+- `src/lib/i18n` - English and German messages
+- `tests` - Vitest tests, with `tests/components` for rendered components
+- `drizzle` - SQL migrations
+
+## Changelog
+
+User-facing changes live in [`src/lib/changelog.ts`](src/lib/changelog.ts) and are shown at
+`/changelog`. One entry per UTC day, no version numbers.
