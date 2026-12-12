@@ -1,18 +1,16 @@
 <!-- src/routes/+page.svelte -->
 <script lang="ts">
 	import { enhance, type SubmitFunction } from '$app/forms';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
 	import FluentEmojiStuffedFlatbread from '~icons/fluent-emoji/stuffed-flatbread';
 	import FluentLocation24Regular from '~icons/fluent/location-24-regular';
-	import FluentAdd24Regular from '~icons/fluent/add-24-regular';
 
 	import type { PageData, ActionData } from './$types';
 	import type { DoenerRestaurantResult } from '$lib/types';
 	import { page } from '$app/state';
 	import { t } from '$lib/i18n';
 	import DoenerCard from '$lib/components/DoenerCard.svelte';
-	import { resolve } from '$app/paths';
 
 	const sortValues = ['overall', 'meat', 'bread', 'veggies', 'sauce', 'distance'] as const;
 	type SortBy = (typeof sortValues)[number];
@@ -40,8 +38,7 @@
 	// localStorage keys
 	const STORAGE_KEYS = {
 		searchTerm: 'doener_search_term',
-		filters: 'doener_search_filters',
-		favorites: 'doener_favorites'
+		filters: 'doener_search_filters'
 	};
 
 	// Helper functions for localStorage
@@ -55,7 +52,7 @@
 		}
 	}
 
-	function setToStorage(key: string, value: any): void {
+	function setToStorage(key: string, value: unknown): void {
 		if (!browser) return;
 		try {
 			localStorage.setItem(key, JSON.stringify(value));
@@ -70,7 +67,7 @@
 
 	// Search state
 	let searchTerm = $state(urlSearchTerm || getFromStorage(STORAGE_KEYS.searchTerm, ''));
-	let searchResults: DoenerRestaurantResult[] = $state(data.restaurants ?? []);
+	let searchResults: DoenerRestaurantResult[] = $state([]);
 	let loading = $state(false);
 
 	// GPS location state
@@ -78,9 +75,6 @@
 	let userLongitude = $state<number | null>(null);
 	let gettingLocation = $state(false);
 	let locationError = $state<string | null>(null);
-
-	// Favorites count
-	let favoritesCount = $state(0);
 
 	// Filters - initialize from URL params or localStorage
 	const savedFilters = getFromStorage<Record<string, boolean | SortBy>>(STORAGE_KEYS.filters, {});
@@ -143,7 +137,9 @@
 				const response = await fetch(
 					`https://nominatim.openstreetmap.org/reverse?format=json&lat=${userLatitude}&lon=${userLongitude}`
 				);
-				const data = await response.json();
+				const data = (await response.json()) as {
+					address?: { city?: string; town?: string; village?: string };
+				};
 
 				// Update search term with city/town name
 				if (data.address) {
@@ -153,13 +149,14 @@
 				console.error('Reverse geocoding failed:', geocodeError);
 				// Continue with coordinates even if reverse geocoding fails
 			}
-		} catch (error: any) {
+		} catch (error) {
 			console.error('Location error:', error);
-			if (error.code === 1) {
+			const code = (error as { code?: number }).code;
+			if (code === 1) {
 				locationError = 'Location access denied. Please enable location permissions.';
-			} else if (error.code === 2) {
+			} else if (code === 2) {
 				locationError = 'Location unavailable. Please try again.';
-			} else if (error.code === 3) {
+			} else if (code === 3) {
 				locationError = 'Location request timed out. Please try again.';
 			} else {
 				locationError = 'Unable to get your location.';
@@ -167,12 +164,6 @@
 		} finally {
 			gettingLocation = false;
 		}
-	}
-
-	// Update favorites count
-	function updateFavoritesCount() {
-		const favorites = getFromStorage<string[]>(STORAGE_KEYS.favorites, []);
-		favoritesCount = favorites.length;
 	}
 
 	// Persist search term to localStorage
@@ -214,15 +205,6 @@
 		}
 	});
 
-	// Check favorites count on mount
-	$effect(() => {
-		if (browser) {
-			updateFavoritesCount();
-			const interval = setInterval(updateFavoritesCount, 1000);
-			return () => clearInterval(interval);
-		}
-	});
-
 	const handleFormSubmit: SubmitFunction = () => {
 		loading = true;
 		return async ({ update }) => {
@@ -257,86 +239,22 @@
 </script>
 
 <!-- Header -->
-<header class="mb-10 text-center">
-	<div class="mb-4 flex justify-center">
-		<div
-			class="flex size-20 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-600 to-red-600"
-		>
-			<FluentEmojiStuffedFlatbread class="size-12 text-white" />
-		</div>
+<header class="mb-6 flex items-center gap-4">
+	<div
+		class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-primary-content shadow-lg shadow-primary/20"
+	>
+		<FluentEmojiStuffedFlatbread class="size-9" />
 	</div>
-	<h1 class="text-4xl font-bold text-white">Döner Rating</h1>
-	<p class="mt-2 text-lg text-orange-200/90">
-		{$t('home.subtitle')} • <a href="/about" class="underline">{$t('nav.about')}</a>
-	</p>
+	<div class="min-w-0">
+		<h1 class="text-3xl font-black text-base-content sm:text-4xl">Döner Rating</h1>
+		<p class="text-sm text-base-content/60 sm:text-base">
+			{$t('home.subtitle')}
+		</p>
+	</div>
 </header>
 
-<!-- Auth & Actions Navigation -->
-<div
-	class="card mb-6 border border-orange-500/30 bg-gradient-to-br from-orange-900/30 to-red-900/30 backdrop-blur-md"
->
-	<div class="card-body flex flex-row-reverse justify-between gap-x-2 p-3">
-		<div class="flex gap-2">
-			{#if data.session && data.user}
-				{#if data.user.isAdmin}
-					<a
-						href="/admin/reviews"
-						class="btn btn-ghost btn-sm text-purple-300 hover:bg-purple-600/20 hover:text-white"
-					>
-						🛡️ {$t('nav.admin')}
-					</a>
-				{/if}
-				<a
-					href={resolve('/auth/logout')}
-					class="btn btn-ghost btn-sm text-orange-100 hover:bg-orange-600/20 hover:text-white"
-				>
-					{$t('nav.logout')}
-				</a>
-			{:else}
-				<a
-					href={resolve('/auth/login')}
-					class="btn btn-ghost btn-sm text-orange-100 hover:bg-orange-600/20 hover:text-white"
-				>
-					{$t('nav.login')}
-				</a>
-			{/if}
-		</div>
-
-		<div class="flex gap-2">
-			<a
-				href="/doener/create"
-				class="btn btn-sm border-0 bg-gradient-to-r from-orange-600 to-red-600 text-white hover:from-orange-500 hover:to-red-500"
-			>
-				<FluentAdd24Regular class="size-4" />
-				{$t('nav.addRestaurant')}
-			</a>
-
-			{#if data.session && data.user}
-				<a
-					href="/my-reviews"
-					class="btn btn-ghost btn-sm text-orange-100 hover:bg-orange-600/20 hover:text-white"
-				>
-					📝 {$t('nav.myReviews')}
-				</a>
-			{/if}
-
-			<a
-				href="/favorites"
-				class="btn btn-ghost btn-sm text-orange-100 hover:bg-orange-600/20 hover:text-white"
-			>
-				⭐ {$t('nav.favorites')}
-				{#if favoritesCount > 0}
-					<span class="badge badge-sm border-0 bg-orange-600 text-white">{favoritesCount}</span>
-				{/if}
-			</a>
-		</div>
-	</div>
-</div>
-
 <!-- Search Form -->
-<div
-	class="card mb-6 border border-orange-500/30 bg-gradient-to-br from-orange-900/20 to-red-900/20 backdrop-blur-md"
->
+<div class="card surface mb-6">
 	<div class="card-body p-4 md:p-6">
 		<form
 			id="doener-search-form"
@@ -355,6 +273,7 @@
 						id="location"
 						type="text"
 						name="location"
+						aria-label="Search location"
 						placeholder={$t('search.locationPlaceholder')}
 						class="input w-full rounded-xl border-2 border-orange-500/40 bg-slate-900/50 py-4 pr-4 pl-12 text-lg text-white placeholder-orange-300/50 backdrop-blur-sm transition-all duration-200 focus:border-orange-500 focus:bg-slate-900/70 focus:ring-2 focus:ring-orange-500/50"
 						bind:value={searchTerm}
@@ -407,8 +326,9 @@
 					disabled={loading}
 				>
 					{#each sortOptions as option (option.value)}
-						<option value={option.value} class="bg-slate-950 text-orange-100">{option.label}</option
-						>
+						<option value={option.value} class="bg-slate-950 text-orange-100">
+							{option.label}
+						</option>
 					{/each}
 				</select>
 			</label>
@@ -417,21 +337,25 @@
 			<button
 				type="button"
 				onclick={() => (showFilters = !showFilters)}
-				class="flex w-full items-center justify-between rounded-lg bg-slate-700/30 px-3 py-2 text-left transition-colors hover:bg-slate-700/50"
+				aria-expanded={showFilters}
+				aria-controls="search-filters"
+				class="flex w-full items-center justify-between rounded-lg bg-base-300/40 px-3 py-2 text-left transition-colors hover:bg-base-300/70"
 			>
 				<span class="text-sm font-semibold text-orange-200">
 					🔍 {$t('search.filters')}
 					{#if activeFilterCount > 0}
-						<span class="badge badge-xs ml-1 border-0 bg-orange-600 text-white"
-							>{activeFilterCount}</span
-						>
+						<span class="badge badge-xs ml-1 border-0 bg-orange-600 text-white">
+							{activeFilterCount}
+						</span>
 					{/if}
 				</span>
-				<span class="text-xs text-gray-400">{showFilters ? '▲' : '▼'}</span>
+				<span class="text-xs text-base-content/50" aria-hidden="true">
+					{showFilters ? '▲' : '▼'}
+				</span>
 			</button>
 
 			{#if showFilters}
-				<div class="space-y-3 rounded-lg bg-slate-800/30 p-3">
+				<div id="search-filters" class="space-y-3 rounded-lg bg-base-200/60 p-3">
 					<!-- Bread -->
 					<div>
 						<p class="mb-1.5 text-xs font-semibold text-orange-300">🍞 Bread</p>
@@ -448,7 +372,7 @@
 										name={opt.name}
 										checked={opt.bind()}
 										onchange={(e) => opt.set(e.currentTarget.checked)}
-										class="hidden"
+										class="sr-only"
 									/>
 									{opt.label}
 								</label>
@@ -472,7 +396,7 @@
 										name={opt.name}
 										checked={opt.bind()}
 										onchange={(e) => opt.set(e.currentTarget.checked)}
-										class="hidden"
+										class="sr-only"
 									/>
 									{opt.label}
 								</label>
@@ -496,7 +420,7 @@
 										name={opt.name}
 										checked={opt.bind()}
 										onchange={(e) => opt.set(e.currentTarget.checked)}
-										class="hidden"
+										class="sr-only"
 									/>
 									{opt.label}
 								</label>
@@ -564,10 +488,8 @@
 
 <!-- Empty State -->
 {#if showEmptyState}
-	<div
-		class="card border border-orange-500/30 bg-gradient-to-br from-orange-900/20 to-red-900/20 backdrop-blur-md"
-	>
-		<div class="card-body items-center justify-center gap-y-4 py-20">
+	<div class="card surface">
+		<div class="card-body items-center justify-center gap-y-4 py-16">
 			<div class="text-8xl">😢</div>
 			<h3 class="text-3xl font-bold text-white">{$t('search.noResultsTitle')}</h3>
 			<p class="max-w-md text-center text-lg text-orange-200/90">

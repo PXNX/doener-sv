@@ -14,6 +14,7 @@
 
 	let { data } = $props();
 
+	// svelte-ignore state_referenced_locally
 	const { form, errors, message, enhance, submitting, delayed } = superForm(data.form, {
 		validators: valibotClient(createReviewSchema),
 		multipleSubmits: 'prevent',
@@ -22,7 +23,37 @@
 	});
 
 	let step = $state(0);
+	let attemptedSubmit = $state(false);
 	const totalSteps = 6;
+
+	// Map a validated field back to the wizard step that shows it, so a failed
+	// submit lands on the first step with an error instead of doing nothing.
+	function stepForField(field: string): number {
+		if (field === 'doenerImage') return 0;
+		if (field.startsWith('meat')) return 1;
+		if (field.startsWith('bread')) return 2;
+		if (field.endsWith('Sauce') || field === 'sauceRating') return 4;
+		if (
+			field === 'veggiesRating' ||
+			field.startsWith('has') ||
+			field.startsWith('onion') ||
+			field.startsWith('redCabbage') ||
+			field.startsWith('salad')
+		)
+			return 3;
+		return 5;
+	}
+
+	$effect(() => {
+		if (!attemptedSubmit) return;
+		const first = Object.entries($errors).find(([, error]) => error);
+		if (!first) {
+			attemptedSubmit = false;
+			return;
+		}
+		step = stepForField(first[0]);
+		attemptedSubmit = false;
+	});
 
 	const stepMeta = [
 		{ label: 'Photo', icon: '📸', emoji: '📷' },
@@ -34,20 +65,9 @@
 	];
 
 	// Quality rating labels (1-5 = poor → exceptional)
-	const qualityLabels = ['😕 Poor', '😐 Fair', '🙂 Good', '😄 Great', '😍 Exceptional'];
 	const qualityEmojis = ['😕', '😐', '🙂', '😄', '😍'];
 
 	// Level labels (1-5 = low → high)
-	const levelLabels = [
-		['Very Low', 'Low', 'Moderate', 'High', 'Very High'],
-		['Very Dry', 'Slightly Dry', 'Balanced', 'Juicy', 'Very Juicy'],
-		['Not Crispy', 'Slightly Crispy', 'Crispy', 'Very Crispy', 'Perfectly Crisp'],
-		['None', 'Slight', 'Noticeable', 'Dry', 'Very Dry/Salty'],
-		['Very Lean', 'Lean', 'Balanced', 'Fatty', 'Very Fatty'],
-		['Very Thin', 'Thin', 'Balanced', 'Thick', 'Very Thick'],
-		['Dense', 'Slightly Fluffy', 'Fluffy', 'Very Fluffy', 'Cloud-like']
-	];
-
 	function getLevelLabels(type: string): string[] {
 		const map: Record<string, string[]> = {
 			juiciness: ['Very Dry', 'Slightly Dry', 'Balanced', 'Juicy', 'Very Juicy'],
@@ -58,20 +78,6 @@
 			fluffy: ['Dense', 'Slightly', 'Fluffy', 'Very Fluffy', 'Cloud-like']
 		};
 		return map[type] || ['1', '2', '3', '4', '5'];
-	}
-
-	function getLevelColor(value: number): string {
-		if (value === 1) return 'border-slate-400 bg-slate-400/20 text-slate-200';
-		if (value === 2) return 'border-blue-400 bg-blue-400/20 text-blue-200';
-		if (value === 3) return 'border-yellow-400 bg-yellow-400/20 text-yellow-200';
-		return 'border-orange-400 bg-orange-400/20 text-orange-200';
-	}
-
-	function getQualityColor(value: number): string {
-		if (value === 1) return 'border-orange-400 bg-orange-400/20';
-		if (value === 2) return 'border-yellow-400 bg-yellow-400/20';
-		if (value === 3) return 'border-blue-400 bg-blue-400/20';
-		return 'border-green-400 bg-green-400/20';
 	}
 
 	function nextStep() {
@@ -115,7 +121,7 @@
 </script>
 
 <svelte:head>
-	<title>Review {data.restaurant.name} - Döner Finder</title>
+	<title>Review {data.restaurant.name} - Döner Rating</title>
 </svelte:head>
 
 <BackButton href="/doener/{data.restaurant.id}" />
@@ -133,8 +139,9 @@
 			<button
 				type="button"
 				onclick={() => (step = i)}
+				aria-current={i === step ? 'step' : undefined}
 				class="flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-xs transition-all"
-				class:bg-orange-600-20={i === step}
+				class:bg-orange-600={i === step}
 				class:text-orange-300={i === step}
 				class:text-gray-500={i !== step && i > step}
 				class:text-green-400={i < step}
@@ -161,7 +168,24 @@
 	{/if}
 
 	<!-- Form - all steps rendered, hidden with CSS -->
-	<form method="POST" enctype="multipart/form-data" use:enhance>
+	<form
+		method="POST"
+		enctype="multipart/form-data"
+		use:enhance
+		onsubmit={() => (attemptedSubmit = true)}
+	>
+		{#if Object.values($errors).some(Boolean)}
+			<div class="alert alert-error mb-3" role="alert">
+				<div>
+					<p class="font-semibold">Please fix these before submitting:</p>
+					<ul class="mt-1 list-inside list-disc text-sm">
+						{#each Object.entries($errors) as [field, error] (field)}
+							{#if error}<li>{error}</li>{/if}
+						{/each}
+					</ul>
+				</div>
+			</div>
+		{/if}
 		<!-- Hidden inputs for programmatically-set values -->
 		<input type="hidden" name="meatStyle" value={$form.meatStyle} />
 		<input type="hidden" name="meatJuiciness" value={$form.meatJuiciness} />
@@ -219,8 +243,9 @@
 							type="button"
 							onclick={clearImage}
 							class="btn btn-circle btn-sm absolute top-2 right-2 bg-slate-800/80 hover:bg-red-600"
-							>✕</button
 						>
+							✕
+						</button>
 					</div>
 				{:else}
 					<div class="grid grid-cols-2 gap-3">
@@ -271,9 +296,9 @@
 						<label
 							class="flex cursor-pointer items-center gap-2 rounded-lg border-2 px-4 py-2.5 transition-all"
 							class:border-orange-400={$form.meatChicken}
-							class:bg-orange-400-20={$form.meatChicken}
+							class:bg-orange-400={$form.meatChicken}
 							class:border-slate-600={!$form.meatChicken}
-							class:bg-slate-700-30={!$form.meatChicken}
+							class:bg-slate-700={!$form.meatChicken}
 						>
 							<input
 								type="checkbox"
@@ -286,9 +311,9 @@
 						<label
 							class="flex cursor-pointer items-center gap-2 rounded-lg border-2 px-4 py-2.5 transition-all"
 							class:border-red-400={$form.meatBeef}
-							class:bg-red-400-20={$form.meatBeef}
+							class:bg-red-400={$form.meatBeef}
 							class:border-slate-600={!$form.meatBeef}
-							class:bg-slate-700-30={!$form.meatBeef}
+							class:bg-slate-700={!$form.meatBeef}
 						>
 							<input
 								type="checkbox"
@@ -301,9 +326,9 @@
 						<label
 							class="flex cursor-pointer items-center gap-2 rounded-lg border-2 px-4 py-2.5 transition-all"
 							class:border-amber-400={$form.meatLamb}
-							class:bg-amber-400-20={$form.meatLamb}
+							class:bg-amber-400={$form.meatLamb}
 							class:border-slate-600={!$form.meatLamb}
-							class:bg-slate-700-30={!$form.meatLamb}
+							class:bg-slate-700={!$form.meatLamb}
 						>
 							<input
 								type="checkbox"
@@ -320,16 +345,16 @@
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Cut Style</p>
 					<div class="grid grid-cols-2 gap-2">
-						{#each ['minced', 'layered'] as style}
+						{#each ['minced', 'layered'] as const as style}
 							<button
 								type="button"
 								onclick={() => ($form.meatStyle = style)}
 								class="rounded-lg border-2 px-4 py-3 text-sm font-medium transition-all"
 								class:border-orange-400={$form.meatStyle === style}
-								class:bg-orange-400-20={$form.meatStyle === style}
+								class:bg-orange-400={$form.meatStyle === style}
 								class:text-orange-200={$form.meatStyle === style}
 								class:border-slate-600={$form.meatStyle !== style}
-								class:bg-slate-700-30={$form.meatStyle !== style}
+								class:bg-slate-700={$form.meatStyle !== style}
 								class:text-gray-300={$form.meatStyle !== style}
 							>
 								{style === 'minced' ? '🔪 Minced' : '📐 Layered'}
@@ -341,14 +366,14 @@
 				<!-- Juiciness slider -->
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Juiciness</p>
-					<div class="grid grid-cols-5 gap-1.5">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
 						{#each [1, 2, 3, 4, 5] as val}
 							<button
 								type="button"
 								onclick={() => ($form.meatJuiciness = val)}
 								class="rounded-lg border-2 px-2 py-2 text-center text-xs font-medium transition-all"
 								class:border-slate-600={$form.meatJuiciness !== val}
-								class:bg-slate-700-30={$form.meatJuiciness !== val}
+								class:bg-slate-700={$form.meatJuiciness !== val}
 								class:text-gray-400={$form.meatJuiciness !== val}
 								class:text-white={$form.meatJuiciness === val}
 								class:font-bold={$form.meatJuiciness === val}
@@ -366,14 +391,14 @@
 				<!-- Crispiness -->
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Crispiness</p>
-					<div class="grid grid-cols-5 gap-1.5">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
 						{#each [1, 2, 3, 4, 5] as val}
 							<button
 								type="button"
 								onclick={() => ($form.meatCrispiness = val)}
 								class="rounded-lg border-2 px-2 py-2 text-center text-xs font-medium transition-all"
 								class:border-slate-600={$form.meatCrispiness !== val}
-								class:bg-slate-700-30={$form.meatCrispiness !== val}
+								class:bg-slate-700={$form.meatCrispiness !== val}
 								class:text-gray-400={$form.meatCrispiness !== val}
 								class:text-white={$form.meatCrispiness === val}
 								class:font-bold={$form.meatCrispiness === val}
@@ -393,14 +418,14 @@
 					<p class="mb-2 text-sm font-medium text-orange-200/90">
 						Dry Feel After Eating <span class="text-xs text-gray-500">(salts, additives)</span>
 					</p>
-					<div class="grid grid-cols-5 gap-1.5">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
 						{#each [1, 2, 3, 4, 5] as val}
 							<button
 								type="button"
 								onclick={() => ($form.meatDryFeel = val)}
 								class="rounded-lg border-2 px-2 py-2 text-center text-xs font-medium transition-all"
 								class:border-slate-600={$form.meatDryFeel !== val}
-								class:bg-slate-700-30={$form.meatDryFeel !== val}
+								class:bg-slate-700={$form.meatDryFeel !== val}
 								class:text-gray-400={$form.meatDryFeel !== val}
 								class:text-white={$form.meatDryFeel === val}
 								class:font-bold={$form.meatDryFeel === val}
@@ -418,14 +443,14 @@
 				<!-- Fatty -->
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Fattiness</p>
-					<div class="grid grid-cols-5 gap-1.5">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
 						{#each [1, 2, 3, 4, 5] as val}
 							<button
 								type="button"
 								onclick={() => ($form.meatFatty = val)}
 								class="rounded-lg border-2 px-2 py-2 text-center text-xs font-medium transition-all"
 								class:border-slate-600={$form.meatFatty !== val}
-								class:bg-slate-700-30={$form.meatFatty !== val}
+								class:bg-slate-700={$form.meatFatty !== val}
 								class:text-gray-400={$form.meatFatty !== val}
 								class:text-white={$form.meatFatty === val}
 								class:font-bold={$form.meatFatty === val}
@@ -443,14 +468,14 @@
 				<!-- Overall meat quality -->
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Overall Meat Quality</p>
-					<div class="grid grid-cols-5 gap-2">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
 						{#each [1, 2, 3, 4, 5] as rating (rating)}
 							<button
 								type="button"
 								onclick={() => ($form.meatRating = rating)}
 								class="flex flex-col items-center gap-1.5 rounded-lg border-2 p-3 transition-all hover:scale-105"
 								class:border-slate-600={$form.meatRating !== rating}
-								class:bg-slate-700-30={$form.meatRating !== rating}
+								class:bg-slate-700={$form.meatRating !== rating}
 								style={$form.meatRating === rating
 									? rating === 5
 										? 'border-color: #4ade80; background: rgba(74,222,128,0.2);'
@@ -464,9 +489,9 @@
 									: ''}
 							>
 								<span class="text-2xl">{qualityEmojis[rating - 1]}</span>
-								<span class="text-[10px] font-medium text-white"
-									>{['Poor', 'Fair', 'Good', 'Great', 'Exceptional'][rating - 1]}</span
-								>
+								<span class="text-[10px] font-medium text-white">
+									{['Poor', 'Fair', 'Good', 'Great', 'Exceptional'][rating - 1]}
+								</span>
 							</button>
 						{/each}
 					</div>
@@ -489,16 +514,16 @@
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Shape</p>
 					<div class="grid grid-cols-3 gap-2">
-						{#each [{ v: 'round', l: '⚪ Round' }, { v: 'triangle', l: '🔺 Triangle' }, { v: 'long', l: '📏 Long' }] as shape}
+						{#each [{ v: 'round', l: '⚪ Round' }, { v: 'triangle', l: '🔺 Triangle' }, { v: 'long', l: '📏 Long' }] as const as shape}
 							<button
 								type="button"
 								onclick={() => ($form.breadShape = shape.v)}
 								class="rounded-lg border-2 px-3 py-3 text-sm font-medium transition-all"
 								class:border-orange-400={$form.breadShape === shape.v}
-								class:bg-orange-400-20={$form.breadShape === shape.v}
+								class:bg-orange-400={$form.breadShape === shape.v}
 								class:text-orange-200={$form.breadShape === shape.v}
 								class:border-slate-600={$form.breadShape !== shape.v}
-								class:bg-slate-700-30={$form.breadShape !== shape.v}
+								class:bg-slate-700={$form.breadShape !== shape.v}
 								class:text-gray-300={$form.breadShape !== shape.v}
 							>
 								{shape.l}
@@ -510,14 +535,14 @@
 				<!-- Thickness -->
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Thickness</p>
-					<div class="grid grid-cols-5 gap-1.5">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
 						{#each [1, 2, 3, 4, 5] as val}
 							<button
 								type="button"
 								onclick={() => ($form.breadThickness = val)}
 								class="rounded-lg border-2 px-2 py-2 text-center text-xs font-medium transition-all"
 								class:border-slate-600={$form.breadThickness !== val}
-								class:bg-slate-700-30={$form.breadThickness !== val}
+								class:bg-slate-700={$form.breadThickness !== val}
 								class:text-gray-400={$form.breadThickness !== val}
 								class:text-white={$form.breadThickness === val}
 								class:font-bold={$form.breadThickness === val}
@@ -535,14 +560,14 @@
 				<!-- Crispiness -->
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Crispiness</p>
-					<div class="grid grid-cols-5 gap-1.5">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
 						{#each [1, 2, 3, 4, 5] as val}
 							<button
 								type="button"
 								onclick={() => ($form.breadCrispiness = val)}
 								class="rounded-lg border-2 px-2 py-2 text-center text-xs font-medium transition-all"
 								class:border-slate-600={$form.breadCrispiness !== val}
-								class:bg-slate-700-30={$form.breadCrispiness !== val}
+								class:bg-slate-700={$form.breadCrispiness !== val}
 								class:text-gray-400={$form.breadCrispiness !== val}
 								class:text-white={$form.breadCrispiness === val}
 								class:font-bold={$form.breadCrispiness === val}
@@ -560,14 +585,14 @@
 				<!-- Fluffy -->
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Fluffy Inside</p>
-					<div class="grid grid-cols-5 gap-1.5">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
 						{#each [1, 2, 3, 4, 5] as val}
 							<button
 								type="button"
 								onclick={() => ($form.breadFluffy = val)}
 								class="rounded-lg border-2 px-2 py-2 text-center text-xs font-medium transition-all"
 								class:border-slate-600={$form.breadFluffy !== val}
-								class:bg-slate-700-30={$form.breadFluffy !== val}
+								class:bg-slate-700={$form.breadFluffy !== val}
 								class:text-gray-400={$form.breadFluffy !== val}
 								class:text-white={$form.breadFluffy === val}
 								class:font-bold={$form.breadFluffy === val}
@@ -598,14 +623,14 @@
 				<!-- Overall bread quality -->
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Overall Bread Quality</p>
-					<div class="grid grid-cols-5 gap-2">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
 						{#each [1, 2, 3, 4, 5] as rating (rating)}
 							<button
 								type="button"
 								onclick={() => ($form.breadRating = rating)}
 								class="flex flex-col items-center gap-1.5 rounded-lg border-2 p-3 transition-all hover:scale-105"
 								class:border-slate-600={$form.breadRating !== rating}
-								class:bg-slate-700-30={$form.breadRating !== rating}
+								class:bg-slate-700={$form.breadRating !== rating}
 								style={$form.breadRating === rating
 									? rating === 5
 										? 'border-color: #4ade80; background: rgba(74,222,128,0.2);'
@@ -619,9 +644,9 @@
 									: ''}
 							>
 								<span class="text-2xl">{qualityEmojis[rating - 1]}</span>
-								<span class="text-[10px] font-medium text-white"
-									>{['Poor', 'Fair', 'Good', 'Great', 'Exceptional'][rating - 1]}</span
-								>
+								<span class="text-[10px] font-medium text-white">
+									{['Poor', 'Fair', 'Good', 'Great', 'Exceptional'][rating - 1]}
+								</span>
 							</button>
 						{/each}
 					</div>
@@ -708,27 +733,27 @@
 				<!-- Onion type -->
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">🧅 Onions</p>
-					<div class="grid grid-cols-5 gap-2">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
 						<input type="hidden" name="onionType" value={$form.onionType ?? ''} />
 						<button
 							type="button"
 							onclick={() => ($form.onionType = null)}
 							class="rounded-lg border-2 px-2 py-2.5 text-xs font-medium transition-all"
 							class:border-orange-400={$form.onionType === null}
-							class:bg-orange-400-20={$form.onionType === null}
+							class:bg-orange-400={$form.onionType === null}
 							class:text-orange-200={$form.onionType === null}
 							class:border-slate-600={$form.onionType !== null}
 							class:text-gray-400={$form.onionType !== null}
 						>
 							None
 						</button>
-						{#each [{ v: 'spicy', l: '🌶️ Spicy' }, { v: 'toned_down', l: '😌 Mild' }, { v: 'sweet', l: '🍯 Sweet' }] as opt}
+						{#each [{ v: 'spicy', l: '🌶️ Spicy' }, { v: 'toned_down', l: '😌 Mild' }, { v: 'sweet', l: '🍯 Sweet' }] as const as opt}
 							<button
 								type="button"
 								onclick={() => ($form.onionType = opt.v)}
 								class="rounded-lg border-2 px-2 py-2.5 text-xs font-medium transition-all"
 								class:border-orange-400={$form.onionType === opt.v}
-								class:bg-orange-400-20={$form.onionType === opt.v}
+								class:bg-orange-400={$form.onionType === opt.v}
 								class:text-orange-200={$form.onionType === opt.v}
 								class:border-slate-600={$form.onionType !== opt.v}
 								class:text-gray-400={$form.onionType !== opt.v}
@@ -749,20 +774,20 @@
 							onclick={() => ($form.redCabbageType = null)}
 							class="rounded-lg border-2 px-3 py-2.5 text-xs font-medium transition-all"
 							class:border-orange-400={$form.redCabbageType === null}
-							class:bg-orange-400-20={$form.redCabbageType === null}
+							class:bg-orange-400={$form.redCabbageType === null}
 							class:text-orange-200={$form.redCabbageType === null}
 							class:border-slate-600={$form.redCabbageType !== null}
 							class:text-gray-400={$form.redCabbageType !== null}
 						>
 							None
 						</button>
-						{#each [{ v: 'sour', l: '🍋 Sour' }, { v: 'natural', l: '🌿 Natural' }] as opt}
+						{#each [{ v: 'sour', l: '🍋 Sour' }, { v: 'natural', l: '🌿 Natural' }] as const as opt}
 							<button
 								type="button"
 								onclick={() => ($form.redCabbageType = opt.v)}
 								class="rounded-lg border-2 px-3 py-2.5 text-xs font-medium transition-all"
 								class:border-orange-400={$form.redCabbageType === opt.v}
-								class:bg-orange-400-20={$form.redCabbageType === opt.v}
+								class:bg-orange-400={$form.redCabbageType === opt.v}
 								class:text-orange-200={$form.redCabbageType === opt.v}
 								class:border-slate-600={$form.redCabbageType !== opt.v}
 								class:text-gray-400={$form.redCabbageType !== opt.v}
@@ -789,14 +814,14 @@
 				<!-- Overall veggies quality -->
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Overall Veggies Quality</p>
-					<div class="grid grid-cols-5 gap-2">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
 						{#each [1, 2, 3, 4, 5] as rating (rating)}
 							<button
 								type="button"
 								onclick={() => ($form.veggiesRating = rating)}
 								class="flex flex-col items-center gap-1.5 rounded-lg border-2 p-3 transition-all hover:scale-105"
 								class:border-slate-600={$form.veggiesRating !== rating}
-								class:bg-slate-700-30={$form.veggiesRating !== rating}
+								class:bg-slate-700={$form.veggiesRating !== rating}
 								style={$form.veggiesRating === rating
 									? rating === 5
 										? 'border-color: #4ade80; background: rgba(74,222,128,0.2);'
@@ -810,9 +835,9 @@
 									: ''}
 							>
 								<span class="text-2xl">{qualityEmojis[rating - 1]}</span>
-								<span class="text-[10px] font-medium text-white"
-									>{['Poor', 'Fair', 'Good', 'Great', 'Exceptional'][rating - 1]}</span
-								>
+								<span class="text-[10px] font-medium text-white">
+									{['Poor', 'Fair', 'Good', 'Great', 'Exceptional'][rating - 1]}
+								</span>
 							</button>
 						{/each}
 					</div>
@@ -896,14 +921,14 @@
 				<!-- Overall sauce quality -->
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Overall Sauce Quality</p>
-					<div class="grid grid-cols-5 gap-2">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
 						{#each [1, 2, 3, 4, 5] as rating (rating)}
 							<button
 								type="button"
 								onclick={() => ($form.sauceRating = rating)}
 								class="flex flex-col items-center gap-1.5 rounded-lg border-2 p-3 transition-all hover:scale-105"
 								class:border-slate-600={$form.sauceRating !== rating}
-								class:bg-slate-700-30={$form.sauceRating !== rating}
+								class:bg-slate-700={$form.sauceRating !== rating}
 								style={$form.sauceRating === rating
 									? rating === 5
 										? 'border-color: #4ade80; background: rgba(74,222,128,0.2);'
@@ -917,9 +942,9 @@
 									: ''}
 							>
 								<span class="text-2xl">{qualityEmojis[rating - 1]}</span>
-								<span class="text-[10px] font-medium text-white"
-									>{['Poor', 'Fair', 'Good', 'Great', 'Exceptional'][rating - 1]}</span
-								>
+								<span class="text-[10px] font-medium text-white">
+									{['Poor', 'Fair', 'Good', 'Great', 'Exceptional'][rating - 1]}
+								</span>
 							</button>
 						{/each}
 					</div>
@@ -941,14 +966,14 @@
 				<!-- Overall flavor -->
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Overall Flavor</p>
-					<div class="grid grid-cols-5 gap-2">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
 						{#each [1, 2, 3, 4, 5] as rating (rating)}
 							<button
 								type="button"
 								onclick={() => ($form.overallFlavorRating = rating)}
 								class="flex flex-col items-center gap-1.5 rounded-lg border-2 p-3 transition-all hover:scale-105"
 								class:border-slate-600={$form.overallFlavorRating !== rating}
-								class:bg-slate-700-30={$form.overallFlavorRating !== rating}
+								class:bg-slate-700={$form.overallFlavorRating !== rating}
 								style={$form.overallFlavorRating === rating
 									? rating === 5
 										? 'border-color: #4ade80; background: rgba(74,222,128,0.2);'
@@ -962,9 +987,9 @@
 									: ''}
 							>
 								<span class="text-2xl">{qualityEmojis[rating - 1]}</span>
-								<span class="text-[10px] font-medium text-white"
-									>{['Poor', 'Fair', 'Good', 'Great', 'Exceptional'][rating - 1]}</span
-								>
+								<span class="text-[10px] font-medium text-white">
+									{['Poor', 'Fair', 'Good', 'Great', 'Exceptional'][rating - 1]}
+								</span>
 							</button>
 						{/each}
 					</div>
@@ -974,16 +999,16 @@
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">Döner Size</p>
 					<div class="grid grid-cols-3 gap-2">
-						{#each [{ v: 'small', l: '🤏 Small' }, { v: 'medium', l: '👌 Medium' }, { v: 'large', l: '💪 Large' }] as size}
+						{#each [{ v: 'small', l: '🤏 Small' }, { v: 'medium', l: '👌 Medium' }, { v: 'large', l: '💪 Large' }] as const as size}
 							<button
 								type="button"
 								onclick={() => ($form.doenerSize = size.v)}
 								class="rounded-lg border-2 px-3 py-3 text-sm font-medium transition-all"
 								class:border-orange-400={$form.doenerSize === size.v}
-								class:bg-orange-400-20={$form.doenerSize === size.v}
+								class:bg-orange-400={$form.doenerSize === size.v}
 								class:text-orange-200={$form.doenerSize === size.v}
 								class:border-slate-600={$form.doenerSize !== size.v}
-								class:bg-slate-700-30={$form.doenerSize !== size.v}
+								class:bg-slate-700={$form.doenerSize !== size.v}
 								class:text-gray-300={$form.doenerSize !== size.v}
 							>
 								{size.l}
@@ -1010,14 +1035,14 @@
 				<!-- Cleanliness -->
 				<div>
 					<p class="mb-2 text-sm font-medium text-orange-200/90">🧹 Cleanliness / Hygiene</p>
-					<div class="grid grid-cols-5 gap-2">
+					<div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
 						{#each [1, 2, 3, 4, 5] as rating (rating)}
 							<button
 								type="button"
 								onclick={() => ($form.cleanlinessRating = rating)}
 								class="flex flex-col items-center gap-1.5 rounded-lg border-2 p-3 transition-all hover:scale-105"
 								class:border-slate-600={$form.cleanlinessRating !== rating}
-								class:bg-slate-700-30={$form.cleanlinessRating !== rating}
+								class:bg-slate-700={$form.cleanlinessRating !== rating}
 								style={$form.cleanlinessRating === rating
 									? rating === 5
 										? 'border-color: #4ade80; background: rgba(74,222,128,0.2);'
@@ -1031,9 +1056,9 @@
 									: ''}
 							>
 								<span class="text-2xl">{qualityEmojis[rating - 1]}</span>
-								<span class="text-[10px] font-medium text-white"
-									>{['Poor', 'Fair', 'Good', 'Great', 'Exceptional'][rating - 1]}</span
-								>
+								<span class="text-[10px] font-medium text-white">
+									{['Poor', 'Fair', 'Good', 'Great', 'Exceptional'][rating - 1]}
+								</span>
 							</button>
 						{/each}
 					</div>

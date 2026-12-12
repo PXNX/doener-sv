@@ -11,6 +11,7 @@
 
 	let { data } = $props();
 
+	// svelte-ignore state_referenced_locally
 	const { form, errors, message, enhance, submitting, delayed } = superForm(data.form, {
 		validators: valibotClient(createDoenerSchema),
 		multipleSubmits: 'prevent',
@@ -20,23 +21,35 @@
 
 	let previewUrl = $state<string | null>(null);
 	let dragActive = $state(false);
-	let fileInput: HTMLInputElement;
+	let fileInput = $state<HTMLInputElement>();
 
-	function handleLocationChange(lat: number, lon: number, address?: string) {
+	function handleLocationChange(lat: number, lon: number, _address?: string) {
 		$form.latitude = lat;
 		$form.longitude = lon;
 	}
 
 	// Cropper states
-	let showCropModal = $state(false);
+	let cropDialog = $state<HTMLDialogElement>();
 	let cropperImage = $state<string | null>(null);
-	let cropCanvas: HTMLCanvasElement;
+	let cropCanvas = $state<HTMLCanvasElement>();
 	let cropContext: CanvasRenderingContext2D | null = null;
 	let img: HTMLImageElement | null = null;
 	let isDragging = $state(false);
 	let dragStart = $state({ x: 0, y: 0 });
 	let cropArea = $state({ x: 0, y: 0, size: 0 });
 	let scale = $state(1);
+
+	function openFilePicker() {
+		if ($submitting) return;
+		fileInput?.click();
+	}
+
+	function handleDropZoneKeydown(event: KeyboardEvent) {
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault();
+			openFilePicker();
+		}
+	}
 
 	function handleFileSelect(event: Event) {
 		const target = event.target as HTMLInputElement;
@@ -64,7 +77,7 @@
 		const reader = new FileReader();
 		reader.onload = (e) => {
 			cropperImage = e.target?.result as string;
-			showCropModal = true;
+			if (cropDialog && !cropDialog.open) cropDialog.showModal();
 			setTimeout(initializeCropper, 50);
 		};
 		reader.readAsDataURL(file);
@@ -140,11 +153,20 @@
 		}
 	}
 
-	function handleMouseDown(event: MouseEvent) {
-		if (!cropCanvas) return;
+	function getCanvasPoint(event: PointerEvent) {
+		if (!cropCanvas) return { x: 0, y: 0 };
 		const rect = cropCanvas.getBoundingClientRect();
-		const x = event.clientX - rect.left;
-		const y = event.clientY - rect.top;
+		const scaleX = rect.width ? cropCanvas.width / rect.width : 1;
+		const scaleY = rect.height ? cropCanvas.height / rect.height : 1;
+		return {
+			x: (event.clientX - rect.left) * scaleX,
+			y: (event.clientY - rect.top) * scaleY
+		};
+	}
+
+	function handlePointerDown(event: PointerEvent) {
+		if (!cropCanvas) return;
+		const { x, y } = getCanvasPoint(event);
 		if (
 			x >= cropArea.x &&
 			x <= cropArea.x + cropArea.size &&
@@ -153,21 +175,20 @@
 		) {
 			isDragging = true;
 			dragStart = { x: x - cropArea.x, y: y - cropArea.y };
+			cropCanvas.setPointerCapture(event.pointerId);
 		}
 	}
 
-	function handleMouseMove(event: MouseEvent) {
+	function handlePointerMove(event: PointerEvent) {
 		if (!isDragging || !cropCanvas) return;
-		const rect = cropCanvas.getBoundingClientRect();
-		const x = event.clientX - rect.left;
-		const y = event.clientY - rect.top;
-		let newX = Math.max(0, Math.min(x - dragStart.x, cropCanvas.width - cropArea.size));
-		let newY = Math.max(0, Math.min(y - dragStart.y, cropCanvas.height - cropArea.size));
+		const { x, y } = getCanvasPoint(event);
+		const newX = Math.max(0, Math.min(x - dragStart.x, cropCanvas.width - cropArea.size));
+		const newY = Math.max(0, Math.min(y - dragStart.y, cropCanvas.height - cropArea.size));
 		cropArea = { ...cropArea, x: newX, y: newY };
 		drawCropper();
 	}
 
-	function handleMouseUp() {
+	function handlePointerUp() {
 		isDragging = false;
 	}
 
@@ -181,8 +202,8 @@
 		);
 		const centerX = cropArea.x + cropArea.size / 2;
 		const centerY = cropArea.y + cropArea.size / 2;
-		let newX = Math.max(0, Math.min(centerX - newSize / 2, cropCanvas.width - newSize));
-		let newY = Math.max(0, Math.min(centerY - newSize / 2, cropCanvas.height - newSize));
+		const newX = Math.max(0, Math.min(centerX - newSize / 2, cropCanvas.width - newSize));
+		const newY = Math.max(0, Math.min(centerY - newSize / 2, cropCanvas.height - newSize));
 		cropArea = { x: newX, y: newY, size: newSize };
 		drawCropper();
 	}
@@ -221,12 +242,16 @@
 		);
 	}
 
-	function closeCropper() {
-		showCropModal = false;
+	function resetCropper() {
 		cropperImage = null;
 		img = null;
 		isDragging = false;
 		if (fileInput) fileInput.value = '';
+	}
+
+	function closeCropper() {
+		if (cropDialog?.open) cropDialog.close();
+		resetCropper();
 	}
 
 	function updatePreview(file: File) {
@@ -253,92 +278,78 @@
 </script>
 
 <svelte:head>
-	<title>Add a Döner Spot - Döner Finder</title>
+	<title>Add a Döner Spot - Döner Rating</title>
 </svelte:head>
 
-<BackButton href="/" />
-
 <!-- Image Cropper Modal -->
-{#if showCropModal}
-	<div class="modal modal-open">
-		<div class="modal-box max-w-2xl bg-black">
-			<h3 class="mb-2 text-xl font-bold text-orange-300">Crop Your Photo</h3>
-			<div class="flex justify-center">
-				<canvas
-					bind:this={cropCanvas}
-					onmousedown={handleMouseDown}
-					onmousemove={handleMouseMove}
-					onmouseup={handleMouseUp}
-					onmouseleave={handleMouseUp}
-					onwheel={handleWheel}
-					class="cursor-move rounded-lg border-2 border-orange-500/40"
-					style="max-width: 100%; height: auto; touch-action: none;"
-				></canvas>
-			</div>
-			<div class="modal-action mt-2">
-				<button
-					type="button"
-					onclick={closeCropper}
-					class="btn rounded-xl border-2 border-slate-600/30 bg-slate-700/50 text-gray-300 hover:bg-slate-600/50"
-				>
-					Cancel
-				</button>
-				<button
-					type="button"
-					onclick={applyCrop}
-					class="btn rounded-xl border-0 bg-gradient-to-r from-orange-600 to-red-600 text-white hover:from-orange-500 hover:to-red-500"
-				>
-					<FluentCheckmark20Filled class="size-5" />
-					Apply Crop
-				</button>
-			</div>
+<dialog bind:this={cropDialog} class="modal" onclose={resetCropper}>
+	<div class="modal-box max-w-2xl">
+		<h3 class="mb-2 text-xl font-bold text-primary">Crop Your Photo</h3>
+		<div class="flex justify-center">
+			<canvas
+				bind:this={cropCanvas}
+				onpointerdown={handlePointerDown}
+				onpointermove={handlePointerMove}
+				onpointerup={handlePointerUp}
+				onpointercancel={handlePointerUp}
+				onpointerleave={handlePointerUp}
+				onwheel={handleWheel}
+				class="cursor-move rounded-lg border-2 border-primary/40"
+				style="max-width: 100%; height: auto; touch-action: none;"
+			></canvas>
+		</div>
+		<div class="modal-action mt-2">
+			<button type="button" onclick={closeCropper} class="btn">Cancel</button>
+			<button type="button" onclick={applyCrop} class="btn btn-primary">
+				<FluentCheckmark20Filled class="size-5" />
+				Apply Crop
+			</button>
 		</div>
 	</div>
-{/if}
+	<form method="dialog" class="modal-backdrop">
+		<button>close</button>
+	</form>
+</dialog>
 
-<div class="mx-auto max-w-3xl space-y-6 px-4 py-6">
+<div class="mx-auto max-w-3xl space-y-5">
+	<BackButton href="/" class="mb-4" />
+
 	<!-- Header -->
-	<header class="mb-10 text-center">
-		<div class="mb-4 flex justify-center">
-			<div
-				class="flex size-20 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-600 to-red-600"
-			>
-				<FluentEmojiStuffedFlatbread class="size-12" />
-			</div>
+	<header class="flex items-center gap-4">
+		<div
+			class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"
+		>
+			<FluentEmojiStuffedFlatbread class="size-6" />
 		</div>
-		<h1 class="text-4xl font-bold text-white">Add a Döner Spot</h1>
-		<p class="mt-2 text-lg text-orange-200/90">
-			Pin a new restaurant — you'll review it in the next step
-		</p>
+		<div class="min-w-0">
+			<h1 class="text-2xl font-black">Add a Döner Spot</h1>
+			<p class="text-sm text-base-content/60">
+				Pin a new restaurant — you'll review it in the next step
+			</p>
+		</div>
 	</header>
 
 	<!-- Error Message -->
 	{#if $message}
-		<div
-			class="card border border-red-500/30 bg-gradient-to-br from-red-900/30 to-red-900/20 backdrop-blur-md"
-		>
-			<div class="card-body p-4">
-				<p class="text-sm font-medium text-red-300">{$message}</p>
-			</div>
+		<div class="alert alert-error">
+			<span>{$message}</span>
 		</div>
 	{/if}
 
 	<!-- Form -->
-	<form method="POST" enctype="multipart/form-data" use:enhance class="space-y-6">
+	<form method="POST" enctype="multipart/form-data" use:enhance class="space-y-5">
 		<!-- Restaurant Name & Location -->
-		<div
-			class="card border border-orange-500/30 bg-gradient-to-br from-orange-900/20 to-red-900/20 backdrop-blur-md"
-		>
-			<div class="card-body space-y-4 p-4 md:p-6">
-				<div class="flex items-center gap-2">
-					<FluentLocation20Filled class="size-5 text-orange-400" />
-					<h2 class="text-lg font-semibold text-orange-200">Restaurant Location</h2>
-				</div>
+		<section class="card surface">
+			<div class="card-body gap-4 p-4 md:p-6">
+				<h2 class="flex items-center gap-2 text-lg font-semibold text-primary-content">
+					<FluentLocation20Filled class="size-5" />
+					Restaurant Location
+				</h2>
 
-				<div>
-					<label for="restaurantName" class="mb-2 block text-sm font-medium text-orange-200/90">
-						Restaurant Name <span class="text-red-400">*</span>
-					</label>
+				<label class="form-control w-full">
+					<span class="label-text mb-1 font-medium">
+						Restaurant Name <span class="text-error">*</span>
+					</span>
 					<input
 						type="text"
 						id="restaurantName"
@@ -346,49 +357,43 @@
 						bind:value={$form.restaurantName}
 						placeholder="e.g., Mustafa's Gemüse Döner"
 						maxlength="50"
-						class="input w-full rounded-xl border-2 border-orange-500/40 bg-slate-900/50 text-white placeholder-orange-300/50 backdrop-blur-sm transition-all duration-200 focus:border-orange-500 focus:bg-slate-900/70 focus:ring-2 focus:ring-orange-500/50"
+						class="input input-bordered w-full"
 						class:input-error={$errors.restaurantName}
 						disabled={$submitting}
 					/>
 					{#if $errors.restaurantName}
-						<p class="mt-1 text-xs text-red-400">{$errors.restaurantName}</p>
+						<span class="mt-1 text-xs text-error">{$errors.restaurantName}</span>
 					{/if}
-				</div>
+				</label>
 
 				<div>
-					<label class="mb-2 block text-sm font-medium text-orange-200/90">
-						Location <span class="text-red-400">*</span>
-					</label>
+					<span class="mb-1 block font-medium">
+						Location <span class="text-error">*</span>
+					</span>
 					<LocationPicker
 						bind:latitude={$form.latitude}
 						bind:longitude={$form.longitude}
 						onLocationChange={handleLocationChange}
 					/>
 					{#if $errors.latitude || $errors.longitude}
-						<p class="mt-2 text-xs text-red-400">
+						<p class="mt-1 text-xs text-error">
 							{$errors.latitude || $errors.longitude}
 						</p>
 					{/if}
 				</div>
 			</div>
-		</div>
+		</section>
 
 		<!-- Döner Image -->
-		<div
-			class="card border border-orange-500/30 bg-gradient-to-br from-orange-900/20 to-red-900/20 backdrop-blur-md"
-		>
-			<div class="card-body space-y-4 p-4 md:p-6">
-				<div class="flex items-center gap-2">
-					<FluentImage20Filled class="size-5 text-orange-400" />
-					<h2 class="text-lg font-semibold text-orange-200">Photo (Optional)</h2>
-				</div>
+		<section class="card surface">
+			<div class="card-body gap-4 p-4 md:p-6">
+				<h2 class="flex items-center gap-2 text-lg font-semibold text-primary-content">
+					<FluentImage20Filled class="size-5" />
+					Photo (Optional)
+				</h2>
 
-				<div
-					class="relative"
-					ondrop={handleDrop}
-					ondragover={handleDragOver}
-					ondragleave={handleDragLeave}
-				>
+				<div class="relative">
+					<label for="doenerImage" class="sr-only">Döner photo</label>
 					<input
 						bind:this={fileInput}
 						type="file"
@@ -400,30 +405,34 @@
 						disabled={$submitting}
 					/>
 
-					<button
-						type="button"
-						onclick={() => fileInput?.click()}
-						disabled={$submitting}
-						class="group relative w-full overflow-hidden rounded-xl border-2 border-dashed transition-all duration-200 active:scale-[0.98]"
-						class:border-orange-500={dragActive}
-						class:bg-orange-600-10={dragActive}
-						class:border-orange-500-30={!dragActive && !$form.doenerImage}
-						class:border-success={$form.doenerImage && !dragActive}
-						class:bg-success-5={$form.doenerImage && !dragActive}
-						class:hover:border-orange-500-50={!$submitting && !$form.doenerImage}
-						class:hover:bg-orange-600-10={!$submitting && !$form.doenerImage}
-						class:opacity-50={$submitting}
-						class:input-error={$errors.doenerImage}
+					<div
+						role="button"
+						tabindex="0"
+						aria-label="Upload a photo"
+						onclick={openFilePicker}
+						onkeydown={handleDropZoneKeydown}
+						ondrop={handleDrop}
+						ondragover={handleDragOver}
+						ondragleave={handleDragLeave}
+						class="group w-full cursor-pointer overflow-hidden rounded-xl border-2 border-dashed transition-all duration-200 active:scale-[0.98] {dragActive
+							? 'border-primary bg-primary/10'
+							: $form.doenerImage
+								? 'border-success bg-success/5'
+								: 'border-primary/30'} {$submitting
+							? 'pointer-events-none opacity-50'
+							: ''} {!$submitting && !$form.doenerImage
+							? 'hover:border-primary/50 hover:bg-primary/10'
+							: ''} {$errors.doenerImage ? 'border-error' : ''}"
 					>
 						{#if !$form.doenerImage}
 							<div class="flex min-h-[120px] flex-col items-center justify-center gap-3 p-6">
 								<div
-									class="rounded-full bg-orange-600/20 p-3 transition-transform group-hover:scale-110"
+									class="rounded-full bg-primary/15 p-3 text-primary transition-transform group-hover:scale-110"
 								>
-									<FluentImage20Filled class="size-8 text-orange-400" />
+									<FluentImage20Filled class="size-8" />
 								</div>
 								<div class="text-center">
-									<p class="text-base font-semibold text-white">
+									<p class="text-base font-semibold">
 										{#if dragActive}
 											Drop photo here
 										{:else if $submitting}
@@ -433,7 +442,7 @@
 										{/if}
 									</p>
 									{#if !$submitting}
-										<p class="mt-1 text-sm text-orange-200/70">
+										<p class="mt-1 text-sm text-base-content/60">
 											Images only • 10MB max • Will be cropped to square
 										</p>
 									{/if}
@@ -441,7 +450,7 @@
 							</div>
 						{:else}
 							<div class="relative">
-								<div class="flex items-center justify-center bg-slate-900/50 p-6">
+								<div class="flex items-center justify-center bg-base-300/50 p-6">
 									<img
 										src={previewUrl}
 										alt="Döner preview"
@@ -449,46 +458,37 @@
 									/>
 								</div>
 								<div
-									class="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100"
+									class="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity group-hover:opacity-100"
 								>
 									<p class="text-base font-semibold text-white">Tap to change</p>
 								</div>
-								<button
-									type="button"
-									onclick={(e) => {
-										e.stopPropagation();
-										clearImage();
-									}}
-									disabled={$submitting}
-									class="btn btn-circle btn-sm absolute top-2 right-2 bg-slate-800 hover:bg-slate-700"
-								>
-									✕
-								</button>
 							</div>
 						{/if}
-					</button>
+					</div>
+
+					{#if $form.doenerImage}
+						<button
+							type="button"
+							onclick={clearImage}
+							disabled={$submitting}
+							aria-label="Remove photo"
+							class="btn btn-circle btn-sm absolute top-2 right-2 border-0 bg-base-100/80 hover:bg-base-100"
+						>
+							✕
+						</button>
+					{/if}
 				</div>
 
 				{#if $errors.doenerImage}
-					<p class="text-xs text-red-400">{$errors.doenerImage}</p>
+					<p class="text-xs text-error">{$errors.doenerImage}</p>
 				{/if}
 			</div>
-		</div>
+		</section>
 
 		<!-- Submit -->
 		<div class="flex gap-3">
-			<a
-				href="/"
-				class="btn flex-1 rounded-xl border-2 border-slate-600/30 bg-slate-700/50 text-gray-300 hover:bg-slate-600/50 hover:text-white"
-				class:btn-disabled={$submitting}
-			>
-				Cancel
-			</a>
-			<button
-				type="submit"
-				disabled={$submitting}
-				class="btn flex-1 gap-2 rounded-xl border-0 bg-gradient-to-r from-orange-600 to-red-600 text-white hover:from-orange-500 hover:to-red-500"
-			>
+			<a href="/" class="btn flex-1" class:btn-disabled={$submitting}>Cancel</a>
+			<button type="submit" disabled={$submitting} class="btn btn-primary flex-1 gap-2">
 				{#if $delayed}
 					<span class="loading loading-spinner loading-sm"></span>
 					Creating...

@@ -1,123 +1,168 @@
+<script lang="ts">
+	import FluentShieldCheckmark24Regular from '~icons/fluent/shield-checkmark-24-regular';
+</script>
+
 <svelte:head>
-	<title>Doener Rating | Privacy Policy</title>
+	<title>Privacy Policy · Döner Rating</title>
+	<meta
+		name="description"
+		content="What data Döner Rating stores, why we store it, which cookies and third parties are involved, and your rights under the GDPR."
+	/>
 </svelte:head>
 
-<div class="prose lg:prose-xl bg-base-100 mx-auto rounded-2xl p-6 shadow-md">
-	<h1 class="text-3xl font-bold">Privacy Policy</h1>
-	<p>
-		<strong>Effective Date:</strong> 19 July 2025<br />
-		<strong>Last Updated:</strong> 19 July 2025
-	</p>
+<header class="mb-6 flex items-center gap-3">
+	<div
+		class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"
+	>
+		<FluentShieldCheckmark24Regular class="size-6" />
+	</div>
+	<div class="min-w-0">
+		<h1 class="text-2xl font-black">Privacy Policy</h1>
+		<p class="text-sm text-base-content/60">What we store, why, and your rights</p>
+	</div>
+</header>
 
-	<h2 class="mt-6 text-2xl font-semibold">1. Introduction</h2>
-	<p>
-		We at <strong>Militaernews</strong> (“we”, “us”, or “our”) are committed to protecting your
-		privacy. This Privacy Policy explains how we collect, use, and safeguard your personal data when
-		you visit our website
-		<a class="link link-primary" href="https://geo-mn.vercel.app/">https://geo-mn.vercel.app/</a> (the
-		“Site”), in accordance with the General Data Protection Regulation (EU) 2016/679 (“GDPR”).
-	</p>
+<div class="max-w-3xl space-y-6">
+	<section class="card surface">
+		<div class="card-body p-6">
+			<p class="text-sm text-base-content/60">Last updated: 12 December 2026</p>
+			<p class="mt-3 leading-relaxed text-base-content/80">
+				Döner Rating is a community map for finding and rating döner spots. The operator of Döner
+				Rating is the data controller for the processing described here. This policy explains which
+				personal data we store, why we store it, and what rights you have under the General Data
+				Protection Regulation (GDPR). In short: we use your data to run the site, we do not sell it.
+			</p>
+		</div>
+	</section>
 
-	<h2 class="mt-6 text-2xl font-semibold">2. Data Controller</h2>
-	<p>The data controller responsible for your personal data is:</p>
-	<p>
-		<strong>Militaernews</strong><br />
-		<a class="link link-primary" href="https://t.me/MilitaernewsKontakt"
-			>https://t.me/MilitaernewsKontakt</a
-		>
-	</p>
+	<section class="card surface">
+		<div class="card-body p-6">
+			<h2 class="mb-4 text-xl font-bold">What we store and why</h2>
+			<div class="space-y-4 leading-relaxed text-base-content/80">
+				<h3 class="font-semibold text-base-content">Account data</h3>
+				<p>
+					When you sign in with Google, we receive your email address, display name and profile
+					photo. We store them with your user record so your reviews are attributed to you and so
+					you can sign in again.
+				</p>
 
-	<h2 class="mt-6 text-2xl font-semibold">3. What Personal Data We Collect</h2>
-	<ul class="list-inside list-disc">
-		<li><strong>Contact details:</strong> name</li>
-		<li>
-			<strong>Usage data:</strong> IP address, browser type, pages visited, time spent on the site
-		</li>
-		<li><strong>Cookies and tracking technologies</strong></li>
-		<li><strong>Information you provide</strong> through forms or direct communication</li>
-	</ul>
+				<h3 class="font-semibold text-base-content">Reviews, ratings and photos</h3>
+				<p>
+					Reviews you write, star ratings, restaurant details you submit and photos you upload.
+					Photos are stored in Backblaze B2, the rest in our database. Reviews, ratings and photos
+					are public on the site.
+				</p>
 
-	<h2 class="mt-6 text-2xl font-semibold">4. How We Use Your Data</h2>
-	<ul class="list-inside list-disc">
-		<li>To provide and maintain our services</li>
-		<li>To respond to inquiries and support requests</li>
-		<li>To improve the functionality and performance of our website</li>
-		<li>To comply with legal obligations</li>
-	</ul>
+				<h3 class="font-semibold text-base-content">Preferences in your browser</h3>
+				<p>
+					Your favorites, your last search term and filters, and your cookie consent choice are kept
+					in localStorage on your device. Apart from the favorite IDs used to load those
+					restaurants, they are not sent to us.
+				</p>
 
-	<h2 class="mt-6 text-2xl font-semibold">5. Legal Basis for Processing</h2>
-	<ul class="list-inside list-disc">
-		<li>Your <strong>consent</strong> (Article 6(1)(a) GDPR)</li>
-		<li>The necessity for the <strong>performance of a contract</strong> (Article 6(1)(b) GDPR)</li>
-		<li><strong>Legal obligations</strong> (Article 6(1)(c) GDPR)</li>
-		<li>
-			Our <strong>legitimate interests</strong> (Article 6(1)(f) GDPR), where those interests are not
-			overridden by your rights
-		</li>
-	</ul>
+				<p>
+					We use this data to run the community döner map, to show and moderate reviews and photos,
+					to keep you signed in, and to remember your settings. Moderation means admins may review
+					submitted content.
+				</p>
+			</div>
+		</div>
+	</section>
 
-	<h2 class="mt-6 text-2xl font-semibold">6. Data Sharing and Transfers</h2>
-	<p>We do not sell or rent your data. We may share your personal data with:</p>
-	<ul class="list-inside list-disc">
-		<li>Service providers who support our business operations</li>
-		<li>Legal authorities when required by law</li>
-		<li>Business partners with your consent</li>
-	</ul>
-	<p>
-		If data is transferred outside the European Economic Area (EEA), we ensure adequate protection
-		through Standard Contractual Clauses or other appropriate safeguards.
-	</p>
+	<section class="card surface">
+		<div class="card-body p-6">
+			<h2 class="mb-4 text-xl font-bold">Cookies and local storage</h2>
+			<ul class="list-inside list-disc space-y-2 leading-relaxed text-base-content/80">
+				<li>
+					<strong class="text-base-content">Session cookie</strong> (<code>session</code>) after you
+					sign in with Google. It keeps you logged in. Short-lived OAuth cookies are also set during
+					the sign-in flow.
+				</li>
+				<li>
+					<strong class="text-base-content">localStorage</strong> for your favorites (<code>
+						doener_favorites
+					</code>), search term (<code>doener_search_term</code>), filters (<code>
+						doener_search_filters
+					</code>) and cookie consent choice (<code>doener_cookie_consent</code>).
+				</li>
+			</ul>
+			<p class="mt-4 leading-relaxed text-base-content/80">
+				There are no analytics or marketing scripts on the site today. The consent banner offers
+				analytics and marketing toggles, but nothing optional is loaded yet. If that changes,
+				optional tools will only load after you consent. You can clear cookies and local storage at
+				any time in your browser settings.
+			</p>
+		</div>
+	</section>
 
-	<h2 class="mt-6 text-2xl font-semibold">7. Your Rights Under the GDPR</h2>
-	<ul class="list-inside list-disc">
-		<li>Right to <strong>access</strong> your data</li>
-		<li>Right to <strong>rectify</strong> inaccurate or incomplete data</li>
-		<li>Right to <strong>erasure</strong> ("right to be forgotten")</li>
-		<li>Right to <strong>restrict</strong> processing</li>
-		<li>Right to <strong>data portability</strong></li>
-		<li>Right to <strong>object</strong> to processing</li>
-		<li>Right to <strong>withdraw consent</strong> at any time</li>
-	</ul>
-	<p>
-		To exercise any of these rights, contact us at:
-		<a class="link link-primary" href="https://t.me/MilitaernewsKontakt"
-			>https://t.me/MilitaernewsKontakt</a
-		>
-	</p>
+	<section class="card surface">
+		<div class="card-body p-6">
+			<h2 class="mb-4 text-xl font-bold">Third parties</h2>
+			<ul class="list-inside list-disc space-y-2 leading-relaxed text-base-content/80">
+				<li>
+					<strong class="text-base-content">Google</strong> for sign-in via Google OAuth. Google's own
+					privacy policy applies to the sign-in flow.
+				</li>
+				<li>
+					<strong class="text-base-content">Backblaze B2</strong> for storing uploaded photos.
+				</li>
+				<li>
+					<strong class="text-base-content">OpenStreetMap / Nominatim</strong> for turning coordinates
+					or place names into city names and addresses.
+				</li>
+				<li>
+					<strong class="text-base-content">Vercel</strong> for hosting the site. Like any host, Vercel
+					processes technical request data such as IP addresses in server logs.
+				</li>
+			</ul>
+			<p class="mt-4 leading-relaxed text-base-content/80">
+				We do not sell or rent your personal data, and we do not share it beyond the services listed
+				above except where the law requires it.
+			</p>
+		</div>
+	</section>
 
-	<h2 class="mt-6 text-2xl font-semibold">8. Data Retention</h2>
-	<p>
-		We retain your personal data only as long as necessary for the purposes described in this policy
-		or to comply with legal obligations.
-	</p>
+	<section class="card surface">
+		<div class="card-body p-6">
+			<h2 class="mb-4 text-xl font-bold">Retention and deletion</h2>
+			<p class="leading-relaxed text-base-content/80">
+				Account data, reviews and photos are kept while your account or the content exists. You can
+				request deletion of your account or individual content through the project's issue tracker
+				or by contacting an admin. Some data may be kept longer where the law requires it.
+			</p>
+		</div>
+	</section>
 
-	<h2 class="mt-6 text-2xl font-semibold">9. Cookies</h2>
-	<p>
-		We use cookies to enhance user experience and analyze site traffic. You can control cookies
-		through your browser settings.
-	</p>
+	<section class="card surface">
+		<div class="card-body p-6">
+			<h2 class="mb-4 text-xl font-bold">Your rights</h2>
+			<p class="leading-relaxed text-base-content/80">
+				Under the GDPR you have the right to access your data, to have inaccurate data corrected, to
+				have your data deleted, to restrict processing, to data portability, and to object to
+				processing. Where processing is based on consent, you can withdraw it at any time.
+			</p>
+		</div>
+	</section>
 
-	<h2 class="mt-6 text-2xl font-semibold">10. Security</h2>
-	<p>
-		We implement appropriate technical and organizational measures to protect your data from
-		unauthorized access, loss, or misuse.
-	</p>
-
-	<h2 class="mt-6 text-2xl font-semibold">11. Contact</h2>
-	<p>
-		If you have questions or concerns about this Privacy Policy or our data practices, please
-		contact:
-	</p>
-	<p>
-		<strong>Data Protection Officer (DPO)</strong> (if applicable):<br />
-		<a class="link link-primary" href="https://t.me/MilitaernewsKontakt"
-			>https://t.me/MilitaernewsKontakt</a
-		>
-	</p>
-
-	<h2 class="mt-6 text-2xl font-semibold">12. Complaints</h2>
-	<p>
-		If you believe your data protection rights have been violated, you can lodge a complaint with
-		your local Data Protection Authority.
-	</p>
+	<section class="card surface">
+		<div class="card-body p-6">
+			<h2 class="mb-4 text-xl font-bold">Contact</h2>
+			<p class="leading-relaxed text-base-content/80">
+				Questions about privacy, or a request to access or delete data? Open an issue in the project
+				repository:
+			</p>
+			<a
+				href="https://github.com/PXNX/doener-sv/issues"
+				target="_blank"
+				rel="noopener noreferrer"
+				class="link link-primary mt-2 inline-block break-all"
+			>
+				github.com/PXNX/doener-sv/issues
+			</a>
+			<p class="mt-4 text-sm leading-relaxed text-base-content/60">
+				If you believe your data protection rights were violated, you can also lodge a complaint
+				with your local data protection authority.
+			</p>
+		</div>
+	</section>
 </div>

@@ -1,22 +1,25 @@
 <!-- src/routes/admin/doener/+page.svelte -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import BackButton from '$lib/components/BackButton.svelte';
+	import { formatDate } from '$lib/utils/format';
 	import FluentDelete24Regular from '~icons/fluent/delete-24-regular';
 	import FluentEdit24Regular from '~icons/fluent/edit-24-regular';
-	import FluentStar20Filled from '~icons/fluent/star-20-filled';
+	import FluentEye24Regular from '~icons/fluent/eye-24-regular';
+	import FluentFood24Regular from '~icons/fluent/food-24-regular';
 	import FluentLocation20Filled from '~icons/fluent/location-20-filled';
+	import FluentStar20Filled from '~icons/fluent/star-20-filled';
+	import type { PageData } from './$types';
 
-	let { data } = $props();
+	let { data }: { data: PageData } = $props();
 
-	function formatDate(dateString: string) {
-		return new Date(dateString).toLocaleString('en-US', {
-			year: 'numeric',
-			month: 'long',
-			day: 'numeric',
-			hour: '2-digit',
-			minute: '2-digit'
-		});
+	type Restaurant = PageData['restaurants'][number];
+
+	let deleteDialog = $state<HTMLDialogElement>();
+	let deleteTarget = $state<Restaurant | null>(null);
+
+	function askDelete(restaurant: Restaurant) {
+		deleteTarget = restaurant;
+		deleteDialog?.showModal();
 	}
 </script>
 
@@ -24,179 +27,261 @@
 	<title>Admin - Manage Döner Listings</title>
 </svelte:head>
 
-<BackButton href="/" label="Back to Home" />
-
-<header class="mb-8 text-center">
-	<div class="mb-4 flex justify-center">
-		<div
-			class="flex size-20 items-center justify-center rounded-2xl bg-gradient-to-br from-purple-600 to-pink-600"
-		>
-			<span class="text-4xl">🛡️</span>
-		</div>
+<header class="mb-6 flex flex-wrap items-center gap-3">
+	<div class="flex size-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
+		<FluentFood24Regular class="size-6" />
 	</div>
-	<h1 class="text-3xl font-bold text-white">Döner Listing Management</h1>
-	<p class="mt-2 text-lg text-orange-200/90">
-		{data.restaurants.length} total döner listing{data.restaurants.length !== 1 ? 's' : ''} in database
-	</p>
+	<div class="min-w-0">
+		<div class="flex flex-wrap items-center gap-2">
+			<h1 class="text-2xl font-black">Döner Listings</h1>
+			<span class="badge badge-primary badge-sm">Admin</span>
+		</div>
+		<p class="text-sm text-base-content/60">
+			{data.restaurants.length} listing{data.restaurants.length !== 1 ? 's' : ''} in the database
+		</p>
+	</div>
 </header>
 
+{#snippet ratingBadges(restaurant: Restaurant)}
+	<div class="flex flex-wrap items-center gap-1">
+		{#if restaurant.averageRating}
+			<span class="badge badge-warning gap-1">
+				<FluentStar20Filled class="size-3.5" />
+				{restaurant.averageRating.toFixed(1)}
+			</span>
+		{:else}
+			<span class="badge badge-ghost">Unrated</span>
+		{/if}
+		<span class="badge badge-ghost">
+			{restaurant.reviewCount} review{restaurant.reviewCount !== 1 ? 's' : ''}
+		</span>
+	</div>
+{/snippet}
+
+{#snippet attributeBadges(restaurant: Restaurant)}
+	<span class="badge badge-warning badge-outline badge-xs">{restaurant.breadShape}</span>
+	{#if restaurant.breadHasSesame}
+		<span class="badge badge-warning badge-outline badge-xs">Sesame</span>
+	{/if}
+	{#if restaurant.breadFluffyInside}
+		<span class="badge badge-warning badge-outline badge-xs">Fluffy</span>
+	{/if}
+	{#if restaurant.breadCrispyOutside}
+		<span class="badge badge-warning badge-outline badge-xs">Crispy</span>
+	{/if}
+	<span class="badge badge-error badge-outline badge-xs">{restaurant.meatType}</span>
+	<span class="badge badge-error badge-outline badge-xs">{restaurant.meatProtein}</span>
+	<span class="badge badge-error badge-outline badge-xs">{restaurant.meatSeasoning}</span>
+	{#if restaurant.onionLevel}
+		<span class="badge badge-success badge-outline badge-xs">{restaurant.onionLevel} onions</span>
+	{/if}
+	{#if restaurant.krautLevel}
+		<span class="badge badge-success badge-outline badge-xs">{restaurant.krautLevel} kraut</span>
+	{/if}
+	{#if restaurant.hasYoghurtSauce}
+		<span class="badge badge-info badge-outline badge-xs">Yoghurt</span>
+	{/if}
+	{#if restaurant.hasGarlicSauce}
+		<span class="badge badge-info badge-outline badge-xs">Garlic</span>
+	{/if}
+{/snippet}
+
 {#if data.restaurants.length === 0}
-	<div
-		class="card border border-orange-500/30 bg-gradient-to-br from-orange-900/20 to-red-900/20 backdrop-blur-md"
-	>
-		<div class="card-body items-center justify-center py-12">
-			<p class="text-lg text-orange-200/90">No döner listings in the database yet.</p>
+	<div class="card surface">
+		<div class="card-body items-center gap-3 py-12 text-center">
+			<FluentFood24Regular class="size-10 text-primary" />
+			<h2 class="text-lg font-bold">No döner listings yet</h2>
+			<p class="max-w-sm text-sm text-base-content/60">
+				Listings added by the community will show up here. Start by exploring the map.
+			</p>
+			<a href="/" class="btn btn-primary btn-sm">Discover döner</a>
 		</div>
 	</div>
 {:else}
-	<div class="space-y-4">
-		{#each data.restaurants as restaurant}
-			<div
-				class="card border border-orange-500/30 bg-gradient-to-br from-orange-900/20 to-red-900/20 backdrop-blur-md"
-			>
-				<div class="card-body p-4">
-					<div class="flex flex-col gap-4 sm:flex-row">
-						<!-- Image -->
-						<div class="w-full shrink-0 sm:w-32">
-							{#if restaurant.imageUrl}
-								<img
-									src={restaurant.imageUrl}
-									alt={restaurant.name}
-									class="h-32 w-full rounded-lg border-2 border-orange-500/30 object-cover sm:w-32"
-								/>
-							{:else}
-								<div
-									class="flex h-32 w-full items-center justify-center rounded-lg border-2 border-orange-500/30 bg-gradient-to-br from-orange-600/40 to-red-600/40 sm:w-32"
-								>
-									<span class="text-6xl">🥙</span>
-								</div>
-							{/if}
-						</div>
-
-						<!-- Info -->
-						<div class="min-w-0 flex-1">
-							<div class="mb-2 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-								<div class="min-w-0 flex-1">
-									<h3 class="truncate text-xl font-bold text-white">
-										{restaurant.name}
-									</h3>
-									<div class="flex items-center gap-2 text-sm text-orange-300/90">
-										<FluentLocation20Filled class="size-4 shrink-0" />
-										<span class="truncate">{restaurant.city}, {restaurant.country}</span>
-									</div>
-								</div>
-
-								<div class="flex items-center gap-2">
-									{#if restaurant.averageRating}
+	<!-- Desktop: data table -->
+	<div class="card surface hidden overflow-hidden lg:block">
+		<div class="overflow-x-auto">
+			<table class="table table-zebra">
+				<thead>
+					<tr>
+						<th scope="col">Listing</th>
+						<th scope="col">Rating</th>
+						<th scope="col">Attributes</th>
+						<th scope="col">Added by</th>
+						<th scope="col" class="text-right">Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					{#each data.restaurants as restaurant (restaurant.id)}
+						<tr>
+							<td>
+								<div class="flex items-center gap-3">
+									{#if restaurant.imageUrl}
+										<img
+											src={restaurant.imageUrl}
+											alt="Döner at {restaurant.name}"
+											loading="lazy"
+											decoding="async"
+											class="size-10 shrink-0 rounded-lg object-cover"
+										/>
+									{:else}
 										<div
-											class="flex items-center gap-1 rounded-lg border border-yellow-400/40 bg-yellow-400/20 px-2 py-1"
+											class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-base-300 text-lg"
+											aria-hidden="true"
 										>
-											<FluentStar20Filled class="size-4 text-yellow-400" />
-											<span class="text-sm font-bold text-yellow-400">
-												{restaurant.averageRating.toFixed(1)}
-											</span>
+											🥙
 										</div>
 									{/if}
-									<span class="badge badge-sm bg-blue-500/20 text-blue-200">
-										{restaurant.reviewCount} review{restaurant.reviewCount !== 1 ? 's' : ''}
-									</span>
+									<div class="min-w-0">
+										<a href="/doener/{restaurant.id}" class="link-hover link font-semibold">
+											{restaurant.name}
+										</a>
+										<div class="flex items-center gap-1 text-xs text-base-content/60">
+											<FluentLocation20Filled class="size-3.5 shrink-0" />
+											<span class="truncate">{restaurant.city}, {restaurant.country}</span>
+										</div>
+									</div>
 								</div>
-							</div>
-
-							<div class="mb-2 text-xs text-orange-300/70">
-								Added by <strong>{restaurant.addedBy.name}</strong> ({restaurant.addedBy.email}) on {formatDate(
-									restaurant.createdAt
-								)}
-								{#if restaurant.updatedAt !== restaurant.createdAt}
-									<br />Last updated: {formatDate(restaurant.updatedAt)}
-								{/if}
-							</div>
-
-							<!-- Döner Characteristics -->
-							<div class="mb-2 flex flex-wrap gap-1">
-								<!-- Bread -->
-								<span class="badge badge-xs bg-amber-500/20 text-amber-200"
-									>{restaurant.breadShape}</span
-								>
-								{#if restaurant.breadHasSesame}
-									<span class="badge badge-xs bg-amber-500/20 text-amber-200">Sesame</span>
-								{/if}
-								{#if restaurant.breadFluffyInside}
-									<span class="badge badge-xs bg-yellow-500/20 text-yellow-200">Fluffy</span>
-								{/if}
-								{#if restaurant.breadCrispyOutside}
-									<span class="badge badge-xs bg-orange-500/20 text-orange-200">Crispy</span>
-								{/if}
-
-								<!-- Meat -->
-								<span class="badge badge-xs bg-red-500/20 text-red-200">{restaurant.meatType}</span>
-								<span class="badge badge-xs bg-orange-600/20 text-orange-200"
-									>{restaurant.meatProtein}</span
-								>
-								<span class="badge badge-xs bg-pink-500/20 text-pink-200"
-									>{restaurant.meatSeasoning}</span
-								>
-
-								<!-- Toppings -->
-								{#if restaurant.onionLevel}
-									<span class="badge badge-xs bg-purple-500/20 text-purple-200"
-										>{restaurant.onionLevel} onions</span
+							</td>
+							<td>{@render ratingBadges(restaurant)}</td>
+							<td>
+								<div class="flex max-w-xs flex-wrap gap-1">
+									{@render attributeBadges(restaurant)}
+								</div>
+							</td>
+							<td>
+								<div class="text-sm">{restaurant.addedBy.name}</div>
+								<div class="text-xs text-base-content/60">{restaurant.addedBy.email}</div>
+								<time class="text-xs text-base-content/50" datetime={restaurant.createdAt}>
+									{formatDate(restaurant.createdAt)}
+								</time>
+							</td>
+							<td class="text-right">
+								<div class="flex justify-end gap-1">
+									<a
+										href="/doener/{restaurant.id}"
+										class="btn btn-ghost btn-xs btn-square"
+										aria-label="View {restaurant.name}"
+										title="View"
 									>
-								{/if}
-								{#if restaurant.krautLevel}
-									<span class="badge badge-xs bg-green-500/20 text-green-200"
-										>{restaurant.krautLevel} kraut</span
+										<FluentEye24Regular class="size-4" />
+									</a>
+									<a
+										href="/doener/{restaurant.id}/edit"
+										class="btn btn-ghost btn-xs btn-square"
+										aria-label="Edit {restaurant.name}"
+										title="Edit"
 									>
-								{/if}
+										<FluentEdit24Regular class="size-4" />
+									</a>
+									<button
+										type="button"
+										class="btn btn-ghost btn-xs btn-square text-error"
+										aria-label="Delete {restaurant.name}"
+										title="Delete"
+										onclick={() => askDelete(restaurant)}
+									>
+										<FluentDelete24Regular class="size-4" />
+									</button>
+								</div>
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	</div>
 
-								<!-- Sauces -->
-								{#if restaurant.hasYoghurtSauce}
-									<span class="badge badge-xs bg-blue-400/20 text-blue-200">Yoghurt</span>
-								{/if}
-								{#if restaurant.hasGarlicSauce}
-									<span class="badge badge-xs bg-purple-400/20 text-purple-200">Garlic</span>
-								{/if}
+	<!-- Mobile: compact cards -->
+	<div class="space-y-3 lg:hidden">
+		{#each data.restaurants as restaurant (restaurant.id)}
+			<article class="card surface">
+				<div class="card-body gap-3 p-4">
+					<div class="flex gap-3">
+						{#if restaurant.imageUrl}
+							<img
+								src={restaurant.imageUrl}
+								alt="Döner at {restaurant.name}"
+								loading="lazy"
+								decoding="async"
+								class="size-16 shrink-0 rounded-xl object-cover"
+							/>
+						{:else}
+							<div
+								class="flex size-16 shrink-0 items-center justify-center rounded-xl bg-base-300 text-2xl"
+								aria-hidden="true"
+							>
+								🥙
 							</div>
-						</div>
-
-						<!-- Actions -->
-						<div class="flex shrink-0 gap-2 sm:flex-col">
-							<a
-								href="/doener/{restaurant.id}"
-								class="btn btn-sm btn-ghost text-orange-300 hover:text-white"
-							>
-								View
-							</a>
-							<a
-								href="/doener/{restaurant.id}/edit"
-								class="btn btn-sm btn-outline text-blue-300 hover:bg-blue-600/20 hover:text-white"
-							>
-								<FluentEdit24Regular class="size-4" />
-								Edit
-							</a>
-							<form method="POST" action="?/delete" use:enhance>
-								<input type="hidden" name="restaurantId" value={restaurant.id} />
-								<button
-									type="submit"
-									class="btn btn-sm btn-error btn-outline"
-									onclick={(e) => {
-										if (
-											!confirm(
-												`Are you sure you want to delete "${restaurant.name}"? This will also delete all ${restaurant.reviewCount} reviews. This cannot be undone.`
-											)
-										) {
-											e.preventDefault();
-										}
-									}}
-								>
-									<FluentDelete24Regular class="size-4" />
-									Delete
-								</button>
-							</form>
+						{/if}
+						<div class="min-w-0 flex-1">
+							<h2 class="truncate font-bold">{restaurant.name}</h2>
+							<p class="flex items-center gap-1 text-sm text-base-content/60">
+								<FluentLocation20Filled class="size-4 shrink-0" />
+								<span class="truncate">{restaurant.city}, {restaurant.country}</span>
+							</p>
+							<div class="mt-1">{@render ratingBadges(restaurant)}</div>
 						</div>
 					</div>
+
+					<div class="flex flex-wrap gap-1">{@render attributeBadges(restaurant)}</div>
+
+					<p class="text-xs text-base-content/60">
+						Added by {restaurant.addedBy.name} on
+						<time datetime={restaurant.createdAt}>{formatDate(restaurant.createdAt)}</time>
+					</p>
+
+					<div class="flex flex-wrap gap-2 border-t border-base-300 pt-3">
+						<a href="/doener/{restaurant.id}" class="btn btn-ghost btn-sm">View</a>
+						<a href="/doener/{restaurant.id}/edit" class="btn btn-outline btn-info btn-sm">
+							<FluentEdit24Regular class="size-4" />
+							Edit
+						</a>
+						<button
+							type="button"
+							class="btn btn-outline btn-error btn-sm"
+							aria-label="Delete {restaurant.name}"
+							onclick={() => askDelete(restaurant)}
+						>
+							<FluentDelete24Regular class="size-4" />
+							Delete
+						</button>
+					</div>
 				</div>
-			</div>
+			</article>
 		{/each}
 	</div>
 {/if}
+
+<dialog bind:this={deleteDialog} class="modal" aria-labelledby="delete-listing-title">
+	<div class="modal-box">
+		<h3 id="delete-listing-title" class="text-lg font-bold">Delete döner listing?</h3>
+		<p class="py-2 text-sm text-base-content/70">
+			{#if deleteTarget}
+				"{deleteTarget.name}" and its {deleteTarget.reviewCount} review{deleteTarget.reviewCount !==
+				1
+					? 's'
+					: ''} will be permanently deleted. This cannot be undone.
+			{/if}
+		</p>
+		<form
+			method="POST"
+			action="?/delete"
+			use:enhance
+			class="modal-action"
+			onsubmit={() => deleteDialog?.close()}
+		>
+			<input type="hidden" name="restaurantId" value={deleteTarget?.id ?? ''} />
+			<button type="button" class="btn btn-ghost" onclick={() => deleteDialog?.close()}>
+				Cancel
+			</button>
+			<button type="submit" class="btn btn-error">
+				<FluentDelete24Regular class="size-4" />
+				Delete listing
+			</button>
+		</form>
+	</div>
+	<form method="dialog" class="modal-backdrop">
+		<button aria-label="Close dialog">close</button>
+	</form>
+</dialog>

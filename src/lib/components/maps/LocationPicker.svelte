@@ -5,10 +5,23 @@
 	import FluentDismiss20Regular from '~icons/fluent/dismiss-20-regular';
 	import FluentMap24Regular from '~icons/fluent/map-24-regular';
 
+	interface NominatimPlace {
+		place_id: number;
+		lat: string;
+		lon: string;
+		display_name: string;
+		address?: {
+			road?: string;
+			city?: string;
+			town?: string;
+			village?: string;
+		};
+	}
+
 	interface LocationPickerProps {
 		latitude: number | undefined;
 		longitude: number | undefined;
-		onLocationChange: (lat: number, lon: number, address?: string) => void;
+		onLocationChange?: (lat: number, lon: number, address?: string) => void;
 	}
 
 	let {
@@ -18,7 +31,7 @@
 	}: LocationPickerProps = $props();
 
 	let searchQuery = $state('');
-	let searchResults = $state<any[]>([]);
+	let searchResults = $state<NominatimPlace[]>([]);
 	let isSearching = $state(false);
 	let showResults = $state(false);
 	let isGettingLocation = $state(false);
@@ -63,7 +76,7 @@
 		}
 	}
 
-	function selectResult(result: any) {
+	function selectResult(result: NominatimPlace) {
 		const lat = parseFloat(result.lat);
 		const lon = parseFloat(result.lon);
 
@@ -71,7 +84,7 @@
 		longitude = lon;
 		selectedAddress = result.display_name;
 
-		onLocationChange(lat, lon, result.display_name);
+		onLocationChange?.(lat, lon, result.display_name);
 		searchQuery = '';
 		showResults = false;
 		searchResults = [];
@@ -98,9 +111,9 @@
 			latitude = position.coords.latitude;
 			longitude = position.coords.longitude;
 
-			onLocationChange(latitude, longitude);
+			onLocationChange?.(latitude, longitude);
 			await reverseGeocode(latitude, longitude);
-		} catch (error) {
+		} catch {
 			alert('Unable to get your location. Please search or click on the map.');
 		} finally {
 			isGettingLocation = false;
@@ -244,7 +257,7 @@
 					onLocationChange={async (lat, lon) => {
 						latitude = lat;
 						longitude = lon;
-						onLocationChange(lat, lon);
+						onLocationChange?.(lat, lon);
 						await reverseGeocode(lat, lon);
 					}}
 				/>

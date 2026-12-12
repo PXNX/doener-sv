@@ -1,6 +1,6 @@
-<!-- src/routes/my-reviews/+page.svelte -->
+<!-- src/routes/(authorized)/my-reviews/+page.svelte -->
 <script lang="ts">
-	import BackButton from '$lib/components/BackButton.svelte';
+	import { resolve } from '$app/paths';
 	import FluentFood20Filled from '~icons/fluent/food-20-filled';
 	import FluentStar20Filled from '~icons/fluent/star-20-filled';
 	import FluentLocation20Filled from '~icons/fluent/location-20-filled';
@@ -13,174 +13,181 @@
 
 	let { data }: Props = $props();
 
-	const getCategoryLabel = (rating: number) => {
-		const labels = ['Sub Average', 'Average', 'Good', 'Excellent'];
-		return labels[rating - 1] || 'N/A';
-	};
+	const CATEGORY_LABELS = ['Sub Average', 'Average', 'Good', 'Very Good', 'Excellent'];
+	const CATEGORY_EMOJIS = ['😕', '😐', '🙂', '😊', '🤩'];
 
-	const getCategoryEmoji = (rating: number) => {
-		const emojis = ['😕', '😐', '😊', '🤩'];
-		return emojis[rating - 1] || '❓';
-	};
+	function getCategoryLabel(rating: number): string {
+		return CATEGORY_LABELS[rating - 1] ?? 'N/A';
+	}
+
+	function getCategoryEmoji(rating: number): string {
+		return CATEGORY_EMOJIS[rating - 1] ?? '❓';
+	}
+
+	function ratingTone(rating: number) {
+		if (rating >= 5) return { badge: 'badge-success', text: 'text-success' };
+		if (rating >= 4) return { badge: 'badge-info', text: 'text-info' };
+		if (rating >= 3) return { badge: 'badge-warning', text: 'text-warning' };
+		return { badge: 'badge-error', text: 'text-error' };
+	}
 </script>
 
 <svelte:head>
-	<title>My Reviews - Döner Finder</title>
+	<title>My Reviews - Döner Rating</title>
 </svelte:head>
 
-<BackButton href="/" />
-
-<header class="mb-8 text-center">
-	<div class="mb-4 flex justify-center">
-		<div
-			class="flex size-20 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-600 to-red-600"
-		>
-			<FluentFood20Filled class="size-12 text-white" />
-		</div>
+<header class="mb-6 flex flex-wrap items-center gap-3">
+	<div class="flex size-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
+		<FluentFood20Filled class="size-6" />
 	</div>
-	<h1 class="text-3xl font-bold text-white">My Döner Reviews</h1>
-	<p class="mt-2 text-lg text-orange-200/90">
-		You've contributed {data.reviews.length} review{data.reviews.length !== 1 ? 's' : ''}
-	</p>
+	<div class="min-w-0 flex-1">
+		<h1 class="text-2xl font-black text-base-content">My Döner Reviews</h1>
+		<p class="text-sm text-base-content/60">
+			You've contributed {data.reviews.length} review{data.reviews.length !== 1 ? 's' : ''}
+		</p>
+	</div>
 </header>
 
+{#snippet categoryChip(label: string, value: number)}
+	<div class="rounded-lg bg-base-200 px-2.5 py-2">
+		<div class="text-xs text-base-content/50">{label}</div>
+		<div class="mt-0.5 flex items-center gap-1.5 text-sm font-semibold {ratingTone(value).text}">
+			<span aria-hidden="true">{getCategoryEmoji(value)}</span>
+			<span>{getCategoryLabel(value)}</span>
+		</div>
+	</div>
+{/snippet}
+
 {#if data.reviews.length === 0}
-	<div
-		class="card border border-orange-500/30 bg-gradient-to-br from-orange-900/20 to-red-900/20 backdrop-blur-md"
-	>
-		<div class="card-body items-center justify-center gap-y-4 py-20">
-			<div class="text-8xl">🥙</div>
-			<h3 class="text-2xl font-bold text-white">No reviews yet</h3>
-			<p class="max-w-md text-center text-lg text-orange-200/90">
+	<div class="card surface">
+		<div class="card-body items-center justify-center gap-4 py-16 text-center">
+			<div
+				class="flex size-16 items-center justify-center rounded-2xl bg-primary/15 text-4xl"
+				aria-hidden="true"
+			>
+				🥙
+			</div>
+			<h2 class="text-xl font-bold text-base-content">No reviews yet</h2>
+			<p class="max-w-md text-sm text-base-content/60">
 				Start contributing to the community by reviewing döner spots!
 			</p>
-			<a
-				href="/"
-				class="btn btn-lg mt-4 border-0 bg-gradient-to-r from-orange-600 to-red-600 text-white hover:from-orange-500 hover:to-red-500"
-			>
+			<a href={resolve('/')} class="btn btn-primary mt-2">
 				<FluentFood20Filled class="size-5" />
 				Find Döner Spots
 			</a>
 		</div>
 	</div>
 {:else}
-	<div class="space-y-4">
-		{#each data.reviews as review}
+	<div class="grid gap-4 lg:grid-cols-2">
+		{#each data.reviews as review (review.id)}
 			<a
-				href="/doener/{review.restaurant.id}"
-				class="card group border border-orange-500/30 bg-gradient-to-br from-orange-900/20 to-red-900/20 backdrop-blur-md transition-all duration-300 hover:scale-[1.01] hover:border-orange-500/50 hover:shadow-xl hover:shadow-orange-600/20"
+				href={resolve('/doener/[id]', { id: String(review.restaurant.id) })}
+				class="card surface group transition-colors hover:border-primary/50"
 			>
-				<div class="card-body p-0">
-					<div class="flex flex-col items-start gap-4 p-4 sm:flex-row">
+				<div class="card-body gap-4 p-4">
+					<div class="flex items-start gap-4">
 						<!-- Review Image -->
-						<div class="w-full shrink-0 sm:w-32">
+						<div class="size-20 shrink-0 overflow-hidden rounded-xl bg-base-200 sm:size-24">
 							{#if review.imageUrl}
 								<img
 									src={review.imageUrl}
-									alt={review.restaurant.name}
-									class="h-32 w-full rounded-lg border-2 border-orange-500/30 object-cover sm:w-32"
+									alt="Döner from {review.restaurant.name}"
+									loading="lazy"
+									decoding="async"
+									class="size-full object-cover"
 								/>
 							{:else}
-								<div
-									class="flex h-32 w-full items-center justify-center rounded-lg border-2 border-orange-500/30 bg-gradient-to-br from-orange-600/40 to-red-600/40 sm:w-32"
-								>
-									<span class="text-6xl">🥙</span>
+								<div class="flex size-full items-center justify-center text-4xl" aria-hidden="true">
+									🥙
 								</div>
 							{/if}
 						</div>
 
 						<!-- Review Info -->
 						<div class="min-w-0 flex-1">
-							<div class="mb-2 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-								<div class="min-w-0 flex-1">
-									<h3
-										class="truncate text-xl font-bold text-white transition-colors duration-200 group-hover:text-orange-200"
+							<div class="flex items-start justify-between gap-3">
+								<div class="min-w-0">
+									<h2
+										class="line-clamp-2 text-lg font-bold break-words text-base-content transition-colors group-hover:text-primary"
 									>
 										{review.restaurant.name}
-									</h3>
-									<div class="mt-1 flex items-center gap-2 text-sm text-orange-300/90">
-										<FluentLocation20Filled class="size-4 shrink-0" />
-										<span class="truncate"
-											>{review.restaurant.city}, {review.restaurant.country}</span
-										>
+									</h2>
+									<div class="mt-1 flex items-center gap-1.5 text-sm text-base-content/60">
+										<FluentLocation20Filled
+											class="size-4 shrink-0 text-primary"
+											aria-hidden="true"
+										/>
+										<span class="break-words">
+											{review.restaurant.city}, {review.restaurant.country}
+										</span>
 									</div>
-									<p class="mt-1 text-xs text-orange-300/70">
+									<p class="mt-1 text-xs text-base-content/50">
 										Reviewed on {formatDate(review.createdAt)}
 									</p>
 								</div>
 
 								<!-- Overall Rating -->
-								<div class="flex shrink-0 items-center gap-2">
-									<div
-										class="flex items-center gap-1 rounded-lg border border-yellow-400/40 bg-yellow-400/20 px-3 py-1.5"
-									>
-										<FluentStar20Filled class="size-5 text-yellow-400" />
-										<span class="text-lg font-bold text-yellow-400">
-											{review.rating}
-										</span>
-									</div>
-								</div>
+								<span class="badge badge-lg shrink-0 gap-1 {ratingTone(review.rating).badge}">
+									<FluentStar20Filled class="size-4" aria-hidden="true" />
+									{review.rating}/5
+								</span>
 							</div>
-
-							<!-- Category Ratings -->
-							<div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
-								<div class="rounded-lg border border-red-400/30 bg-red-500/10 px-2 py-1.5">
-									<div class="text-xs text-red-200/70">Meat</div>
-									<div class="flex items-center gap-1 text-sm font-semibold text-red-200">
-										<span>{getCategoryEmoji(review.meatRating)}</span>
-										<span>{getCategoryLabel(review.meatRating)}</span>
-									</div>
-								</div>
-								<div class="rounded-lg border border-amber-400/30 bg-amber-500/10 px-2 py-1.5">
-									<div class="text-xs text-amber-200/70">Bread</div>
-									<div class="flex items-center gap-1 text-sm font-semibold text-amber-200">
-										<span>{getCategoryEmoji(review.breadRating)}</span>
-										<span>{getCategoryLabel(review.breadRating)}</span>
-									</div>
-								</div>
-								<div class="rounded-lg border border-green-400/30 bg-green-500/10 px-2 py-1.5">
-									<div class="text-xs text-green-200/70">Veggies</div>
-									<div class="flex items-center gap-1 text-sm font-semibold text-green-200">
-										<span>{getCategoryEmoji(review.veggiesRating)}</span>
-										<span>{getCategoryLabel(review.veggiesRating)}</span>
-									</div>
-								</div>
-								<div class="rounded-lg border border-blue-400/30 bg-blue-500/10 px-2 py-1.5">
-									<div class="text-xs text-blue-200/70">Sauce</div>
-									<div class="flex items-center gap-1 text-sm font-semibold text-blue-200">
-										<span>{getCategoryEmoji(review.sauceRating)}</span>
-										<span>{getCategoryLabel(review.sauceRating)}</span>
-									</div>
-								</div>
-							</div>
-
-							<!-- Döner Characteristics (from this specific review) -->
-						<div class="mt-3 flex flex-wrap gap-2">
-							{#if review.meatChicken}<span class="badge badge-sm border-orange-500/40 bg-orange-600/20 text-orange-200">🐔 Chicken</span>{/if}
-							{#if review.meatBeef}<span class="badge badge-sm border-red-400/40 bg-red-500/20 text-red-200">🐄 Beef</span>{/if}
-							{#if review.meatLamb}<span class="badge badge-sm border-amber-400/40 bg-amber-500/20 text-amber-200">🐑 Lamb</span>{/if}
-							{#if review.meatStyle}<span class="badge badge-sm border-red-400/40 bg-red-500/20 text-red-200">🥩 {review.meatStyle === 'minced' ? 'Minced' : 'Layered'}</span>{/if}
-							{#if review.breadShape}<span class="badge badge-sm border-amber-400/40 bg-amber-500/20 text-amber-200">🍞 {review.breadShape}</span>{/if}
-							{#if review.breadSesameSeeds}<span class="badge badge-sm border-amber-400/40 bg-amber-500/20 text-amber-200">🌰 Sesame</span>{/if}
-							{#if review.hasHerbalSauce}<span class="badge badge-sm border-green-300/40 bg-green-400/20 text-green-200">🌿 Herbal</span>{/if}
-							{#if review.hasYoghurtSauce}<span class="badge badge-sm border-blue-300/40 bg-blue-400/20 text-blue-200">🥛 Yoghurt</span>{/if}
-							{#if review.hasGarlicSauce}<span class="badge badge-sm border-purple-300/40 bg-purple-400/20 text-purple-200">🧄 Garlic</span>{/if}
-							{#if review.hasCocktailSauce}<span class="badge badge-sm border-pink-300/40 bg-pink-400/20 text-pink-200">🍹 Cocktail</span>{/if}
-							{#if review.hasSpicySauce}<span class="badge badge-sm border-red-300/40 bg-red-400/20 text-red-200">🌶️ Spicy</span>{/if}
-							{#if review.doenerSize}<span class="badge badge-sm border-slate-400/40 bg-slate-500/20 text-slate-200">📏 {review.doenerSize}</span>{/if}
-							{#if review.price}<span class="badge badge-sm border-green-400/40 bg-green-500/20 text-green-200">💰 €{review.price.toFixed(2)}</span>{/if}
-						</div>
-
-							<!-- Review Description -->
-							{#if review.description}
-								<div class="mt-3 rounded-lg border border-orange-500/20 bg-slate-800/40 p-2">
-									<p class="text-sm leading-relaxed text-orange-100/90">
-										"{review.description}"
-									</p>
-								</div>
-							{/if}
 						</div>
 					</div>
+
+					<!-- Category Ratings -->
+					<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+						{@render categoryChip('Meat', review.meatRating)}
+						{@render categoryChip('Bread', review.breadRating)}
+						{@render categoryChip('Veggies', review.veggiesRating)}
+						{@render categoryChip('Sauce', review.sauceRating)}
+					</div>
+
+					<!-- Döner Characteristics (from this specific review) -->
+					<div class="flex flex-wrap gap-1.5">
+						{#if review.meatChicken}<span class="badge badge-outline badge-sm">
+								🐔 Chicken
+							</span>{/if}
+						{#if review.meatBeef}<span class="badge badge-outline badge-sm">🐄 Beef</span>{/if}
+						{#if review.meatLamb}<span class="badge badge-outline badge-sm">🐑 Lamb</span>{/if}
+						{#if review.meatStyle}<span class="badge badge-outline badge-sm">
+								🥩 {review.meatStyle === 'minced' ? 'Minced' : 'Layered'}
+							</span>{/if}
+						{#if review.breadShape}<span class="badge badge-outline badge-sm">
+								🍞 {review.breadShape}
+							</span>{/if}
+						{#if review.breadSesameSeeds}<span class="badge badge-outline badge-sm">
+								🌰 Sesame
+							</span>{/if}
+						{#if review.hasHerbalSauce}<span class="badge badge-outline badge-sm">
+								🌿 Herbal
+							</span>{/if}
+						{#if review.hasYoghurtSauce}<span class="badge badge-outline badge-sm">
+								🥛 Yoghurt
+							</span>{/if}
+						{#if review.hasGarlicSauce}<span class="badge badge-outline badge-sm">
+								🧄 Garlic
+							</span>{/if}
+						{#if review.hasCocktailSauce}<span class="badge badge-outline badge-sm">
+								🍹 Cocktail
+							</span>{/if}
+						{#if review.hasSpicySauce}<span class="badge badge-outline badge-sm">
+								🌶️ Spicy
+							</span>{/if}
+						{#if review.doenerSize}<span class="badge badge-outline badge-sm">
+								📏 {review.doenerSize}
+							</span>{/if}
+						{#if review.price}<span class="badge badge-outline badge-sm">
+								💰 €{review.price.toFixed(2)}
+							</span>{/if}
+					</div>
+
+					<!-- Review Description -->
+					{#if review.description}
+						<p class="rounded-lg bg-base-200 p-3 text-sm leading-relaxed text-base-content/70">
+							"{review.description}"
+						</p>
+					{/if}
 				</div>
 			</a>
 		{/each}

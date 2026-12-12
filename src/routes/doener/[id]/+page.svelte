@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { locale, t } from '$lib/i18n';
 	import BackButton from '$lib/components/BackButton.svelte';
 	import PreviewImage from '$lib/components/PreviewImage.svelte';
@@ -19,7 +19,35 @@
 	const FAVORITES_KEY = 'doener_favorites';
 	let isFavorite = $state(false);
 	let showReviews = $state(false);
-	let reviews = $state<any[]>([]);
+	interface ReviewSummary {
+		id: number;
+		reviewImageUrl: string | null;
+		meatRating: number;
+		breadRating: number;
+		veggiesRating: number;
+		sauceRating: number;
+		overallFlavorRating: number | null;
+		cleanlinessRating: number | null;
+		overallRating: number;
+		meatChicken: boolean;
+		meatBeef: boolean;
+		meatLamb: boolean;
+		meatStyle: string | null;
+		breadShape: string | null;
+		breadSesameSeeds: boolean;
+		hasHerbalSauce: boolean;
+		hasYoghurtSauce: boolean;
+		hasGarlicSauce: boolean;
+		hasCocktailSauce: boolean;
+		hasSpicySauce: boolean;
+		doenerSize: string | null;
+		price: number | null;
+		upvotes: number;
+		description: string;
+		createdAt: string;
+	}
+
+	let reviews = $state<ReviewSummary[]>([]);
 	let reviewsLoading = $state(false);
 	let reviewsLoaded = $state(false);
 	let sortBy = $state<'recent' | 'highest' | 'lowest'>('recent');
@@ -99,16 +127,16 @@
 		});
 	}
 	function rc(rating: number) {
-		if (rating >= 4.5) return 'text-emerald-300';
-		if (rating >= 3.5) return 'text-sky-300';
-		if (rating >= 2.5) return 'text-amber-300';
-		return 'text-orange-300';
+		if (rating >= 4.5) return 'text-success';
+		if (rating >= 3.5) return 'text-info';
+		if (rating >= 2.5) return 'text-warning';
+		return 'text-error';
 	}
 	function rb(rating: number) {
-		if (rating >= 4.5) return 'border-emerald-400/40 bg-emerald-400/10';
-		if (rating >= 3.5) return 'border-sky-400/40 bg-sky-400/10';
-		if (rating >= 2.5) return 'border-amber-400/40 bg-amber-400/10';
-		return 'border-orange-400/40 bg-orange-400/10';
+		if (rating >= 4.5) return 'border-success/40 bg-success/10';
+		if (rating >= 3.5) return 'border-info/40 bg-info/10';
+		if (rating >= 2.5) return 'border-warning/40 bg-warning/10';
+		return 'border-error/40 bg-error/10';
 	}
 	function scoreLabel(rating: number) {
 		if (rating >= 4.5) return $t('detail.exceptional');
@@ -174,50 +202,43 @@
 	<title>{data.restaurant.name} — Döner Rating</title>
 </svelte:head>
 
-<BackButton href="/" />
+<BackButton href="/" class="mb-4" />
 
-<section
-	class="relative mb-6 overflow-hidden rounded-2xl bg-slate-900/70 shadow-xl shadow-black/20"
->
-	<div
-		class="absolute inset-0 bg-gradient-to-br from-orange-950/35 via-slate-900 to-slate-950"
-	></div>
-	<div class="relative">
-		<div class="relative h-72 overflow-hidden bg-slate-800 sm:h-96">
+<section class="card surface mb-6 overflow-hidden">
+	<div class="grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+		<div class="relative h-64 bg-base-300 sm:h-80 lg:h-full lg:min-h-80">
 			<PreviewImage
 				src={data.restaurant.doenerImage}
 				alt={data.restaurant.name}
 				priority
 				class="absolute inset-0 h-full w-full rounded-none"
 			/>
-			<div
-				class="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-slate-950/85 to-transparent"
-			></div>
 		</div>
 
-		<div class="relative p-5 sm:p-8">
-			<div class="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+		<div class="relative p-5 sm:p-6">
+			<div class="flex items-start justify-between gap-5">
 				<div class="min-w-0">
-					<h1 class="text-3xl font-black tracking-tight text-white sm:text-4xl">
+					<h1 class="text-3xl font-black tracking-tight text-base-content sm:text-4xl">
 						{data.restaurant.name}
 					</h1>
 					<a
 						href={googleMapsUrl}
 						target="_blank"
 						rel="noopener noreferrer"
-						class="mt-3 inline-flex items-center gap-2 text-sm font-medium text-slate-300 transition-colors hover:text-orange-200"
+						class="mt-3 inline-flex items-center gap-2 text-sm font-medium text-base-content/60 transition-colors hover:text-primary"
 					>
-						<FluentLocation20Filled class="size-4 text-orange-300" />
+						<FluentLocation20Filled class="size-4 text-primary" />
 						<span>{data.restaurant.city}, {data.restaurant.country}</span>
 						<FluentChevronRight20Regular class="size-4" />
 					</a>
 				</div>
 				<button
 					onclick={toggleFavorite}
-					class="btn btn-circle border {isFavorite
-						? 'border-orange-300 bg-orange-400 text-slate-950 hover:bg-orange-300'
-						: 'border-slate-700/70 bg-white/5 text-orange-200 hover:border-orange-300 hover:bg-orange-300/10'}"
-					title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+					aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+					aria-pressed={isFavorite}
+					class="btn btn-circle {isFavorite
+						? 'btn-primary'
+						: 'border-base-300 bg-base-100/60 text-primary hover:border-primary/60'}"
 				>
 					{#if isFavorite}<FluentHeart20Filled class="size-5" />{:else}<FluentHeart20Regular
 							class="size-5"
@@ -225,46 +246,41 @@
 				</button>
 			</div>
 
-			<div class="mt-7 flex flex-wrap items-end gap-4">
+			<div class="mt-6 flex flex-wrap items-end gap-4">
 				<div class="rounded-2xl border px-4 py-3 {rb(overall)}">
 					<div class="flex items-center gap-2">
 						<FluentStar20Filled class="size-5 {rc(overall)}" />
-						<span class="text-4xl font-black leading-none {rc(overall)}"
-							>{overall > 0 ? overall.toFixed(1) : '—'}</span
-						>
-						<span class="self-end pb-0.5 text-sm font-semibold text-slate-300">/ 5</span>
+						<span class="text-4xl font-black leading-none {rc(overall)}">
+							{overall > 0 ? overall.toFixed(1) : '—'}
+						</span>
+						<span class="self-end pb-0.5 text-sm font-semibold text-base-content/50">/ 5</span>
 					</div>
-					<p class="mt-1 text-xs font-semibold text-slate-300">{scoreLabel(overall)}</p>
+					<p class="mt-1 text-xs font-semibold text-base-content/60">{scoreLabel(overall)}</p>
 				</div>
-				<div class="pb-1 text-sm text-slate-400">
-					{#if a?.avgPrice != null}<p class="mt-1 text-emerald-200">
-							{$t('detail.typicalSpend', { price: `€${a.avgPrice.toFixed(1)}` })}
-						</p>{/if}
-				</div>
+				{#if a?.avgPrice != null}
+					<p class="pb-1 text-sm text-success">
+						{$t('detail.typicalSpend', { price: `€${a.avgPrice.toFixed(1)}` })}
+					</p>
+				{/if}
 			</div>
 
-			<div class="mt-7 flex flex-wrap gap-2">
+			<div class="mt-6 flex flex-wrap gap-2">
 				{#if data.user && !data.userHasReviewed}
 					<a
 						href="/doener/{data.restaurant.id}/review"
-						class="btn border-0 bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-lg shadow-orange-900/25 hover:from-orange-400 hover:to-red-400"
+						class="btn btn-primary shadow-lg shadow-primary/20"
 					>
 						<FluentAdd24Regular class="size-4" />
 						{$t('detail.addReview')}
 					</a>
 				{:else if data.userHasReviewed}
-					<span
-						class="rounded-xl border border-emerald-400/30 bg-emerald-400/10 px-3 py-2 text-sm font-semibold text-emerald-100"
-						>✓ {$t('detail.reviewAdded')}</span
-					>
+					<span class="badge badge-success badge-outline badge-lg py-3">
+						✓ {$t('detail.reviewAdded')}
+					</span>
 				{/if}
-				<a
-					href={googleMapsUrl}
-					target="_blank"
-					rel="noopener noreferrer"
-					class="btn border-slate-700/70 bg-white/5 text-slate-100 hover:border-orange-300/50 hover:bg-orange-400/10"
-					>{$t('detail.openDirections')}</a
-				>
+				<a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+					{$t('detail.openDirections')}
+				</a>
 			</div>
 		</div>
 	</div>
@@ -283,9 +299,9 @@
 				<div class="rounded-2xl bg-gradient-to-br {score.tone} p-4">
 					<div class="flex items-start justify-between gap-2">
 						<span class="text-xl">{score.emoji}</span>
-						<span class="text-2xl font-black text-white"
-							>{score.value != null ? score.value.toFixed(1) : '—'}</span
-						>
+						<span class="text-2xl font-black text-white">
+							{score.value != null ? score.value.toFixed(1) : '—'}
+						</span>
 					</div>
 					<p class="mt-4 text-sm font-semibold text-slate-200">{score.label}</p>
 					<div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-950/45">
@@ -326,12 +342,15 @@
 						<div class="mt-2 flex flex-wrap gap-1.5">
 							{#each a.topProteins as protein}<span
 									class="rounded-full border border-red-400/25 bg-red-400/10 px-2 py-1 text-xs text-red-100"
-									>{proteinEmoji[protein.label] || '🍖'} {protein.label}</span
-								>{/each}
+								>
+									{proteinEmoji[protein.label] || '🍖'}
+									{protein.label}
+								</span>{/each}
 							{#if primaryMeatStyle}<span
 									class="rounded-full border border-orange-400/25 bg-orange-400/10 px-2 py-1 text-xs text-orange-100"
-									>🥩 {primaryMeatStyle === 'minced' ? 'Minced' : 'Layered'}</span
-								>{/if}
+								>
+									🥩 {primaryMeatStyle === 'minced' ? 'Minced' : 'Layered'}
+								</span>{/if}
 						</div>
 					</div>
 					<div>
@@ -341,8 +360,10 @@
 						<div class="mt-2 flex flex-wrap gap-1.5">
 							{#each a.topSauces as sauce}<span
 									class="rounded-full border border-sky-400/25 bg-sky-400/10 px-2 py-1 text-xs text-sky-100"
-									>{sauceEmoji[sauce.label] || '🫗'} {sauce.label}</span
-								>{/each}
+								>
+									{sauceEmoji[sauce.label] || '🫗'}
+									{sauce.label}
+								</span>{/each}
 						</div>
 					</div>
 					<div>
@@ -352,8 +373,10 @@
 						<div class="mt-2 flex flex-wrap gap-1.5">
 							{#each a.topVeggies as veggie}<span
 									class="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2 py-1 text-xs text-emerald-100"
-									>{veggieEmoji[veggie.label] || '🥗'} {veggie.label}</span
-								>{/each}
+								>
+									{veggieEmoji[veggie.label] || '🥗'}
+									{veggie.label}
+								</span>{/each}
 						</div>
 					</div>
 					<div>
@@ -365,8 +388,9 @@
 									{$t('detail.average', { price: `€${a.avgPrice.toFixed(1)}` })}
 									{#if a.minPrice != null && a.maxPrice != null && a.minPrice !== a.maxPrice}<span
 											class="text-slate-500"
-											>(€{a.minPrice.toFixed(0)}–{a.maxPrice.toFixed(0)})</span
-										>{/if}
+										>
+											(€{a.minPrice.toFixed(0)}–{a.maxPrice.toFixed(0)})
+										</span>{/if}
 								</p>{/if}
 							{#if (a.avgBreadCrispiness ?? 0) >= 3}<p>🔥 {$t('detail.oftenCrisp')}</p>{/if}
 							{#if a.sesamePct >= 50}<p>🌰 {$t('detail.sesameFrequent')}</p>{/if}
@@ -388,8 +412,9 @@
 							<div class="mb-1 flex items-center justify-between text-sm">
 								<span class="text-slate-300">{metric.label}</span><span
 									class="font-semibold text-orange-200"
-									>{metric.value != null ? metric.value.toFixed(1) : '—'}</span
 								>
+									{metric.value != null ? metric.value.toFixed(1) : '—'}
+								</span>
 							</div>
 							<div class="h-1.5 overflow-hidden rounded-full bg-slate-800">
 								<div
@@ -437,103 +462,117 @@
 		{#if data.user}<a
 				href="/doener/{data.restaurant.id}/review"
 				class="btn mt-5 border-0 bg-gradient-to-r from-orange-500 to-red-500 text-white"
-				><FluentAdd24Regular class="size-4" /> {$t('detail.writeFirstReview')}</a
-			>{/if}
+			>
+				<FluentAdd24Regular class="size-4" />
+				{$t('detail.writeFirstReview')}
+			</a>{/if}
 	</section>
 {/if}
 
 {#if data.restaurant.reviewCount > 0}
 	<section class="mb-6 rounded-3xl bg-slate-900/45 p-4 sm:p-5" aria-label="Community reviews">
-		<button
-			onclick={toggleReviews}
-			class="flex w-full items-center justify-between gap-4 text-left"
-		>
-			<div>
-				<h2 class="text-xl font-bold text-white">{$t('detail.reviews')}</h2>
-			</div>
-			<div class="rounded-xl bg-white/5 p-2 text-slate-300">
+		<div class="flex items-center justify-between gap-4">
+			<h2 class="text-xl font-bold text-base-content">{$t('detail.reviews')}</h2>
+			<button
+				onclick={toggleReviews}
+				aria-expanded={showReviews}
+				aria-controls="community-reviews"
+				class="btn btn-ghost btn-sm btn-square"
+				aria-label={$t('detail.reviews')}
+			>
 				{#if showReviews}<FluentChevronUp20Regular
 						class="size-5"
 					/>{:else}<FluentChevronDown20Regular class="size-5" />{/if}
-			</div>
-		</button>
+			</button>
+		</div>
 
 		{#if showReviews}
-			{#if reviewsLoading}
-				<div class="flex justify-center py-12">
-					<span class="loading loading-spinner loading-lg text-orange-400"></span>
-				</div>
-			{:else}
-				<div class="mt-5 flex flex-wrap gap-2">
-					{#each [{ key: 'recent', label: $t('detail.latest') }, { key: 'highest', label: $t('detail.highestScore') }, { key: 'lowest', label: $t('detail.lowestScore') }] as option}
-						<button
-							onclick={() => (sortBy = option.key as typeof sortBy)}
-							class="rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors {sortBy ===
-							option.key
-								? 'border-orange-300 bg-orange-400 text-slate-950'
-								: 'border-slate-700/70 bg-white/5 text-slate-300 hover:border-orange-300/50'}"
-							>{option.label}</button
-						>
-					{/each}
-				</div>
+			<div id="community-reviews">
+				{#if reviewsLoading}
+					<div class="flex justify-center py-12">
+						<span class="loading loading-spinner loading-lg text-orange-400"></span>
+					</div>
+				{:else}
+					<div class="mt-5 flex flex-wrap gap-2">
+						{#each [{ key: 'recent', label: $t('detail.latest') }, { key: 'highest', label: $t('detail.highestScore') }, { key: 'lowest', label: $t('detail.lowestScore') }] as option}
+							<button
+								aria-pressed={sortBy === option.key}
+								onclick={() => (sortBy = option.key as typeof sortBy)}
+								class="rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors {sortBy ===
+								option.key
+									? 'border-orange-300 bg-orange-400 text-slate-950'
+									: 'border-slate-700/70 bg-white/5 text-slate-300 hover:border-orange-300/50'}"
+							>
+								{option.label}
+							</button>
+						{/each}
+					</div>
 
-				<div class="mt-4 grid gap-3 lg:grid-cols-2">
-					{#each sortedReviews() as review (review.id)}
-						<article class="rounded-2xl bg-slate-950/35 p-4">
-							<div class="flex items-start justify-between gap-3">
-								<div>
-									<p class="text-xs text-slate-500">{formatDate(review.createdAt)}</p>
-									<p class="mt-1 text-sm font-semibold text-slate-200">
-										{$t('detail.communityNote')}
-									</p>
-								</div>
-								<div class="flex items-center gap-2">
-									<button
-										onclick={() => upvote(review.id)}
-										class="rounded-lg border border-slate-700/70 bg-white/5 px-2 py-1 text-xs text-slate-300 hover:border-orange-300/50"
-										>👍 {review.upvotes ?? 0}</button
-									>
-									<div
-										class="flex items-center gap-1 rounded-lg border px-2 py-1 {rb(
-											review.overallRating
-										)}"
-									>
-										<FluentStar20Filled class="size-3.5 {rc(review.overallRating)}" /><span
-											class="text-sm font-bold {rc(review.overallRating)}"
-											>{review.overallRating.toFixed(1)}</span
-										>
-									</div>
-								</div>
-							</div>
-							{#if review.reviewImageUrl}<img
-									src={review.reviewImageUrl}
-									alt={$t('detail.reviewImageAlt')}
-									class="mt-4 h-48 w-full rounded-xl object-cover"
-								/>{/if}
-							<div class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
-								{#each [{ label: 'Meat', value: review.meatRating }, { label: 'Bread', value: review.breadRating }, { label: 'Veggies', value: review.veggiesRating }, { label: 'Sauce', value: review.sauceRating }, { label: 'Flavor', value: review.overallFlavorRating }, { label: 'Hygiene', value: review.cleanlinessRating }] as metric}
+					<div class="mt-4 grid gap-3 lg:grid-cols-2">
+						{#each sortedReviews() as review (review.id)}
+							<article class="rounded-2xl bg-slate-950/35 p-4">
+								<div class="flex items-start justify-between gap-3">
 									<div>
-										<div class="mb-1 flex justify-between text-[11px] text-slate-500">
-											<span>{metric.label}</span><span>{metric.value ?? '—'}</span>
-										</div>
-										<div class="h-1 rounded-full bg-slate-800">
-											<div
-												class="h-full rounded-full bg-orange-400"
-												style={`width: ${barWidth(metric.value ?? 0)}`}
-											></div>
+										<p class="text-xs text-slate-500">{formatDate(review.createdAt)}</p>
+										<p class="mt-1 text-sm font-semibold text-slate-200">
+											{$t('detail.communityNote')}
+										</p>
+									</div>
+									<div class="flex items-center gap-2">
+										<button
+											onclick={() => upvote(review.id)}
+											aria-label="Upvote this review"
+											class="btn btn-ghost btn-xs gap-1"
+										>
+											👍 {review.upvotes ?? 0}
+										</button>
+										<div
+											class="flex items-center gap-1 rounded-lg border px-2 py-1 {rb(
+												review.overallRating
+											)}"
+										>
+											<FluentStar20Filled class="size-3.5 {rc(review.overallRating)}" /><span
+												class="text-sm font-bold {rc(review.overallRating)}"
+											>
+												{review.overallRating.toFixed(1)}
+											</span>
 										</div>
 									</div>
-								{/each}
-							</div>
-							{#if review.description}<p
-									class="mt-4 rounded-xl bg-white/5 p-3 text-sm leading-relaxed text-slate-300"
-								>
-									“{review.description}”
-								</p>{/if}
-						</article>
-					{/each}
-				</div>
-			{/if}
+								</div>
+								{#if review.reviewImageUrl}<img
+										src={review.reviewImageUrl}
+										alt={$t('detail.reviewImageAlt')}
+										width="640"
+										height="360"
+										loading="lazy"
+										decoding="async"
+										class="mt-4 h-48 w-full rounded-xl object-cover"
+									/>{/if}
+								<div class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+									{#each [{ label: 'Meat', value: review.meatRating }, { label: 'Bread', value: review.breadRating }, { label: 'Veggies', value: review.veggiesRating }, { label: 'Sauce', value: review.sauceRating }, { label: 'Flavor', value: review.overallFlavorRating }, { label: 'Hygiene', value: review.cleanlinessRating }] as metric (metric.label)}
+										<div>
+											<div class="mb-1 flex justify-between text-[11px] text-slate-500">
+												<span>{metric.label}</span><span>{metric.value ?? '—'}</span>
+											</div>
+											<div class="h-1 rounded-full bg-slate-800">
+												<div
+													class="h-full rounded-full bg-orange-400"
+													style={`width: ${barWidth(metric.value ?? 0)}`}
+												></div>
+											</div>
+										</div>
+									{/each}
+								</div>
+								{#if review.description}<p
+										class="mt-4 rounded-xl bg-white/5 p-3 text-sm leading-relaxed text-slate-300"
+									>
+										“{review.description}”
+									</p>{/if}
+							</article>
+						{/each}
+					</div>
+				{/if}
+			</div>
 		{/if}
 	</section>
 {/if}

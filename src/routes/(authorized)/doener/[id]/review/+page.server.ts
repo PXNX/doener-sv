@@ -66,10 +66,7 @@ export const actions: Actions = {
 		}
 
 		const existingReview = await db.query.doenerReviews.findFirst({
-			where: and(
-				eq(doenerReviews.restaurantId, restaurantId),
-				eq(doenerReviews.userId, account.id)
-			)
+			where: and(eq(doenerReviews.restaurantId, restaurantId), eq(doenerReviews.userId, account.id))
 		});
 
 		if (existingReview) {

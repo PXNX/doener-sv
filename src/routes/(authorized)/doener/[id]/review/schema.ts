@@ -81,8 +81,9 @@ export const createReviewSchema = v.object({
 		v.pipe(
 			v.string(),
 			v.maxLength(200, 'Description must be at most 200 characters'),
-			v.regex(
-				alphanumericSentencePattern,
+			// An empty description is valid - only check the characters when there is text.
+			v.check(
+				(value) => value === '' || alphanumericSentencePattern.test(value),
 				'Only alphanumeric, sentence characters, and spaces allowed'
 			)
 		),

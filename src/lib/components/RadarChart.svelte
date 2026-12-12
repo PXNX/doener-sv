@@ -87,9 +87,9 @@
 		<!-- Category emojis at each data node -->
 		{#each axes as a, i}
 			{@const [ex, ey] = dataPoints[i]}
-			<text x={ex} y={ey} text-anchor="middle" dominant-baseline="central" font-size={emojiSize}
-				>{a.emoji}</text
-			>
+			<text x={ex} y={ey} text-anchor="middle" dominant-baseline="central" font-size={emojiSize}>
+				{a.emoji}
+			</text>
 		{/each}
 
 		<!-- Labels outside the chart -->
@@ -100,16 +100,20 @@
 				text-anchor={ld.anchor}
 				dominant-baseline="central"
 				font-size="12"
-				class="fill-gray-300">{ld.label}</text
+				class="fill-gray-300"
 			>
+				{ld.label}
+			</text>
 			<text
 				x={ld.x}
 				y={ld.y + 7}
 				text-anchor={ld.anchor}
 				dominant-baseline="central"
 				font-size="11"
-				class="fill-gray-500">{ld.value.toFixed(1)}</text
+				class="fill-gray-500"
 			>
+				{ld.value.toFixed(1)}
+			</text>
 		{/each}
 	</svg>
 {/if}

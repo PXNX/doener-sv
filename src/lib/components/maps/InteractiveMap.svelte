@@ -1,7 +1,7 @@
 <!-- src/lib/components/maps/InteractiveMap.svelte -->
 <script lang="ts">
 	import { Map, TileLayer, Marker } from 'sveaflet';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 
 	interface InteractiveMapProps {
 		latitude: number;

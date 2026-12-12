@@ -1,28 +1,21 @@
 <!-- src/routes/favorites/+page.svelte -->
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
 	import FluentEmojiGlowingStar from '~icons/fluent-emoji/glowing-star';
 	import FluentFood20Filled from '~icons/fluent/food-20-filled';
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
 	import FluentDelete24Regular from '~icons/fluent/delete-24-regular';
-	import BackButton from '$lib/components/BackButton.svelte';
-	import type { PageData } from './$types';
 	import { resolve } from '$app/paths';
 	import DoenerCard from '$lib/components/DoenerCard.svelte';
 	import type { DoenerRestaurantResult } from '$lib/types';
-
-	interface Props {
-		data: PageData;
-	}
-
-	let { data }: Props = $props();
 
 	const FAVORITES_KEY = 'doener_favorites';
 
 	let favorites = $state<number[]>([]);
 	let isLoading = $state(true);
-	let restaurants: DoenerRestaurantResult[] = $state(data.restaurants || []);
+	let restaurants: DoenerRestaurantResult[] = $state([]);
+	let clearDialog = $state<HTMLDialogElement>();
 
 	function loadFavorites() {
 		if (!browser) return [];
@@ -38,11 +31,14 @@
 	}
 
 	function clearAllFavorites() {
-		if (confirm('Are you sure you want to remove all favorites?')) {
-			favorites = [];
-			restaurants = [];
+		favorites = [];
+		restaurants = [];
+		try {
 			localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+		} catch (error) {
+			console.error('Failed to save favorites:', error);
 		}
+		clearDialog?.close();
 	}
 
 	async function fetchFavoriteRestaurants(favoriteIds: number[]) {
@@ -74,50 +70,45 @@
 </script>
 
 <svelte:head>
-	<title>My Favorites - Döner Finder</title>
+	<title>My Favorites - Döner Rating</title>
 	<meta name="description" content="Your favorite döner spots" />
 </svelte:head>
 
-<!-- Header -->
-<div class="mb-6 flex items-center justify-between">
-	<BackButton href="/" />
+<header class="mb-6 flex flex-wrap items-center gap-3">
+	<div class="flex size-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
+		<FluentEmojiGlowingStar class="size-6" />
+	</div>
+	<div class="min-w-0 flex-1">
+		<h1 class="text-2xl font-black text-base-content">My Favorite Döner Spots</h1>
+		<p class="text-sm text-base-content/60">
+			{restaurants.length} spot{restaurants.length !== 1 ? 's' : ''} saved
+		</p>
+	</div>
 	{#if restaurants.length > 0}
-		<button onclick={clearAllFavorites} class="btn btn-error btn-sm btn-outline">
+		<button
+			onclick={() => clearDialog?.showModal()}
+			class="btn btn-error btn-sm btn-outline"
+			aria-haspopup="dialog"
+		>
 			<FluentDelete24Regular class="size-4" />
 			Clear All
 		</button>
 	{/if}
-</div>
-
-<header class="mb-6 text-center">
-	<div class="mb-4 flex justify-center">
-		<div
-			class="flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-yellow-500 to-orange-500"
-		>
-			<FluentEmojiGlowingStar class="size-10" />
-		</div>
-	</div>
-	<h1 class="text-3xl font-bold text-white">My Favorite Döner Spots</h1>
-	<p class="mt-2 text-lg text-orange-200/90">
-		{restaurants.length} spot{restaurants.length !== 1 ? 's' : ''} saved
-	</p>
 </header>
 
 <!-- Loading State -->
 {#if isLoading}
-	<div class="mb-8 flex justify-center py-8">
-		<div
-			class="flex items-center gap-3 rounded-full border border-orange-500/40 bg-gradient-to-br from-orange-900/30 to-red-900/30 px-6 py-3 backdrop-blur-md"
-		>
-			<span class="loading loading-ring loading-md text-orange-400"></span>
-			<span class="font-medium text-white">Loading your favorites...</span>
+	<div class="card surface">
+		<div class="card-body items-center gap-3 py-10">
+			<span class="loading loading-ring loading-md text-primary"></span>
+			<span class="text-sm font-medium text-base-content/70">Loading your favorites...</span>
 		</div>
 	</div>
 {/if}
 
 <!-- Restaurant Cards -->
 {#if !isLoading && restaurants.length > 0}
-	<div class="space-y-4">
+	<div class="grid gap-4 lg:grid-cols-2">
 		{#each restaurants as restaurant (restaurant.id)}
 			<DoenerCard {restaurant} />
 		{/each}
@@ -126,19 +117,19 @@
 
 <!-- Empty State -->
 {#if !isLoading && restaurants.length === 0}
-	<div
-		class="card border border-orange-500/30 bg-gradient-to-br from-orange-900/20 to-red-900/20 backdrop-blur-md"
-	>
-		<div class="card-body items-center justify-center gap-y-4 py-20">
-			<div class="text-8xl">😢</div>
-			<h3 class="text-2xl font-bold text-white">No favorites yet</h3>
-			<p class="max-w-md text-center text-lg text-orange-200/90">
+	<div class="card surface">
+		<div class="card-body items-center justify-center gap-4 py-16 text-center">
+			<div
+				class="flex size-16 items-center justify-center rounded-2xl bg-primary/15 text-4xl"
+				aria-hidden="true"
+			>
+				😢
+			</div>
+			<h2 class="text-xl font-bold text-base-content">No favorites yet</h2>
+			<p class="max-w-md text-sm text-base-content/60">
 				Start adding döner spots to your favorites by clicking the star icon on restaurant pages.
 			</p>
-			<a
-				href={resolve('/')}
-				class="btn btn-lg mt-4 border-0 bg-gradient-to-r from-orange-600 to-red-600 text-white hover:from-orange-500 hover:to-red-500"
-			>
+			<a href={resolve('/')} class="btn btn-primary mt-2">
 				<FluentFood20Filled class="size-5" />
 				Find Döner Spots
 				<FluentArrowRight24Regular class="size-5" />
@@ -146,3 +137,23 @@
 		</div>
 	</div>
 {/if}
+
+<!-- Clear all confirmation -->
+<dialog bind:this={clearDialog} class="modal" aria-labelledby="clear-favorites-title">
+	<div class="modal-box">
+		<h2 id="clear-favorites-title" class="text-lg font-bold text-base-content">
+			Clear all favorites?
+		</h2>
+		<p class="mt-2 text-sm text-base-content/60">
+			This removes {favorites.length} saved spot{favorites.length !== 1 ? 's' : ''} from this device.
+			You can add them again from any restaurant page.
+		</p>
+		<div class="modal-action">
+			<button class="btn btn-sm" onclick={() => clearDialog?.close()}>Cancel</button>
+			<button class="btn btn-error btn-sm" onclick={clearAllFavorites}>Clear all</button>
+		</div>
+	</div>
+	<form method="dialog" class="modal-backdrop">
+		<button>close</button>
+	</form>
+</dialog>
