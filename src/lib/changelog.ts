@@ -61,6 +61,14 @@ export const releases: Release[] = [
 				text: 'Distance ranking now includes every nearby spot, not just an arbitrary slice.',
 			},
 			{
+				kind: 'changed',
+				text: 'On phones the menu is now a single row of links under the header instead of a drawer.',
+			},
+			{
+				kind: 'changed',
+				text: 'Privacy and cookie settings links now live on the about page.',
+			},
+			{
 				kind: 'fixed',
 				text: 'Sorting reviews by score applies immediately and stays correct while you upvote.',
 			},

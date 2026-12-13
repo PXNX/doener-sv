@@ -218,6 +218,23 @@
 		</div>
 	</section>
 
+	<!-- Legal -->
+	<section class="card surface">
+		<div class="card-body p-6">
+			<h2 class="mb-4 text-xl font-bold">Legal</h2>
+			<div class="flex flex-wrap items-center gap-3">
+				<a href="/privacy-policy" class="btn btn-outline btn-sm">Privacy policy</a>
+				<button
+					type="button"
+					class="btn btn-ghost btn-sm"
+					onclick={() => window.dispatchEvent(new CustomEvent('doener:cookie-settings'))}
+				>
+					Cookie settings
+				</button>
+			</div>
+		</div>
+	</section>
+
 	<!-- Community Note -->
 	<section class="card surface">
 		<div class="card-body p-6">
