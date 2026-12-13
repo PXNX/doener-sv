@@ -28,17 +28,17 @@ variables and the `GOOGLE_*` OAuth variables from the environment (see `src/env.
 
 ## Scripts
 
-| Script                          | What it does                                       |
-| ------------------------------- | -------------------------------------------------- |
-| `bun run dev`                   | Vite dev server on port 5188                       |
-| `bun run build`                 | Production build (Vercel adapter)                  |
-| `bun run preview`               | Preview the production build                       |
-| `bun run check`                 | `svelte-check` with the native TypeScript compiler |
-| `bun fmt` / `bun fmt --check`    | Format / verify formatting (Bun built-in)          |
-| `bun lint`                      | Lint (Bun built-in)                                |
-| `bun run test`                  | Vitest unit and component tests                    |
-| `bun run test:e2e`              | Playwright end-to-end tests                        |
-| `bun run ci`                    | check + lint + format check + tests + build        |
+| Script                        | What it does                                       |
+| ----------------------------- | -------------------------------------------------- |
+| `bun run dev`                 | Vite dev server on port 5188                       |
+| `bun run build`               | Production build (Vercel adapter)                  |
+| `bun run preview`             | Preview the production build                       |
+| `bun run check`               | `svelte-check` with the native TypeScript compiler |
+| `bun fmt` / `bun fmt --check` | Format / verify formatting (Bun built-in)          |
+| `bun lint`                    | Lint (Bun built-in)                                |
+| `bun run test`                | Vitest unit and component tests                    |
+| `bun run test:e2e`            | Playwright end-to-end tests                        |
+| `bun run ci`                  | check + lint + format check + tests + build        |
 
 Formatting and linting use Bun's built-in formatter and linter (`bun fmt`, `bun lint`), and memory-heavy scripts run through `bun --smol`.
 
