@@ -20,8 +20,9 @@ export interface Release {
 export const releases: Release[] = [
 	{
 		date: '2026-12-13',
-		title: 'Faster loading',
-		summary: 'Less to download on the first visit and fewer round trips while browsing.',
+		title: 'Faster loading and complete translations',
+		summary:
+			'Less to download on the first visit, fewer round trips while browsing, and every screen speaks your language.',
 		changes: [
 			{
 				kind: 'performance',
@@ -34,6 +35,30 @@ export const releases: Release[] = [
 			{
 				kind: 'performance',
 				text: 'Restaurant pages fetch their data in fewer database round trips.',
+			},
+			{
+				kind: 'performance',
+				text: 'Images are compressed better and keep the same address, so repeat visits reuse them from the cache.',
+			},
+			{
+				kind: 'performance',
+				text: 'Search results arrive with the first page response instead of after the app starts up.',
+			},
+			{
+				kind: 'fixed',
+				text: 'English and German are complete: filter chips, the cookie banner, favorites and review labels are all translated.',
+			},
+			{
+				kind: 'fixed',
+				text: 'The favorites page says so when loading fails instead of showing an empty list.',
+			},
+			{
+				kind: 'fixed',
+				text: 'Distance ranking now includes every nearby spot, not just an arbitrary slice.',
+			},
+			{
+				kind: 'fixed',
+				text: 'Sorting reviews by score applies immediately and stays correct while you upvote.',
 			},
 		],
 	},
