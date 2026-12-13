@@ -77,6 +77,10 @@ export const releases: Release[] = [
 				text: 'The about page has a fresh layout and is now available in English and German.',
 			},
 			{
+				kind: 'changed',
+				text: 'The home and login pages were redesigned and are fully translated.',
+			},
+			{
 				kind: 'fixed',
 				text: 'Sorting reviews by score applies immediately and stays correct while you upvote.',
 			},

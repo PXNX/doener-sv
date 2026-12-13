@@ -2,15 +2,14 @@
 <script lang="ts">
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { browser } from '$app/env';
+	import { page } from '$app/state';
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
 	import FluentEmojiStuffedFlatbread from '~icons/fluent-emoji/stuffed-flatbread';
 	import FluentLocation24Regular from '~icons/fluent/location-24-regular';
-
 	import type { PageData, ActionData } from './$types';
 	import type { DoenerRestaurantResult } from '$lib/types';
-	import { page } from '$app/state';
-	import { t } from '$lib/i18n';
 	import type { TranslationKey } from '$lib/i18n/messages';
+	import { t } from '$lib/i18n';
 	import DoenerCard from '$lib/components/DoenerCard.svelte';
 
 	const sortValues = ['overall', 'meat', 'bread', 'veggies', 'sauce', 'distance'] as const;
@@ -42,7 +41,6 @@
 		filters: 'doener_search_filters',
 	};
 
-	// Helper functions for localStorage
 	function getFromStorage<T>(key: string, defaultValue: T): T {
 		if (!browser) return defaultValue;
 		try {
@@ -66,7 +64,6 @@
 	const urlSearchTerm = page.url.searchParams.get('location');
 	const hasUrlParams = urlSearchTerm !== null;
 
-	// Search state
 	let searchTerm = $state(urlSearchTerm || getFromStorage(STORAGE_KEYS.searchTerm, ''));
 	// Seed from the load data so results are in the SSR HTML, not only after hydration.
 	// svelte-ignore state_referenced_locally
@@ -86,42 +83,84 @@
 
 	// Filters - initialize from URL params or localStorage
 	const savedFilters = getFromStorage<Record<string, boolean | SortBy>>(STORAGE_KEYS.filters, {});
-	let sortBy = $state<SortBy>(
-		parseSortBy(
-			hasUrlParams
-				? page.url.searchParams.get('sortBy')
-				: typeof savedFilters.sortBy === 'string'
-					? savedFilters.sortBy
-					: undefined,
-		),
+	const initialSort = parseSortBy(
+		hasUrlParams
+			? page.url.searchParams.get('sortBy')
+			: typeof savedFilters.sortBy === 'string'
+				? savedFilters.sortBy
+				: undefined,
 	);
-
-	const f = (key: string) =>
-		hasUrlParams ? page.url.searchParams.get(key) === 'true' : savedFilters[key] === true;
+	// svelte-ignore state_referenced_locally
+	let sortBy = $state<SortBy>(
+		initialSort === 'distance' && userLatitude === null ? 'overall' : initialSort,
+	);
 	const activeRankingLabel = $derived(
 		sortOptions.find((option) => option.value === sortBy)?.label ?? $t('sort.overall'),
 	);
 
-	// Bread
-	let filterBreadSesame = $state(f('breadSesame'));
-	let filterBreadFluffy = $state(f('breadFluffy'));
-	let filterBreadCrispy = $state(f('breadCrispy'));
-	// Meat
-	let filterMeatMinced = $state(f('meatMinced'));
-	let filterMeatLayered = $state(f('meatLayered'));
-	let filterMeatChicken = $state(f('meatChicken'));
-	let filterMeatBeef = $state(f('meatBeef'));
-	let filterMeatLamb = $state(f('meatLamb'));
-	// Sauces
-	let filterYoghurtSauce = $state(f('yoghurtSauce'));
-	let filterGarlicSauce = $state(f('garlicSauce'));
-	let filterHerbalSauce = $state(f('herbalSauce'));
-	let filterCocktailSauce = $state(f('cocktailSauce'));
-	let filterSpicySauce = $state(f('spicySauce'));
+	const filterKeys = [
+		'breadSesame',
+		'breadFluffy',
+		'breadCrispy',
+		'meatMinced',
+		'meatLayered',
+		'meatChicken',
+		'meatBeef',
+		'meatLamb',
+		'yoghurtSauce',
+		'garlicSauce',
+		'herbalSauce',
+		'cocktailSauce',
+		'spicySauce',
+	] as const;
+	type FilterKey = (typeof filterKeys)[number];
+	type FilterState = Record<FilterKey, boolean>;
 
-	let showFilters = $state(false);
+	const filterFromUrl = (key: FilterKey) =>
+		hasUrlParams ? page.url.searchParams.get(key) === 'true' : savedFilters[key] === true;
 
-	// Get user's current location
+	let filters = $state<FilterState>(
+		Object.fromEntries(filterKeys.map((key) => [key, filterFromUrl(key)])) as FilterState,
+	);
+	const activeFilterCount = $derived(Object.values(filters).filter(Boolean).length);
+
+	interface FilterChip {
+		key: FilterKey;
+		label: string;
+		emoji: string;
+	}
+
+	const filterGroups: { title: string; chips: FilterChip[] }[] = $derived([
+		{
+			title: $t('category.bread'),
+			chips: [
+				{ key: 'breadSesame', label: $t('bread.sesame'), emoji: '🌰' },
+				{ key: 'breadFluffy', label: $t('bread.fluffy'), emoji: '☁️' },
+				{ key: 'breadCrispy', label: $t('bread.crispy'), emoji: '🔥' },
+			],
+		},
+		{
+			title: $t('category.meat'),
+			chips: [
+				{ key: 'meatMinced', label: $t('meat.minced'), emoji: '🔪' },
+				{ key: 'meatLayered', label: $t('meat.layered'), emoji: '📐' },
+				{ key: 'meatChicken', label: $t('protein.chicken'), emoji: '🐔' },
+				{ key: 'meatBeef', label: $t('protein.beef'), emoji: '🐄' },
+				{ key: 'meatLamb', label: $t('protein.lamb'), emoji: '🐑' },
+			],
+		},
+		{
+			title: $t('category.sauce'),
+			chips: [
+				{ key: 'yoghurtSauce', label: $t('sauce.yoghurt'), emoji: '🥛' },
+				{ key: 'garlicSauce', label: $t('sauce.garlic'), emoji: '🧄' },
+				{ key: 'herbalSauce', label: $t('sauce.herbal'), emoji: '🌿' },
+				{ key: 'cocktailSauce', label: $t('sauce.cocktail'), emoji: '🍹' },
+				{ key: 'spicySauce', label: $t('sauce.spicy'), emoji: '🌶️' },
+			],
+		},
+	]);
+
 	async function getUserLocation() {
 		if (!browser) return;
 
@@ -140,7 +179,8 @@
 			userLatitude = position.coords.latitude;
 			userLongitude = position.coords.longitude;
 
-			// Optionally, reverse geocode to get city name
+			// Fill the search box with the city name, but keep the coordinates
+			// even if reverse geocoding fails.
 			try {
 				const response = await fetch(
 					`https://nominatim.openstreetmap.org/reverse?format=json&lat=${userLatitude}&lon=${userLongitude}`,
@@ -148,14 +188,11 @@
 				const data = (await response.json()) as {
 					address?: { city?: string; town?: string; village?: string };
 				};
-
-				// Update search term with city/town name
 				if (data.address) {
 					searchTerm = data.address.city || data.address.town || data.address.village || '';
 				}
 			} catch (geocodeError) {
 				console.error('Reverse geocoding failed:', geocodeError);
-				// Continue with coordinates even if reverse geocoding fails
 			}
 		} catch (error) {
 			console.error('Location error:', error);
@@ -174,29 +211,13 @@
 		}
 	}
 
-	// Persist search term to localStorage
+	// Persist the search term and the filter selection between visits.
 	$effect(() => {
 		setToStorage(STORAGE_KEYS.searchTerm, searchTerm);
 	});
 
-	// Persist filters to localStorage
 	$effect(() => {
-		setToStorage(STORAGE_KEYS.filters, {
-			sortBy,
-			breadSesame: filterBreadSesame,
-			breadFluffy: filterBreadFluffy,
-			breadCrispy: filterBreadCrispy,
-			meatMinced: filterMeatMinced,
-			meatLayered: filterMeatLayered,
-			meatChicken: filterMeatChicken,
-			meatBeef: filterMeatBeef,
-			meatLamb: filterMeatLamb,
-			yoghurtSauce: filterYoghurtSauce,
-			garlicSauce: filterGarlicSauce,
-			herbalSauce: filterHerbalSauce,
-			cocktailSauce: filterCocktailSauce,
-			spicySauce: filterSpicySauce,
-		});
+		setToStorage(STORAGE_KEYS.filters, { sortBy, ...filters });
 	});
 
 	// Keep results in sync with the latest action response or page data. An
@@ -225,27 +246,8 @@
 			searchResults.length === 0 &&
 			(searchTerm.length >= 2 || (userLatitude !== null && userLongitude !== null)),
 	);
-
-	const activeFilterCount = $derived(
-		[
-			filterBreadSesame,
-			filterBreadFluffy,
-			filterBreadCrispy,
-			filterMeatMinced,
-			filterMeatLayered,
-			filterMeatChicken,
-			filterMeatBeef,
-			filterMeatLamb,
-			filterYoghurtSauce,
-			filterGarlicSauce,
-			filterHerbalSauce,
-			filterCocktailSauce,
-			filterSpicySauce,
-		].filter(Boolean).length,
-	);
 </script>
 
-<!-- Header -->
 <header class="mb-6 flex items-center gap-4">
 	<div
 		class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-primary-content shadow-lg shadow-primary/20"
@@ -253,204 +255,142 @@
 		<FluentEmojiStuffedFlatbread class="size-9" />
 	</div>
 	<div class="min-w-0">
-		<h1 class="text-3xl font-black text-base-content sm:text-4xl">Döner Rating</h1>
-		<p class="text-sm text-base-content/60 sm:text-base">
-			{$t('home.subtitle')}
-		</p>
+		<h1 class="text-3xl font-black text-base-content sm:text-4xl">{$t('app.title')}</h1>
+		<p class="text-sm text-base-content/60 sm:text-base">{$t('home.subtitle')}</p>
 	</div>
 </header>
 
-<!-- Search Form -->
-<div class="card surface mb-6">
-	<div class="card-body p-4 md:p-6">
-		<form
-			id="doener-search-form"
-			method="POST"
-			action="?/search"
-			use:enhance={handleFormSubmit}
-			class="space-y-4 md:space-y-6"
-		>
-			<!-- Location Input -->
-			<div class="space-y-2">
+<search>
+	<form
+		id="doener-search-form"
+		method="POST"
+		action="?/search"
+		use:enhance={handleFormSubmit}
+		aria-labelledby="search-heading"
+		class="card surface mb-6"
+	>
+		<div class="card-body gap-4 p-4 md:p-6">
+			<h2 id="search-heading" class="sr-only">{$t('search.find')}</h2>
+
+			<div class="flex flex-col gap-2">
+				<label for="location" class="text-sm font-semibold text-base-content/80">
+					{$t('search.locationLabel')}
+				</label>
 				<div class="relative">
-					<div class="pointer-events-none absolute inset-y-0 left-4 flex items-center">
-						<FluentLocation24Regular class="size-5 text-orange-400" />
-					</div>
+					<FluentLocation24Regular
+						class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-primary"
+					/>
 					<input
 						id="location"
-						type="text"
+						type="search"
 						name="location"
-						aria-label={$t('search.locationLabel')}
 						placeholder={$t('search.locationPlaceholder')}
-						class="input w-full rounded-xl border-2 border-orange-500/40 bg-slate-900/50 py-4 pr-4 pl-12 text-lg text-white placeholder-orange-300/50 backdrop-blur-sm transition-all duration-200 focus:border-orange-500 focus:bg-slate-900/70 focus:ring-2 focus:ring-orange-500/50"
+						class="input input-lg w-full pl-12"
 						bind:value={searchTerm}
 						disabled={loading}
 						autocomplete="off"
+						autocapitalize="none"
+						spellcheck="false"
+						enterkeyhint="search"
 					/>
 				</div>
 
-				<!-- GPS Location Button and Status -->
-				<div class="flex items-center gap-2">
+				<div class="flex flex-wrap items-center gap-2">
 					<button
 						type="button"
 						onclick={getUserLocation}
 						disabled={gettingLocation || loading}
-						class="btn btn-sm border-0 bg-orange-600/30 text-orange-100 hover:bg-orange-600/50"
+						class="btn btn-outline btn-sm gap-2"
 					>
 						{#if gettingLocation}
-							<span class="loading loading-spinner loading-sm"></span>
-							{$t('search.gettingLocation')}
+							<span class="loading loading-spinner loading-xs"></span>
 						{:else}
-							📍 {$t('search.useLocation')}
+							<FluentLocation24Regular class="size-4" />
 						{/if}
+						{$t(gettingLocation ? 'search.gettingLocation' : 'search.useLocation')}
 					</button>
-
 					{#if userLatitude !== null && userLongitude !== null}
-						<span class="text-sm text-success"> ✓ {$t('search.usingLocation')} </span>
+						<span class="badge badge-success badge-soft badge-sm">
+							{$t('search.usingLocation')}
+						</span>
 					{/if}
-
 					{#if locationError}
 						<span class="text-sm text-error" role="alert">{$t(locationError)}</span>
 					{/if}
 				</div>
 
-				<!-- Hidden inputs for GPS coordinates -->
 				{#if userLatitude !== null && userLongitude !== null}
 					<input type="hidden" name="latitude" value={userLatitude} />
 					<input type="hidden" name="longitude" value={userLongitude} />
 				{/if}
 			</div>
 
-			<!-- Result ranking -->
-			<label
-				class="flex flex-col gap-1.5 text-sm font-semibold text-orange-200 sm:flex-row sm:items-center sm:justify-between"
-			>
-				<span>{$t('search.rankBy')}</span>
+			<div class="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
+				<label for="sortBy" class="text-sm font-semibold text-base-content/80">
+					{$t('search.rankBy')}
+				</label>
 				<select
+					id="sortBy"
 					name="sortBy"
 					bind:value={sortBy}
-					class="select select-sm w-full border-orange-500/40 bg-slate-950 text-orange-100 focus:bg-slate-950 sm:w-64"
+					class="select w-full sm:w-64"
 					disabled={loading}
 				>
 					{#each sortOptions as option (option.value)}
 						<option
 							value={option.value}
-							class="bg-slate-950 text-orange-100"
 							disabled={option.value === 'distance' && userLatitude === null}
 						>
 							{option.label}
 						</option>
 					{/each}
 				</select>
-			</label>
+			</div>
 
-			<!-- Filters (collapsible) -->
-			<button
-				type="button"
-				onclick={() => (showFilters = !showFilters)}
-				aria-expanded={showFilters}
-				aria-controls="search-filters"
-				class="flex w-full items-center justify-between rounded-lg bg-base-300/40 px-3 py-2 text-left transition-colors hover:bg-base-300/70"
-			>
-				<span class="text-sm font-semibold text-orange-200">
-					🔍 {$t('search.filters')}
+			<details class="collapse collapse-arrow rounded-xl bg-base-200/60">
+				<summary
+					class="collapse-title flex min-h-0 items-center gap-2 py-2.5 text-sm font-semibold"
+				>
+					{$t('search.filters')}
 					{#if activeFilterCount > 0}
-						<span class="badge badge-xs ml-1 border-0 bg-orange-600 text-white">
-							{activeFilterCount}
-						</span>
+						<span class="badge badge-primary badge-sm">{activeFilterCount}</span>
 					{/if}
-				</span>
-				<span class="text-xs text-base-content/50" aria-hidden="true">
-					{showFilters ? '▲' : '▼'}
-				</span>
-			</button>
-
-			{#if showFilters}
-				<div id="search-filters" class="space-y-3 rounded-lg bg-base-200/60 p-3">
-					<!-- Bread -->
-					<div>
-						<p class="mb-1.5 text-xs font-semibold text-orange-300">
-							🍞 {$t('category.bread')}
-						</p>
-						<div class="flex flex-wrap gap-1.5">
-							{#each [{ name: 'breadSesame', label: `🌰 ${$t('bread.sesame')}`, bind: () => filterBreadSesame, set: (v: boolean) => (filterBreadSesame = v) }, { name: 'breadFluffy', label: `☁️ ${$t('bread.fluffy')}`, bind: () => filterBreadFluffy, set: (v: boolean) => (filterBreadFluffy = v) }, { name: 'breadCrispy', label: `🔥 ${$t('bread.crispy')}`, bind: () => filterBreadCrispy, set: (v: boolean) => (filterBreadCrispy = v) }] as opt}
-								<label
-									class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary
-									{opt.bind()
-										? 'bg-amber-500/25 text-amber-200 border border-amber-400/40'
-										: 'bg-slate-700/40 text-gray-300 border border-transparent hover:bg-slate-700/60'}"
-								>
-									<input
-										type="checkbox"
-										name={opt.name}
-										checked={opt.bind()}
-										onchange={(e) => opt.set(e.currentTarget.checked)}
-										class="sr-only"
-									/>
-									{opt.label}
-								</label>
-							{/each}
-						</div>
-					</div>
-
-					<!-- Meat -->
-					<div>
-						<p class="mb-1.5 text-xs font-semibold text-orange-300">
-							🥩 {$t('category.meat')}
-						</p>
-						<div class="flex flex-wrap gap-1.5">
-							{#each [{ name: 'meatMinced', label: `🔪 ${$t('meat.minced')}`, bind: () => filterMeatMinced, set: (v: boolean) => (filterMeatMinced = v) }, { name: 'meatLayered', label: `📐 ${$t('meat.layered')}`, bind: () => filterMeatLayered, set: (v: boolean) => (filterMeatLayered = v) }, { name: 'meatChicken', label: `🐔 ${$t('protein.chicken')}`, bind: () => filterMeatChicken, set: (v: boolean) => (filterMeatChicken = v) }, { name: 'meatBeef', label: `🐄 ${$t('protein.beef')}`, bind: () => filterMeatBeef, set: (v: boolean) => (filterMeatBeef = v) }, { name: 'meatLamb', label: `🐑 ${$t('protein.lamb')}`, bind: () => filterMeatLamb, set: (v: boolean) => (filterMeatLamb = v) }] as opt}
-								<label
-									class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary
-									{opt.bind()
-										? 'bg-red-500/25 text-red-200 border border-red-400/40'
-										: 'bg-slate-700/40 text-gray-300 border border-transparent hover:bg-slate-700/60'}"
-								>
-									<input
-										type="checkbox"
-										name={opt.name}
-										checked={opt.bind()}
-										onchange={(e) => opt.set(e.currentTarget.checked)}
-										class="sr-only"
-									/>
-									{opt.label}
-								</label>
-							{/each}
-						</div>
-					</div>
-
-					<!-- Sauces -->
-					<div>
-						<p class="mb-1.5 text-xs font-semibold text-orange-300">
-							🫗 {$t('category.sauce')}
-						</p>
-						<div class="flex flex-wrap gap-1.5">
-							{#each [{ name: 'yoghurtSauce', label: `🥛 ${$t('sauce.yoghurt')}`, bind: () => filterYoghurtSauce, set: (v: boolean) => (filterYoghurtSauce = v) }, { name: 'garlicSauce', label: `🧄 ${$t('sauce.garlic')}`, bind: () => filterGarlicSauce, set: (v: boolean) => (filterGarlicSauce = v) }, { name: 'herbalSauce', label: `🌿 ${$t('sauce.herbal')}`, bind: () => filterHerbalSauce, set: (v: boolean) => (filterHerbalSauce = v) }, { name: 'cocktailSauce', label: `🍹 ${$t('sauce.cocktail')}`, bind: () => filterCocktailSauce, set: (v: boolean) => (filterCocktailSauce = v) }, { name: 'spicySauce', label: `🌶️ ${$t('sauce.spicy')}`, bind: () => filterSpicySauce, set: (v: boolean) => (filterSpicySauce = v) }] as opt}
-								<label
-									class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary
-									{opt.bind()
-										? 'bg-blue-500/25 text-blue-200 border border-blue-400/40'
-										: 'bg-slate-700/40 text-gray-300 border border-transparent hover:bg-slate-700/60'}"
-								>
-									<input
-										type="checkbox"
-										name={opt.name}
-										checked={opt.bind()}
-										onchange={(e) => opt.set(e.currentTarget.checked)}
-										class="sr-only"
-									/>
-									{opt.label}
-								</label>
-							{/each}
-						</div>
-					</div>
+				</summary>
+				<div class="collapse-content space-y-3 pt-1">
+					{#each filterGroups as group (group.title)}
+						<fieldset>
+							<legend class="mb-1.5 text-xs font-bold tracking-wide text-base-content/50 uppercase">
+								{group.title}
+							</legend>
+							<div class="flex flex-wrap gap-1.5">
+								{#each group.chips as chip (chip.key)}
+									<label
+										class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary {filters[
+											chip.key
+										]
+											? 'bg-primary/15 text-primary ring-1 ring-primary/30'
+											: 'bg-base-200 text-base-content/70 hover:bg-base-300'}"
+									>
+										<input
+											type="checkbox"
+											name={chip.key}
+											checked={filters[chip.key]}
+											onchange={(event) => (filters[chip.key] = event.currentTarget.checked)}
+											class="sr-only"
+										/>
+										<span aria-hidden="true">{chip.emoji}</span>
+										{chip.label}
+									</label>
+								{/each}
+							</div>
+						</fieldset>
+					{/each}
 				</div>
-			{/if}
+			</details>
 
-			<!-- Submit button -->
 			<button
 				type="submit"
-				class="btn btn-lg w-full border-0 bg-gradient-to-r from-orange-600 to-red-600 text-lg text-white hover:from-orange-500 hover:to-red-500"
+				class="btn btn-primary btn-lg w-full gap-2"
 				disabled={loading || (searchTerm.length < 2 && userLatitude === null)}
 			>
 				{#if loading}
@@ -459,40 +399,30 @@
 					<FluentEmojiStuffedFlatbread class="size-6" />
 				{/if}
 				<span>{$t('search.find')}</span>
-				<FluentArrowRight24Regular class="size-6" />
+				<FluentArrowRight24Regular class="size-5" />
 			</button>
-		</form>
-	</div>
-</div>
 
-<!-- Error Message -->
-{#if form?.error}
-	<div class="alert alert-error mb-4 border-red-500/50 bg-red-900/50">
-		<span class="text-red-100">{form.error}</span>
-	</div>
-{/if}
+			{#if form?.error}
+				<div class="alert alert-error" role="alert">
+					<span>{form.error}</span>
+				</div>
+			{/if}
+		</div>
+	</form>
+</search>
 
 <!-- Search Results -->
 {#if !loading && searchResults.length > 0}
 	<section class="mt-8" aria-label={$t('search.results')}>
-		<div
-			class="mb-5 flex flex-col gap-3 rounded-2xl bg-slate-900/45 p-4 sm:flex-row sm:items-center sm:justify-between"
-		>
-			<div>
-				<p class="text-[11px] font-bold tracking-[0.16em] text-orange-300 uppercase">
-					{$t('search.results')}
-				</p>
-				<h2 class="mt-1 text-2xl font-bold text-white">
-					{$t(searchResults.length === 1 ? 'search.resultFound' : 'search.resultsFound', {
-						count: searchResults.length,
-					})}
-				</h2>
-			</div>
-			<div
-				class="rounded-xl border border-orange-400/25 bg-orange-400/10 px-3 py-2 text-sm font-semibold text-orange-100"
-			>
+		<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+			<h2 class="text-xl font-bold text-base-content">
+				{$t(searchResults.length === 1 ? 'search.resultFound' : 'search.resultsFound', {
+					count: searchResults.length,
+				})}
+			</h2>
+			<span class="badge badge-outline">
 				{$t('search.rankedBy', { ranking: activeRankingLabel })}
-			</div>
+			</span>
 		</div>
 
 		<div class="grid gap-4 lg:grid-cols-2">
@@ -506,12 +436,10 @@
 <!-- Empty State -->
 {#if showEmptyState}
 	<div class="card surface">
-		<div class="card-body items-center justify-center gap-y-4 py-16">
-			<div class="text-8xl">😢</div>
-			<h3 class="text-3xl font-bold text-white">{$t('search.noResultsTitle')}</h3>
-			<p class="max-w-md text-center text-lg text-orange-200/90">
-				{$t('search.noResultsBody')}
-			</p>
+		<div class="card-body items-center justify-center gap-4 py-16 text-center">
+			<div class="text-8xl" aria-hidden="true">😢</div>
+			<h2 class="text-2xl font-bold text-base-content">{$t('search.noResultsTitle')}</h2>
+			<p class="max-w-md text-base-content/70">{$t('search.noResultsBody')}</p>
 		</div>
 	</div>
 {/if}
