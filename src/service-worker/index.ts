@@ -3,11 +3,17 @@ import { assets, immutable, prerendered } from '$app/manifest';
 import { version } from '$app/env';
 import { asset, resolve } from '$app/paths';
 
+declare const self: ServiceWorkerGlobalScope;
+
 // Create a unique cache name for this deployment
 const CACHE = `cache-${version}`;
 
+// The service worker is scoped to the app base path; prefix build files with it.
+const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, '');
+const withBase = (path: string) => `${BASE}${path}`;
+
 const ASSETS = [
-	...immutable.map(({ path }) => resolve(path)),
+	...immutable.map(({ path }) => withBase(path)),
 	...assets.map(({ path }) => asset(path)),
 	...prerendered.map(({ path }) => resolve(path))
 ];
@@ -41,7 +47,7 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	async function respond() {
+	async function respond(): Promise<Response> {
 		const url = new URL(event.request.url);
 		const cache = await caches.open(CACHE);
 
