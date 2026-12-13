@@ -2,7 +2,7 @@ export function createPersistentState<T>(
 	key: string,
 	defaultValue: T,
 	serialize: (value: T) => string = JSON.stringify,
-	deserialize: (value: string) => T = JSON.parse
+	deserialize: (value: string) => T = JSON.parse,
 ): [T, (value: T) => void] {
 	let stored: T;
 	try {

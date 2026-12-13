@@ -37,7 +37,7 @@ const validReview = {
 	doenerSize: 'medium' as const,
 	price: 7.5,
 	cleanlinessRating: 3,
-	description: 'Great doener!'
+	description: 'Great doener!',
 };
 
 describe('Review Schema Validation', () => {
@@ -84,7 +84,7 @@ describe('Review Schema Validation', () => {
 	it('should reject description over 200 chars', () => {
 		const result = v.safeParse(createReviewSchema, {
 			...validReview,
-			description: 'a'.repeat(201)
+			description: 'a'.repeat(201),
 		});
 		expect(result.success).toBe(false);
 	});
@@ -134,7 +134,7 @@ describe('Review Schema Validation', () => {
 				veggiesRating: val,
 				sauceRating: val,
 				overallFlavorRating: val,
-				cleanlinessRating: val
+				cleanlinessRating: val,
 			});
 			expect(result.success).toBe(true);
 		}
@@ -145,7 +145,7 @@ describe('Review Schema Validation', () => {
 			...validReview,
 			meatChicken: true,
 			meatBeef: true,
-			meatLamb: true
+			meatLamb: true,
 		});
 		expect(result.success).toBe(true);
 	});
@@ -157,7 +157,7 @@ describe('Review Schema Validation', () => {
 			hasYoghurtSauce: true,
 			hasGarlicSauce: true,
 			hasCocktailSauce: true,
-			hasSpicySauce: true
+			hasSpicySauce: true,
 		});
 		expect(result.success).toBe(true);
 	});
@@ -170,7 +170,7 @@ describe('Review Schema Validation', () => {
 	it('should reject salad type over 50 chars', () => {
 		const result = v.safeParse(createReviewSchema, {
 			...validReview,
-			saladType: 'a'.repeat(51)
+			saladType: 'a'.repeat(51),
 		});
 		expect(result.success).toBe(false);
 	});

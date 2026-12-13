@@ -8,7 +8,7 @@ import {
 	BACKBLAZE_REGION,
 	DATABASE_URL,
 	MOCK_DB,
-	MOCK_STORAGE
+	MOCK_STORAGE,
 } from '$app/env/private';
 import { db } from './db';
 import { inArray } from 'drizzle-orm/sql';
@@ -28,7 +28,7 @@ function s3(): Bun.S3Client {
 			region: BACKBLAZE_REGION,
 			endpoint: BACKBLAZE_ENDPOINT,
 			// Backblaze B2's S3-compatible endpoint uses path-style bucket addressing.
-			virtualHostedStyle: false
+			virtualHostedStyle: false,
 		});
 	}
 	return s3Client;
@@ -57,7 +57,7 @@ const MAX_IMAGE_PIXELS = 24_000_000;
 async function processImageToWebP(buffer: Buffer): Promise<Buffer> {
 	return await new Bun.Image(buffer, {
 		maxPixels: MAX_IMAGE_PIXELS,
-		autoOrient: true
+		autoOrient: true,
 	})
 		.resize(IMAGE_SIZE, IMAGE_SIZE, { fit: 'fill' })
 		.webp({ quality: WEBP_QUALITY })
@@ -80,20 +80,20 @@ export async function uploadFile(buffer: Buffer): Promise<UploadResult> {
 		if (!isMockStorage()) {
 			await s3().write(uniqueKey, processedBuffer, {
 				type: 'image/webp',
-				retry: 3
+				retry: 3,
 			});
 		}
 
 		return {
 			success: true,
-			key: uniqueKey
+			key: uniqueKey,
 		};
 	} catch (error) {
 		console.error('Upload failed:', error);
 		return {
 			success: false,
 			key: '',
-			error: error instanceof Error ? error.message : 'Unknown error'
+			error: error instanceof Error ? error.message : 'Unknown error',
 		};
 	}
 }
@@ -108,7 +108,7 @@ export async function uploadFileFromForm(file: File): Promise<UploadResult> {
 		return {
 			success: false,
 			key: '',
-			error: 'No file provided or file is empty'
+			error: 'No file provided or file is empty',
 		};
 	}
 
@@ -118,7 +118,7 @@ export async function uploadFileFromForm(file: File): Promise<UploadResult> {
 		return {
 			success: false,
 			key: '',
-			error: 'File size exceeds 5MB limit'
+			error: 'File size exceeds 5MB limit',
 		};
 	}
 
@@ -127,7 +127,7 @@ export async function uploadFileFromForm(file: File): Promise<UploadResult> {
 		return {
 			success: false,
 			key: '',
-			error: 'File must be an image'
+			error: 'File must be an image',
 		};
 	}
 
@@ -142,7 +142,7 @@ export function getPresignedUploadUrl(key: string): string {
 	return s3().presign(key, {
 		method: 'PUT',
 		type: 'image/webp',
-		expiresIn: 3600
+		expiresIn: 3600,
 	});
 }
 
@@ -154,12 +154,12 @@ export function getPresignedUploadUrl(key: string): string {
  */
 export function getSignedDownloadUrl(
 	key: string,
-	expiresIn: number = 604800 // 7 days
+	expiresIn: number = 604800, // 7 days
 ): string {
 	if (isMockStorage()) return getMockImageUrl(key);
 	return s3().presign(key, {
 		method: 'GET',
-		expiresIn
+		expiresIn,
 	});
 }
 
@@ -180,7 +180,7 @@ export async function getImageUrl(fileId: string | null): Promise<string | null>
  * values pass through unchanged, missing files are simply absent from the map.
  */
 export async function getImageUrls(
-	fileIds: readonly (string | null | undefined)[]
+	fileIds: readonly (string | null | undefined)[],
 ): Promise<Map<string, string>> {
 	const urls = new Map<string, string>();
 	const ids = new Set<string>();
@@ -194,7 +194,7 @@ export async function getImageUrls(
 	if (ids.size === 0) return urls;
 
 	const rows = await db.query.files.findMany({
-		where: inArray(files.id, [...ids])
+		where: inArray(files.id, [...ids]),
 	});
 
 	for (const row of rows) {

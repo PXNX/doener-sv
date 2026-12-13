@@ -7,7 +7,7 @@ const axes = [
 	{ label: 'Meat', emoji: '🥩', value: 4 },
 	{ label: 'Bread', emoji: '🍞', value: 5 },
 	{ label: 'Veggies', emoji: '🥬', value: 3 },
-	{ label: 'Sauce', emoji: '🫗', value: 4 }
+	{ label: 'Sauce', emoji: '🫗', value: 4 },
 ];
 
 describe('RadarChart', () => {
@@ -20,7 +20,7 @@ describe('RadarChart', () => {
 
 	it('prints the axis labels and values', () => {
 		const { container } = render(RadarChart, {
-			props: { axes: [{ label: 'Meat', emoji: '🥩', value: 4 }] }
+			props: { axes: [{ label: 'Meat', emoji: '🥩', value: 4 }] },
 		});
 		expect(container.textContent).toBe('');
 	});
@@ -38,9 +38,9 @@ describe('RadarChart', () => {
 			props: {
 				axes: [
 					{ label: 'Meat', emoji: '🥩', value: 4 },
-					{ label: 'Bread', emoji: '🍞', value: null }
-				]
-			}
+					{ label: 'Bread', emoji: '🍞', value: null },
+				],
+			},
 		});
 		expect(container.querySelector('svg')).toBeNull();
 	});

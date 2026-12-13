@@ -34,13 +34,13 @@ variables and the `GOOGLE_*` OAuth variables from the environment (see `src/env.
 | `bun run build`                 | Production build (Vercel adapter)                  |
 | `bun run preview`               | Preview the production build                       |
 | `bun run check`                 | `svelte-check` with the native TypeScript compiler |
-| `bun fmt` / `bun run fmt:check` | Format / verify formatting with Prettier           |
-| `bun lint`                      | ESLint                                             |
+| `bun fmt` / `bun fmt --check`    | Format / verify formatting (Bun built-in)          |
+| `bun lint`                      | Lint (Bun built-in)                                |
 | `bun run test`                  | Vitest unit and component tests                    |
 | `bun run test:e2e`              | Playwright end-to-end tests                        |
 | `bun run ci`                    | check + lint + format check + tests + build        |
 
-All memory-heavy scripts run through `bun --smol`.
+Formatting and linting use Bun's built-in formatter and linter (`bun fmt`, `bun lint`), and memory-heavy scripts run through `bun --smol`.
 
 ## Project layout
 

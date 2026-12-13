@@ -25,17 +25,17 @@ export const releases: Release[] = [
 		changes: [
 			{
 				kind: 'performance',
-				text: 'The app font is compressed and preloaded, so text appears sooner.'
+				text: 'The app font is compressed and preloaded, so text appears sooner.',
 			},
 			{
 				kind: 'performance',
-				text: 'The map loads only when you open the add or edit form, and is lighter than before.'
+				text: 'The map loads only when you open the add or edit form, and is lighter than before.',
 			},
 			{
 				kind: 'performance',
-				text: 'Restaurant pages fetch their data in fewer database round trips.'
-			}
-		]
+				text: 'Restaurant pages fetch their data in fewer database round trips.',
+			},
+		],
 	},
 	{
 		date: '2026-12-12',
@@ -50,11 +50,11 @@ export const releases: Release[] = [
 			{ kind: 'performance', text: 'Search results load much faster on large listings.' },
 			{
 				kind: 'performance',
-				text: 'Images and icons load lazily, and the favorites counter no longer polls every second.'
+				text: 'Images and icons load lazily, and the favorites counter no longer polls every second.',
 			},
 			{ kind: 'fixed', text: 'Layout no longer wastes vertical space on wide screens.' },
-			{ kind: 'fixed', text: 'Submitting a review without a description no longer gets stuck.' }
-		]
+			{ kind: 'fixed', text: 'Submitting a review without a description no longer gets stuck.' },
+		],
 	},
 	{
 		date: '2026-08-26',
@@ -66,11 +66,14 @@ export const releases: Release[] = [
 			{ kind: 'changed', text: 'Search results and detail pages redesigned around photos.' },
 			{
 				kind: 'changed',
-				text: 'Rank results by overall, meat, bread, veggies, sauce or distance.'
+				text: 'Rank results by overall, meat, bread, veggies, sauce or distance.',
 			},
 			{ kind: 'fixed', text: 'Stable image sizes and better rating contrast.' },
-			{ kind: 'performance', text: 'Images load straight from storage instead of through the app.' }
-		]
+			{
+				kind: 'performance',
+				text: 'Images load straight from storage instead of through the app.',
+			},
+		],
 	},
 	{
 		date: '2026-05-14',
@@ -80,8 +83,8 @@ export const releases: Release[] = [
 			{ kind: 'added', text: 'Category ratings for meat, bread, veggies and sauces.' },
 			{ kind: 'added', text: 'Restaurant profiles summarised from all community reviews.' },
 			{ kind: 'changed', text: 'The review form is split into clear sections.' },
-			{ kind: 'fixed', text: 'Rating calculations and review display.' }
-		]
+			{ kind: 'fixed', text: 'Rating calculations and review display.' },
+		],
 	},
 	{
 		date: '2026-02-03',
@@ -90,8 +93,8 @@ export const releases: Release[] = [
 		changes: [
 			{ kind: 'added', text: 'An interactive map and location picker when adding a spot.' },
 			{ kind: 'added', text: 'Search by city or place, and rank by distance from you.' },
-			{ kind: 'added', text: 'Paste a Google Maps link to fill in the name and coordinates.' }
-		]
+			{ kind: 'added', text: 'Paste a Google Maps link to fill in the name and coordinates.' },
+		],
 	},
 	{
 		date: '2025-12-22',
@@ -101,7 +104,7 @@ export const releases: Release[] = [
 			{ kind: 'added', text: 'Discover döner spots with search and filters.' },
 			{ kind: 'added', text: 'Reviews with photos, ratings and tasting notes.' },
 			{ kind: 'added', text: 'Sign in with Google, plus admin moderation screens.' },
-			{ kind: 'added', text: 'Favorites, a privacy policy and a responsive dark layout.' }
-		]
-	}
+			{ kind: 'added', text: 'Favorites, a privacy policy and a responsive dark layout.' },
+		],
+	},
 ];

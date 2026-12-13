@@ -19,7 +19,7 @@
 		validators: valibotClient(createReviewSchema),
 		multipleSubmits: 'prevent',
 		clearOnSubmit: 'none',
-		taintedMessage: null
+		taintedMessage: null,
 	});
 
 	let step = $state(0);
@@ -61,7 +61,7 @@
 		{ label: 'Bread', icon: '🍞', emoji: '🥖' },
 		{ label: 'Veggies', icon: '🥬', emoji: '🥗' },
 		{ label: 'Sauces', icon: '🫗', emoji: '🧂' },
-		{ label: 'Overall', icon: '⭐', emoji: '✨' }
+		{ label: 'Overall', icon: '⭐', emoji: '✨' },
 	];
 
 	// Quality rating labels (1-5 = poor → exceptional)
@@ -75,7 +75,7 @@
 			dryFeel: ['None', 'Slight', 'Noticeable', 'Dry', 'Very Dry'],
 			fatty: ['Very Lean', 'Lean', 'Balanced', 'Fatty', 'Very Fatty'],
 			thickness: ['Very Thin', 'Thin', 'Balanced', 'Thick', 'Very Thick'],
-			fluffy: ['Dense', 'Slightly', 'Fluffy', 'Very Fluffy', 'Cloud-like']
+			fluffy: ['Dense', 'Slightly', 'Fluffy', 'Very Fluffy', 'Cloud-like'],
 		};
 		return map[type] || ['1', '2', '3', '4', '5'];
 	}

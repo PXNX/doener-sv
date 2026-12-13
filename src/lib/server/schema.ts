@@ -7,7 +7,7 @@ import {
 	text,
 	doublePrecision,
 	timestamp,
-	index
+	index,
 } from 'drizzle-orm/pg-core';
 
 import { relations } from 'drizzle-orm';
@@ -18,7 +18,7 @@ export const users = pgTable('users', {
 	name: text('name').notNull(),
 	picture: text('picture'),
 	isAdmin: boolean('is_admin').notNull().default(false),
-	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const sessions = pgTable('sessions', {
@@ -26,7 +26,7 @@ export const sessions = pgTable('sessions', {
 	userId: text('user_id')
 		.notNull()
 		.references(() => users.id, { onDelete: 'cascade' }),
-	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull()
+	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
 });
 
 export const doenerRestaurants = pgTable(
@@ -68,14 +68,14 @@ export const doenerRestaurants = pgTable(
 		averageOverallRating: doublePrecision('average_overall_rating'),
 
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 	},
 	(table) => ({
 		cityIdx: index('doener_restaurants_city_idx').on(table.city),
 		countryIdx: index('doener_restaurants_country_idx').on(table.country),
 		overallRatingIdx: index('doener_restaurants_overall_rating_idx').on(table.averageOverallRating),
-		nameIdx: index('doener_restaurants_name_idx').on(table.name)
-	})
+		nameIdx: index('doener_restaurants_name_idx').on(table.name),
+	}),
 );
 
 export const doenerReviews = pgTable(
@@ -143,7 +143,7 @@ export const doenerReviews = pgTable(
 		description: varchar('description', { length: 200 }).notNull(),
 
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 	},
 	(table) => ({
 		restaurantIdx: index('doener_reviews_restaurant_idx').on(table.restaurantId),
@@ -151,9 +151,9 @@ export const doenerReviews = pgTable(
 		// Prevent duplicate reviews from same user for same restaurant
 		userRestaurantIdx: index('doener_reviews_user_restaurant_idx').on(
 			table.userId,
-			table.restaurantId
-		)
-	})
+			table.restaurantId,
+		),
+	}),
 );
 
 export const files = pgTable('files', {
@@ -165,7 +165,7 @@ export const files = pgTable('files', {
 	uploadedBy: text('uploaded_by')
 		.notNull()
 		.references(() => users.id, { onDelete: 'cascade' }),
-	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 export type File = typeof files.$inferSelect;
@@ -174,30 +174,30 @@ export type NewFile = typeof files.$inferInsert;
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
 	restaurants: many(doenerRestaurants),
-	reviews: many(doenerReviews)
+	reviews: many(doenerReviews),
 }));
 
 export const doenerRestaurantsRelations = relations(doenerRestaurants, ({ one, many }) => ({
 	addedByUser: one(users, {
 		fields: [doenerRestaurants.addedBy],
-		references: [users.id]
+		references: [users.id],
 	}),
 	image: one(files, {
 		fields: [doenerRestaurants.doenerImage],
-		references: [files.id]
+		references: [files.id],
 	}),
-	reviews: many(doenerReviews)
+	reviews: many(doenerReviews),
 }));
 
 export const doenerReviewsRelations = relations(doenerReviews, ({ one }) => ({
 	restaurant: one(doenerRestaurants, {
 		fields: [doenerReviews.restaurantId],
-		references: [doenerRestaurants.id]
+		references: [doenerRestaurants.id],
 	}),
 	user: one(users, {
 		fields: [doenerReviews.userId],
-		references: [users.id]
-	})
+		references: [users.id],
+	}),
 }));
 
 export type DoenerRestaurant = typeof doenerRestaurants.$inferSelect;

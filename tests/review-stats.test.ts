@@ -7,7 +7,7 @@ function review(overrides: Partial<ReviewLike> = {}): ReviewLike {
 		breadRating: 4,
 		veggiesRating: 4,
 		sauceRating: 4,
-		...overrides
+		...overrides,
 	};
 }
 
@@ -21,7 +21,7 @@ describe('aggregateReviews', () => {
 	it('averages each category and the overall score', () => {
 		const result = aggregateReviews([
 			review({ meatRating: 5, breadRating: 4, veggiesRating: 3, sauceRating: 2 }),
-			review({ meatRating: 3, breadRating: 2, veggiesRating: 1, sauceRating: 4 })
+			review({ meatRating: 3, breadRating: 2, veggiesRating: 1, sauceRating: 4 }),
 		]);
 
 		expect(result.avgMeat).toBe(4);
@@ -35,7 +35,7 @@ describe('aggregateReviews', () => {
 	it('ignores null optional ratings in averages', () => {
 		const result = aggregateReviews([
 			review({ overallFlavorRating: 5, cleanlinessRating: null }),
-			review({ overallFlavorRating: null, cleanlinessRating: 3 })
+			review({ overallFlavorRating: null, cleanlinessRating: 3 }),
 		]);
 
 		expect(result.avgFlavor).toBe(5);
@@ -46,7 +46,7 @@ describe('aggregateReviews', () => {
 		const result = aggregateReviews([
 			review({ meatChicken: true, meatBeef: true, hasGarlicSauce: true, hasTomatoes: true }),
 			review({ meatChicken: true, hasGarlicSauce: false, hasTomatoes: true }),
-			review({ meatChicken: false, meatBeef: true, hasGarlicSauce: true })
+			review({ meatChicken: false, meatBeef: true, hasGarlicSauce: true }),
 		]);
 
 		// Chicken and Beef are tied at 2, so the alphabetical tie-break puts Beef first.
@@ -55,7 +55,7 @@ describe('aggregateReviews', () => {
 		expect(result.topSauces.find((entry) => entry.label === 'Garlic')).toEqual({
 			label: 'Garlic',
 			count: 2,
-			pct: 67
+			pct: 67,
 		});
 		expect(result.topVeggies).toEqual([{ label: 'Tomatoes', count: 2, pct: 67 }]);
 	});
@@ -64,13 +64,13 @@ describe('aggregateReviews', () => {
 		const twoOfThree = aggregateReviews([
 			review({ hasYoghurtSauce: true }),
 			review({ hasYoghurtSauce: true }),
-			review({ hasYoghurtSauce: false })
+			review({ hasYoghurtSauce: false }),
 		]);
 		expect(twoOfThree.mostCommonYoghurtSauce).toBe(true);
 
 		const oneOfTwo = aggregateReviews([
 			review({ hasYoghurtSauce: true }),
-			review({ hasYoghurtSauce: false })
+			review({ hasYoghurtSauce: false }),
 		]);
 		expect(oneOfTwo.mostCommonYoghurtSauce).toBe(false);
 	});
@@ -79,7 +79,7 @@ describe('aggregateReviews', () => {
 		const result = aggregateReviews([
 			review({ price: 5 }),
 			review({ price: 10 }),
-			review({ price: null })
+			review({ price: null }),
 		]);
 
 		expect(result.avgPrice).toBe(7.5);
@@ -97,7 +97,7 @@ describe('aggregateReviews', () => {
 	it('keeps the newest review for the latest image and note', () => {
 		const result = aggregateReviews([
 			review({ reviewImage: 'new.webp', description: 'Newest' }),
-			review({ reviewImage: 'old.webp', description: 'Older' })
+			review({ reviewImage: 'old.webp', description: 'Older' }),
 		]);
 
 		expect(result.latestReviewImageId).toBe('new.webp');
@@ -108,7 +108,7 @@ describe('aggregateReviews', () => {
 		const result = aggregateReviews([
 			review({ meatStyle: 'layered', meatLamb: true }),
 			review({ meatStyle: 'layered', meatLamb: true }),
-			review({ meatStyle: 'minced', meatChicken: true })
+			review({ meatStyle: 'minced', meatChicken: true }),
 		]);
 
 		expect(result.mostCommonMeatType).toBe('layered');
@@ -118,7 +118,7 @@ describe('aggregateReviews', () => {
 	it('computes bread signals and sesame percentage', () => {
 		const result = aggregateReviews([
 			review({ breadSesameSeeds: true, breadFluffy: 4, breadCrispiness: 5 }),
-			review({ breadSesameSeeds: false, breadFluffy: 2, breadCrispiness: 1 })
+			review({ breadSesameSeeds: false, breadFluffy: 2, breadCrispiness: 1 }),
 		]);
 
 		expect(result.sesamePct).toBe(50);

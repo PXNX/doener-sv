@@ -35,7 +35,7 @@ async function seed(db: MockDb): Promise<void> {
 
 	for (const restaurant of mockRestaurants) {
 		const reviews = await db.query.doenerReviews.findMany({
-			where: eq(schema.doenerReviews.restaurantId, restaurant.id)
+			where: eq(schema.doenerReviews.restaurantId, restaurant.id),
 		});
 		await db
 			.update(schema.doenerRestaurants)

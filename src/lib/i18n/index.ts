@@ -5,7 +5,7 @@ import {
 	translate,
 	type Locale,
 	type TranslationKey,
-	type TranslationValues
+	type TranslationValues,
 } from './messages';
 
 export const locale = writable<Locale>('en');

@@ -41,7 +41,7 @@
 			const v = a.value ?? 0;
 			const m = a.max ?? 5;
 			return polar(i, (v / m) * chartR);
-		})
+		}),
 	);
 
 	const dataPoly = $derived(dataPoints.map((p) => p.join(',')).join(' '));
@@ -53,7 +53,7 @@
 			if (lx < cx - 8) anchor = 'end';
 			else if (lx > cx + 8) anchor = 'start';
 			return { x: lx, y: ly, anchor, label: a.label, value: a.value!, emoji: a.emoji };
-		})
+		}),
 	);
 </script>
 

@@ -9,23 +9,23 @@ export default defineConfig({
 		tailwindcss(),
 		sveltekit({
 			adapter: adapter({ runtime: 'bun1.x' }),
-			alias: { $lib: 'src/lib' }
+			alias: { $lib: 'src/lib' },
 		}),
 		Icons({
 			compiler: 'svelte',
 			autoInstall: true,
 			iconCustomizer(collection, icon, props) {
 				props.mode = 'url';
-			}
-		})
+			},
+		}),
 	],
 	server: {
 		allowedHosts: true,
-		port: 5188
+		port: 5188,
 	},
 	build: {
 		// Keep the CSS payload small: lightningcss minifies and drops unused layers.
 		cssMinify: 'lightningcss',
-		reportCompressedSize: true
-	}
+		reportCompressedSize: true,
+	},
 });

@@ -32,13 +32,13 @@
 		{ value: 'bread' as const, label: $t('sort.bread') },
 		{ value: 'veggies' as const, label: $t('sort.veggies') },
 		{ value: 'sauce' as const, label: $t('sort.sauce') },
-		{ value: 'distance' as const, label: $t('sort.distance') }
+		{ value: 'distance' as const, label: $t('sort.distance') },
 	]);
 
 	// localStorage keys
 	const STORAGE_KEYS = {
 		searchTerm: 'doener_search_term',
-		filters: 'doener_search_filters'
+		filters: 'doener_search_filters',
 	};
 
 	// Helper functions for localStorage
@@ -84,14 +84,14 @@
 				? page.url.searchParams.get('sortBy')
 				: typeof savedFilters.sortBy === 'string'
 					? savedFilters.sortBy
-					: undefined
-		)
+					: undefined,
+		),
 	);
 
 	const f = (key: string) =>
 		hasUrlParams ? page.url.searchParams.get(key) === 'true' : savedFilters[key] === true;
 	const activeRankingLabel = $derived(
-		sortOptions.find((option) => option.value === sortBy)?.label ?? $t('sort.overall')
+		sortOptions.find((option) => option.value === sortBy)?.label ?? $t('sort.overall'),
 	);
 
 	// Bread
@@ -125,7 +125,7 @@
 				navigator.geolocation.getCurrentPosition(resolve, reject, {
 					enableHighAccuracy: true,
 					timeout: 10000,
-					maximumAge: 0
+					maximumAge: 0,
 				});
 			});
 
@@ -135,7 +135,7 @@
 			// Optionally, reverse geocode to get city name
 			try {
 				const response = await fetch(
-					`https://nominatim.openstreetmap.org/reverse?format=json&lat=${userLatitude}&lon=${userLongitude}`
+					`https://nominatim.openstreetmap.org/reverse?format=json&lat=${userLatitude}&lon=${userLongitude}`,
 				);
 				const data = (await response.json()) as {
 					address?: { city?: string; town?: string; village?: string };
@@ -187,7 +187,7 @@
 			garlicSauce: filterGarlicSauce,
 			herbalSauce: filterHerbalSauce,
 			cocktailSauce: filterCocktailSauce,
-			spicySauce: filterSpicySauce
+			spicySauce: filterSpicySauce,
 		});
 	});
 
@@ -216,7 +216,7 @@
 	const showEmptyState = $derived(
 		!loading &&
 			searchResults.length === 0 &&
-			(searchTerm.length >= 2 || (userLatitude !== null && userLongitude !== null))
+			(searchTerm.length >= 2 || (userLatitude !== null && userLongitude !== null)),
 	);
 
 	const activeFilterCount = $derived(
@@ -233,8 +233,8 @@
 			filterGarlicSauce,
 			filterHerbalSauce,
 			filterCocktailSauce,
-			filterSpicySauce
-		].filter(Boolean).length
+			filterSpicySauce,
+		].filter(Boolean).length,
 	);
 </script>
 
@@ -467,7 +467,7 @@
 				</p>
 				<h2 class="mt-1 text-2xl font-bold text-white">
 					{$t(searchResults.length === 1 ? 'search.resultFound' : 'search.resultsFound', {
-						count: searchResults.length
+						count: searchResults.length,
 					})}
 				</h2>
 			</div>

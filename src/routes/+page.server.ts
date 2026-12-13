@@ -12,7 +12,7 @@ import {
 	matchesReviewFilters,
 	parseSortBy,
 	type ReviewFilters,
-	type SortBy
+	type SortBy,
 } from '$lib/server/search';
 
 const ratingSortColumns = {
@@ -20,7 +20,7 @@ const ratingSortColumns = {
 	meat: doenerRestaurants.averageMeatRating,
 	bread: doenerRestaurants.averageBreadRating,
 	veggies: doenerRestaurants.averageVeggiesRating,
-	sauce: doenerRestaurants.averageSauceRating
+	sauce: doenerRestaurants.averageSauceRating,
 } as const;
 
 /**
@@ -32,7 +32,7 @@ async function searchRestaurants(
 	userLon?: number,
 	maxDistanceKm: number = 50,
 	filters?: ReviewFilters,
-	sortBy: SortBy = 'overall'
+	sortBy: SortBy = 'overall',
 ) {
 	try {
 		const conditions = [];
@@ -43,8 +43,8 @@ async function searchRestaurants(
 			conditions.push(
 				or(
 					sql`LOWER(${doenerRestaurants.name}) LIKE ${`%${searchLower}%`}`,
-					sql`LOWER(${doenerRestaurants.city}) LIKE ${`%${searchLower}%`}`
-				)
+					sql`LOWER(${doenerRestaurants.city}) LIKE ${`%${searchLower}%`}`,
+				),
 			);
 		}
 
@@ -64,7 +64,7 @@ async function searchRestaurants(
 				latitude: doenerRestaurants.latitude,
 				longitude: doenerRestaurants.longitude,
 				reviewCount: doenerRestaurants.reviewCount,
-				createdAt: doenerRestaurants.createdAt
+				createdAt: doenerRestaurants.createdAt,
 			})
 			.from(doenerRestaurants)
 			.where(conditions.length > 0 ? and(...conditions) : undefined);
@@ -82,7 +82,7 @@ async function searchRestaurants(
 			restaurants = restaurants
 				.map((r) => ({
 					...r,
-					distance: calculateDistance(userLat, userLon, r.latitude, r.longitude)
+					distance: calculateDistance(userLat, userLon, r.latitude, r.longitude),
 				}))
 				.filter((r) => r.distance <= maxDistanceKm)
 				.sort((a, b) => {
@@ -103,7 +103,7 @@ async function searchRestaurants(
 			restaurantIds.length > 0
 				? await db.query.doenerReviews.findMany({
 						where: inArray(doenerReviews.restaurantId, restaurantIds),
-						orderBy: desc(doenerReviews.createdAt)
+						orderBy: desc(doenerReviews.createdAt),
 					})
 				: [];
 
@@ -117,7 +117,7 @@ async function searchRestaurants(
 		// One lookup for all images (restaurant photos + latest review photos).
 		const imageUrls = await getImageUrls([
 			...restaurants.map((restaurant) => restaurant.doenerImage),
-			...allReviews.map((review) => review.reviewImage)
+			...allReviews.map((review) => review.reviewImage),
 		]);
 
 		const reviewFilterActive = hasReviewFilters(filters);
@@ -143,7 +143,7 @@ async function searchRestaurants(
 				...aggregated,
 				latestReviewImage: aggregated.latestReviewImageId
 					? (imageUrls.get(aggregated.latestReviewImageId) ?? null)
-					: null
+					: null,
 			});
 		}
 
@@ -189,7 +189,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		return {
 			restaurants: [],
 			user: locals.user,
-			session: locals.session
+			session: locals.session,
 		};
 	}
 
@@ -212,15 +212,15 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			garlicSauce,
 			herbalSauce,
 			cocktailSauce,
-			spicySauce
+			spicySauce,
 		},
-		sortBy
+		sortBy,
 	);
 
 	return {
 		restaurants,
 		user: locals.user,
-		session: locals.session
+		session: locals.session,
 	};
 };
 
@@ -260,7 +260,7 @@ export const actions: Actions = {
 		if ((!location || location.length < 2) && (userLat === undefined || userLon === undefined)) {
 			return {
 				restaurants: [],
-				error: 'Please enter a location or use your current location'
+				error: 'Please enter a location or use your current location',
 			};
 		}
 
@@ -283,14 +283,14 @@ export const actions: Actions = {
 				garlicSauce,
 				herbalSauce,
 				cocktailSauce,
-				spicySauce
+				spicySauce,
 			},
-			sortBy
+			sortBy,
 		);
 
 		return {
 			restaurants,
-			success: true
+			success: true,
 		};
-	}
+	},
 };

@@ -35,7 +35,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 	try {
 		const tokens = await google.validateAuthorizationCode(code, codeVerifier);
 		const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
-			headers: { Authorization: `Bearer ${tokens.accessToken()}` }
+			headers: { Authorization: `Bearer ${tokens.accessToken()}` },
 		});
 
 		const googleUser = await response.json();
@@ -60,7 +60,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 					email: googleUser.email,
 					name: googleUser.name,
 					picture: googleUser.picture,
-					isAdmin: false
+					isAdmin: false,
 				})
 				.returning();
 			user = newUser[0];
@@ -78,7 +78,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 			sameSite: 'lax',
 			secure: import.meta.env.PROD,
 			expires: session.expiresAt,
-			path: '/'
+			path: '/',
 		});
 
 		// Clear OAuth cookies
@@ -89,7 +89,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 
 		return new Response(null, {
 			status: 302,
-			headers: { Location: redirectTo }
+			headers: { Location: redirectTo },
 		});
 	} catch (e) {
 		console.error('❌ Error during authentication:', e);

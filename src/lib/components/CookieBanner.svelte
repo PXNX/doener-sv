@@ -22,7 +22,7 @@
 		try {
 			localStorage.setItem(
 				STORAGE_KEY,
-				JSON.stringify({ ...choice, savedAt: new Date().toISOString() })
+				JSON.stringify({ ...choice, savedAt: new Date().toISOString() }),
 			);
 		} catch {
 			// Storage can be unavailable (private mode); the banner simply shows again next visit.

@@ -1,0 +1,8 @@
+[fmt]
+printWidth = 100
+useTabs = true
+singleQuote = true
+semi = true
+
+[lint]
+# Keep the default rule set; type-aware rules are not enabled yet.

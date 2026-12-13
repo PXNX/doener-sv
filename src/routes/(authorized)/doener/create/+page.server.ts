@@ -11,16 +11,16 @@ import { createDoenerSchema } from './schema';
 
 async function getCityFromCoordinates(
 	lat: number,
-	lon: number
+	lon: number,
 ): Promise<{ city: string; country: string }> {
 	try {
 		const response = await fetch(
 			`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=10&addressdetails=1`,
 			{
 				headers: {
-					'User-Agent': 'DoenerReviewApp/1.0'
-				}
-			}
+					'User-Agent': 'DoenerReviewApp/1.0',
+				},
+			},
 		);
 
 		if (!response.ok) {
@@ -98,15 +98,15 @@ export const actions: Actions = {
 			where: and(
 				sql`${doenerRestaurants.name} ILIKE ${restaurantName}`,
 				sql`ABS(${doenerRestaurants.latitude} - ${latitude}) < 0.001`,
-				sql`ABS(${doenerRestaurants.longitude} - ${longitude}) < 0.001`
-			)
+				sql`ABS(${doenerRestaurants.longitude} - ${longitude}) < 0.001`,
+			),
 		});
 
 		if (existingRestaurant) {
 			return message(
 				form,
 				'A restaurant with this name already exists at this location. You can add a review to it instead.',
-				{ status: 400 }
+				{ status: 400 },
 			);
 		}
 
@@ -125,7 +125,7 @@ export const actions: Actions = {
 				fileName: doenerImage.name,
 				contentType: 'image/webp',
 				sizeBytes: doenerImage.size,
-				uploadedBy: account.id
+				uploadedBy: account.id,
 			});
 			imageFileId = fileId;
 		}
@@ -140,7 +140,7 @@ export const actions: Actions = {
 				longitude,
 				doenerImage: imageFileId,
 				addedBy: account.id,
-				reviewCount: 0
+				reviewCount: 0,
 			})
 			.returning();
 
@@ -149,5 +149,5 @@ export const actions: Actions = {
 		}
 
 		redirect(303, `/doener/${result[0].id}/review`);
-	}
+	},
 };

@@ -18,7 +18,7 @@ describe('locale resolution', () => {
 describe('translations', () => {
 	it('interpolates localized values', () => {
 		expect(translate('de', 'search.rankedBy', { ranking: 'Gesamtbewertung' })).toBe(
-			'Sortiert nach Gesamtbewertung'
+			'Sortiert nach Gesamtbewertung',
 		);
 	});
 

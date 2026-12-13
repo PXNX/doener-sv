@@ -28,20 +28,20 @@
 		Yoghurt: '🥛',
 		Garlic: '🧄',
 		Cocktail: '🍹',
-		Spicy: '🌶️'
+		Spicy: '🌶️',
 	};
 	const proteinEmoji: Record<string, string> = { Chicken: '🐔', Beef: '🐄', Lamb: '🐑' };
 	const proteinTranslationKey: Record<string, TranslationKey> = {
 		Chicken: 'protein.chicken',
 		Beef: 'protein.beef',
-		Lamb: 'protein.lamb'
+		Lamb: 'protein.lamb',
 	};
 	const sauceTranslationKey: Record<string, TranslationKey> = {
 		Herbal: 'sauce.herbal',
 		Yoghurt: 'sauce.yoghurt',
 		Garlic: 'sauce.garlic',
 		Cocktail: 'sauce.cocktail',
-		Spicy: 'sauce.spicy'
+		Spicy: 'sauce.spicy',
 	};
 
 	function translatedLabel(value: string, translations: Record<string, TranslationKey>): string {

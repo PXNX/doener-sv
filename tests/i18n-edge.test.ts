@@ -69,16 +69,16 @@ describe('translate', () => {
 
 	it('interpolates a single placeholder in both locales', () => {
 		expect(translate('en', 'card.openRestaurant', { name: 'Berlin Döner' })).toBe(
-			'Open Berlin Döner'
+			'Open Berlin Döner',
 		);
 		expect(translate('de', 'card.openRestaurant', { name: 'Berlin Döner' })).toBe(
-			'Berlin Döner öffnen'
+			'Berlin Döner öffnen',
 		);
 	});
 
 	it('ignores extra values that the template does not use', () => {
 		expect(translate('en', 'search.resultsFound', { count: 3, extra: 'unused' })).toBe(
-			'3 döner spots found'
+			'3 döner spots found',
 		);
 	});
 
@@ -108,7 +108,7 @@ describe('translation coverage', () => {
 		'search.resultsFound',
 		'card.openRestaurant',
 		'detail.average',
-		'size.large'
+		'size.large',
 	];
 
 	it('has a non-empty German translation for representative keys', () => {
@@ -130,7 +130,7 @@ describe('translation coverage', () => {
 		const source = readFileSync(new URL('../src/lib/i18n/messages.ts', import.meta.url), 'utf8');
 		const englishBlock = source.slice(
 			source.indexOf('const english = {'),
-			source.indexOf('} as const;')
+			source.indexOf('} as const;'),
 		);
 		const keys = [...englishBlock.matchAll(/^\s*'([^']+)':/gm)].map((match) => match[1]);
 

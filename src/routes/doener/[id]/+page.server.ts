@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	}
 
 	const restaurant = await db.query.doenerRestaurants.findFirst({
-		where: eq(doenerRestaurants.id, restaurantId)
+		where: eq(doenerRestaurants.id, restaurantId),
 	});
 
 	if (!restaurant) {
@@ -24,7 +24,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	// No user join needed: the page aggregates ratings only.
 	const reviews = await db.query.doenerReviews.findMany({
 		where: eq(doenerReviews.restaurantId, restaurantId),
-		orderBy: desc(doenerReviews.createdAt)
+		orderBy: desc(doenerReviews.createdAt),
 	});
 	const aggregate = reviews.length > 0 ? aggregateReviews(reviews) : null;
 
@@ -33,8 +33,8 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		const existingReview = await db.query.doenerReviews.findFirst({
 			where: and(
 				eq(doenerReviews.restaurantId, restaurantId),
-				eq(doenerReviews.userId, locals.user.id)
-			)
+				eq(doenerReviews.userId, locals.user.id),
+			),
 		});
 		userHasReviewed = !!existingReview;
 	}
@@ -51,11 +51,11 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			longitude: restaurant.longitude,
 			reviewCount: restaurant.reviewCount,
 			averageOverallRating: restaurant.averageOverallRating || 0,
-			doenerImage: imageUrl
+			doenerImage: imageUrl,
 		},
 		aggregate,
 		userHasReviewed,
 		user: locals.user,
-		session: locals.session
+		session: locals.session,
 	};
 };

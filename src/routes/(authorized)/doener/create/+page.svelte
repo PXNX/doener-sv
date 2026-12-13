@@ -16,7 +16,7 @@
 		validators: valibotClient(createDoenerSchema),
 		multipleSubmits: 'prevent',
 		clearOnSubmit: 'none',
-		taintedMessage: null
+		taintedMessage: null,
 	});
 
 	let previewUrl = $state<string | null>(null);
@@ -106,7 +106,7 @@
 			cropArea = {
 				x: (cropCanvas.width - minDimension) / 2,
 				y: (cropCanvas.height - minDimension) / 2,
-				size: minDimension
+				size: minDimension,
 			};
 			scale = cropCanvas.width / img.width;
 			drawCropper();
@@ -130,7 +130,7 @@
 			cropArea.x,
 			cropArea.y,
 			cropArea.size,
-			cropArea.size
+			cropArea.size,
 		);
 		cropContext.strokeStyle = '#fb923c';
 		cropContext.lineWidth = 3;
@@ -142,13 +142,13 @@
 			{ x: cropArea.x, y: cropArea.y },
 			{ x: cropArea.x + cropArea.size, y: cropArea.y },
 			{ x: cropArea.x, y: cropArea.y + cropArea.size },
-			{ x: cropArea.x + cropArea.size, y: cropArea.y + cropArea.size }
+			{ x: cropArea.x + cropArea.size, y: cropArea.y + cropArea.size },
 		]) {
 			cropContext.fillRect(
 				corner.x - handleSize / 2,
 				corner.y - handleSize / 2,
 				handleSize,
-				handleSize
+				handleSize,
 			);
 		}
 	}
@@ -160,7 +160,7 @@
 		const scaleY = rect.height ? cropCanvas.height / rect.height : 1;
 		return {
 			x: (event.clientX - rect.left) * scaleX,
-			y: (event.clientY - rect.top) * scaleY
+			y: (event.clientY - rect.top) * scaleY,
 		};
 	}
 
@@ -198,7 +198,7 @@
 		const delta = event.deltaY > 0 ? -10 : 10;
 		const newSize = Math.max(
 			50,
-			Math.min(cropArea.size + delta, Math.min(cropCanvas.width, cropCanvas.height))
+			Math.min(cropArea.size + delta, Math.min(cropCanvas.width, cropCanvas.height)),
 		);
 		const centerX = cropArea.x + cropArea.size / 2;
 		const centerY = cropArea.y + cropArea.size / 2;
@@ -226,7 +226,7 @@
 			0,
 			0,
 			outputSize,
-			outputSize
+			outputSize,
 		);
 
 		outputCanvas.toBlob(
@@ -238,7 +238,7 @@
 				closeCropper();
 			},
 			'image/jpeg',
-			0.9
+			0.9,
 		);
 	}
 

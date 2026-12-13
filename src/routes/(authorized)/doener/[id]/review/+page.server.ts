@@ -18,7 +18,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	}
 
 	const restaurant = await db.query.doenerRestaurants.findFirst({
-		where: eq(doenerRestaurants.id, restaurantId)
+		where: eq(doenerRestaurants.id, restaurantId),
 	});
 
 	if (!restaurant) {
@@ -26,7 +26,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	}
 
 	const existingReview = await db.query.doenerReviews.findFirst({
-		where: and(eq(doenerReviews.restaurantId, restaurantId), eq(doenerReviews.userId, account.id))
+		where: and(eq(doenerReviews.restaurantId, restaurantId), eq(doenerReviews.userId, account.id)),
 	});
 
 	if (existingReview) {
@@ -42,9 +42,9 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			name: restaurant.name,
 			city: restaurant.city,
 			country: restaurant.country,
-			doenerImage: imageUrl
+			doenerImage: imageUrl,
 		},
-		form
+		form,
 	};
 };
 
@@ -58,7 +58,7 @@ export const actions: Actions = {
 		}
 
 		const restaurant = await db.query.doenerRestaurants.findFirst({
-			where: eq(doenerRestaurants.id, restaurantId)
+			where: eq(doenerRestaurants.id, restaurantId),
 		});
 
 		if (!restaurant) {
@@ -66,7 +66,10 @@ export const actions: Actions = {
 		}
 
 		const existingReview = await db.query.doenerReviews.findFirst({
-			where: and(eq(doenerReviews.restaurantId, restaurantId), eq(doenerReviews.userId, account.id))
+			where: and(
+				eq(doenerReviews.restaurantId, restaurantId),
+				eq(doenerReviews.userId, account.id),
+			),
 		});
 
 		if (existingReview) {
@@ -95,7 +98,7 @@ export const actions: Actions = {
 				fileName: d.reviewImage.name,
 				contentType: 'image/webp',
 				sizeBytes: d.reviewImage.size,
-				uploadedBy: account.id
+				uploadedBy: account.id,
 			});
 			imageFileId = fileId;
 		}
@@ -143,12 +146,12 @@ export const actions: Actions = {
 			doenerSize: d.doenerSize,
 			price: d.price,
 			cleanlinessRating: d.cleanlinessRating,
-			description: d.description || ''
+			description: d.description || '',
 		});
 
 		// Update restaurant aggregate stats
 		const allReviews = await db.query.doenerReviews.findMany({
-			where: eq(doenerReviews.restaurantId, restaurantId)
+			where: eq(doenerReviews.restaurantId, restaurantId),
 		});
 
 		const avgMeat = allReviews.reduce((s, r) => s + r.meatRating, 0) / allReviews.length;
@@ -166,10 +169,10 @@ export const actions: Actions = {
 				averageVeggiesRating: avgVeggies,
 				averageSauceRating: avgSauce,
 				averageOverallRating: avgOverall,
-				updatedAt: new Date()
+				updatedAt: new Date(),
 			})
 			.where(eq(doenerRestaurants.id, restaurantId));
 
 		redirect(303, `/doener/${restaurantId}`);
-	}
+	},
 };

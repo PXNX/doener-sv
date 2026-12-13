@@ -32,7 +32,7 @@ describe('CookieBanner', () => {
 
 		expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')).toMatchObject({
 			analytics: false,
-			marketing: false
+			marketing: false,
 		});
 		expect(queryByText(/We use only essential cookies/)).not.toBeInTheDocument();
 	});
@@ -44,7 +44,7 @@ describe('CookieBanner', () => {
 
 		expect(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')).toMatchObject({
 			analytics: true,
-			marketing: true
+			marketing: true,
 		});
 	});
 

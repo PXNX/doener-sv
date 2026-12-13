@@ -3,7 +3,7 @@ import {
 	calculateDistance,
 	hasReviewFilters,
 	matchesReviewFilters,
-	parseSortBy
+	parseSortBy,
 } from '../src/lib/server/search';
 import { EMPTY_AGGREGATE, type AggregateData } from '../src/lib/server/review-stats';
 
@@ -79,7 +79,7 @@ describe('matchesReviewFilters', () => {
 	it('checks meat style and protein', () => {
 		const data = aggregate({
 			mostCommonMeatType: 'layered',
-			mostCommonMeatProtein: 'Chicken'
+			mostCommonMeatProtein: 'Chicken',
 		});
 		expect(matchesReviewFilters(data, { meatLayered: true })).toBe(true);
 		expect(matchesReviewFilters(data, { meatMinced: true })).toBe(false);
@@ -97,21 +97,21 @@ describe('matchesReviewFilters', () => {
 		const data = aggregate({
 			mostCommonBreadSesame: true,
 			mostCommonMeatType: 'layered',
-			mostCommonYoghurtSauce: true
+			mostCommonYoghurtSauce: true,
 		});
 		expect(
 			matchesReviewFilters(data, {
 				breadSesame: true,
 				meatLayered: true,
-				yoghurtSauce: true
-			})
+				yoghurtSauce: true,
+			}),
 		).toBe(true);
 		expect(
 			matchesReviewFilters(data, {
 				breadSesame: true,
 				meatLayered: true,
-				spicySauce: true
-			})
+				spicySauce: true,
+			}),
 		).toBe(false);
 	});
 });

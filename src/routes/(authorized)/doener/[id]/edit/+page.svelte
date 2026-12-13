@@ -23,7 +23,7 @@
 				allowNavigation = true;
 				void goto(`/doener/${data.restaurant.id}`);
 			}
-		}
+		},
 	});
 
 	let previewUrl = $state<string | null>(null);

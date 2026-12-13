@@ -9,14 +9,14 @@ describe('summarizeRatings', () => {
 			averageBreadRating: null,
 			averageVeggiesRating: null,
 			averageSauceRating: null,
-			averageOverallRating: null
+			averageOverallRating: null,
 		});
 	});
 
 	it('averages each category', () => {
 		const summary = summarizeRatings([
 			{ meatRating: 5, breadRating: 3, veggiesRating: 1, sauceRating: 4 },
-			{ meatRating: 1, breadRating: 5, veggiesRating: 3, sauceRating: 2 }
+			{ meatRating: 1, breadRating: 5, veggiesRating: 3, sauceRating: 2 },
 		]);
 
 		expect(summary.reviewCount).toBe(2);
@@ -29,7 +29,7 @@ describe('summarizeRatings', () => {
 
 	it('handles a single review', () => {
 		const summary = summarizeRatings([
-			{ meatRating: 2, breadRating: 4, veggiesRating: 4, sauceRating: 2 }
+			{ meatRating: 2, breadRating: 4, veggiesRating: 4, sauceRating: 2 },
 		]);
 		expect(summary.reviewCount).toBe(1);
 		expect(summary.averageOverallRating).toBe(3);

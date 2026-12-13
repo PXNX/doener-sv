@@ -24,8 +24,8 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const restaurant = await db.query.doenerRestaurants.findFirst({
 		where: eq(doenerRestaurants.id, restaurantId),
 		with: {
-			image: true
-		}
+			image: true,
+		},
 	});
 
 	if (!restaurant) {
@@ -52,9 +52,9 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 			onionLevel: restaurant.onionLevel || null,
 			krautLevel: restaurant.krautLevel || null,
 			hasYoghurtSauce: restaurant.hasYoghurtSauce ?? false,
-			hasGarlicSauce: restaurant.hasGarlicSauce ?? false
+			hasGarlicSauce: restaurant.hasGarlicSauce ?? false,
 		},
-		valibot(createDoenerSchema)
+		valibot(createDoenerSchema),
 	);
 
 	return {
@@ -64,9 +64,9 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 			name: restaurant.name,
 			city: restaurant.city,
 			country: restaurant.country,
-			currentImageUrl: await getImageUrl(restaurant.image?.id ?? null)
+			currentImageUrl: await getImageUrl(restaurant.image?.id ?? null),
 		},
-		isAdmin: locals.user.isAdmin
+		isAdmin: locals.user.isAdmin,
 	};
 };
 
@@ -82,7 +82,7 @@ export const actions: Actions = {
 		}
 
 		const restaurant = await db.query.doenerRestaurants.findFirst({
-			where: eq(doenerRestaurants.id, restaurantId)
+			where: eq(doenerRestaurants.id, restaurantId),
 		});
 
 		if (!restaurant) {
@@ -112,7 +112,7 @@ export const actions: Actions = {
 			onionLevel,
 			krautLevel,
 			hasYoghurtSauce,
-			hasGarlicSauce
+			hasGarlicSauce,
 		} = form.data;
 
 		try {
@@ -131,7 +131,7 @@ export const actions: Actions = {
 					fileName: doenerImage.name,
 					contentType: 'image/webp',
 					sizeBytes: doenerImage.size,
-					uploadedBy: locals.user.id
+					uploadedBy: locals.user.id,
 				});
 
 				if (restaurant.doenerImage) {
@@ -157,7 +157,7 @@ export const actions: Actions = {
 					krautLevel: krautLevel || null,
 					hasYoghurtSauce,
 					hasGarlicSauce,
-					updatedAt: new Date()
+					updatedAt: new Date(),
 				})
 				.where(eq(doenerRestaurants.id, restaurantId));
 
@@ -167,5 +167,5 @@ export const actions: Actions = {
 			console.error('Error updating döner listing:', err);
 			return message(form, 'Failed to update döner listing. Please try again.', { status: 500 });
 		}
-	}
+	},
 };

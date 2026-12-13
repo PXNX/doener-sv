@@ -10,16 +10,16 @@ import type { RequestHandler } from './$types';
  * - google.com/maps/@lat,lng links
  */
 async function geocodeByName(
-	name: string
+	name: string,
 ): Promise<{ latitude: number; longitude: number } | null> {
 	try {
 		const response = await fetch(
 			`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(name)}&format=json&limit=1`,
 			{
 				headers: {
-					'User-Agent': 'DoenerReviewApp/1.0'
-				}
-			}
+					'User-Agent': 'DoenerReviewApp/1.0',
+				},
+			},
 		);
 
 		if (!response.ok) return null;
@@ -50,8 +50,8 @@ async function extractPlaceInfo(url: string): Promise<{
 			const response = await fetch(url, {
 				redirect: 'follow',
 				headers: {
-					'User-Agent': 'DoenerReviewApp/1.0'
-				}
+					'User-Agent': 'DoenerReviewApp/1.0',
+				},
 			});
 			url = response.url;
 		}

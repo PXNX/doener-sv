@@ -9,22 +9,22 @@ export const mockUsers = [
 		email: 'admin@dev.local',
 		name: 'Dev Admin',
 		picture: null,
-		isAdmin: true
+		isAdmin: true,
 	},
 	{
 		id: 'dev-user',
 		email: 'user@dev.local',
 		name: 'Dev User',
 		picture: null,
-		isAdmin: false
+		isAdmin: false,
 	},
 	{
 		id: 'user-ayse',
 		email: 'ayse@example.com',
 		name: 'Ayşe Yılmaz',
 		picture: null,
-		isAdmin: false
-	}
+		isAdmin: false,
+	},
 ] satisfies (typeof schema.users.$inferInsert)[];
 
 export const mockFiles = [
@@ -34,7 +34,7 @@ export const mockFiles = [
 		fileName: 'berlin.webp',
 		contentType: 'image/webp',
 		sizeBytes: 1024,
-		uploadedBy: 'dev-admin'
+		uploadedBy: 'dev-admin',
 	},
 	{
 		id: 'file-munich',
@@ -42,7 +42,7 @@ export const mockFiles = [
 		fileName: 'munich.webp',
 		contentType: 'image/webp',
 		sizeBytes: 1024,
-		uploadedBy: 'dev-admin'
+		uploadedBy: 'dev-admin',
 	},
 	{
 		id: 'file-hamburg',
@@ -50,7 +50,7 @@ export const mockFiles = [
 		fileName: 'hamburg.webp',
 		contentType: 'image/webp',
 		sizeBytes: 1024,
-		uploadedBy: 'dev-user'
+		uploadedBy: 'dev-user',
 	},
 	{
 		id: 'file-vienna',
@@ -58,7 +58,7 @@ export const mockFiles = [
 		fileName: 'vienna.webp',
 		contentType: 'image/webp',
 		sizeBytes: 1024,
-		uploadedBy: 'dev-user'
+		uploadedBy: 'dev-user',
 	},
 	{
 		id: 'file-amsterdam',
@@ -66,7 +66,7 @@ export const mockFiles = [
 		fileName: 'amsterdam.webp',
 		contentType: 'image/webp',
 		sizeBytes: 1024,
-		uploadedBy: 'user-ayse'
+		uploadedBy: 'user-ayse',
 	},
 	{
 		id: 'file-zurich',
@@ -74,8 +74,8 @@ export const mockFiles = [
 		fileName: 'zurich.webp',
 		contentType: 'image/webp',
 		sizeBytes: 1024,
-		uploadedBy: 'user-ayse'
-	}
+		uploadedBy: 'user-ayse',
+	},
 ] satisfies (typeof schema.files.$inferInsert)[];
 
 export const mockRestaurants = [
@@ -97,7 +97,7 @@ export const mockRestaurants = [
 		krautLevel: 'mild',
 		hasYoghurtSauce: true,
 		hasGarlicSauce: true,
-		addedBy: 'dev-admin'
+		addedBy: 'dev-admin',
 	},
 	{
 		id: 2,
@@ -117,7 +117,7 @@ export const mockRestaurants = [
 		krautLevel: null,
 		hasYoghurtSauce: true,
 		hasGarlicSauce: false,
-		addedBy: 'dev-user'
+		addedBy: 'dev-user',
 	},
 	{
 		id: 3,
@@ -137,7 +137,7 @@ export const mockRestaurants = [
 		krautLevel: 'sour',
 		hasYoghurtSauce: false,
 		hasGarlicSauce: true,
-		addedBy: 'dev-user'
+		addedBy: 'dev-user',
 	},
 	{
 		id: 4,
@@ -157,7 +157,7 @@ export const mockRestaurants = [
 		krautLevel: 'mild',
 		hasYoghurtSauce: true,
 		hasGarlicSauce: true,
-		addedBy: 'user-ayse'
+		addedBy: 'user-ayse',
 	},
 	{
 		id: 5,
@@ -177,7 +177,7 @@ export const mockRestaurants = [
 		krautLevel: null,
 		hasYoghurtSauce: false,
 		hasGarlicSauce: false,
-		addedBy: 'user-ayse'
+		addedBy: 'user-ayse',
 	},
 	{
 		id: 6,
@@ -197,8 +197,8 @@ export const mockRestaurants = [
 		krautLevel: 'sour',
 		hasYoghurtSauce: true,
 		hasGarlicSauce: false,
-		addedBy: 'dev-admin'
-	}
+		addedBy: 'dev-admin',
+	},
 ] satisfies (typeof schema.doenerRestaurants.$inferInsert)[];
 
 type ReviewSeed = typeof schema.doenerReviews.$inferInsert & {
@@ -239,7 +239,7 @@ export const mockReviews: ReviewSeed[] = [
 		price: 8.5,
 		cleanlinessRating: 4,
 		upvotes: 7,
-		description: 'Crispy bread, juicy meat and a well balanced garlic sauce.'
+		description: 'Crispy bread, juicy meat and a well balanced garlic sauce.',
 	},
 	{
 		restaurantId: 1,
@@ -272,7 +272,7 @@ export const mockReviews: ReviewSeed[] = [
 		price: 7.5,
 		cleanlinessRating: 5,
 		upvotes: 2,
-		description: 'Fresh veggies and a fluffy bread. Could use more sauce.'
+		description: 'Fresh veggies and a fluffy bread. Could use more sauce.',
 	},
 	{
 		restaurantId: 1,
@@ -305,7 +305,7 @@ export const mockReviews: ReviewSeed[] = [
 		price: 9,
 		cleanlinessRating: 4,
 		upvotes: 11,
-		description: 'The full works: every sauce, crispy meat and a generous portion.'
+		description: 'The full works: every sauce, crispy meat and a generous portion.',
 	},
 	{
 		restaurantId: 2,
@@ -326,7 +326,7 @@ export const mockReviews: ReviewSeed[] = [
 		price: 6.5,
 		cleanlinessRating: 3,
 		upvotes: 1,
-		description: 'Solid average döner. The chicken was a bit dry.'
+		description: 'Solid average döner. The chicken was a bit dry.',
 	},
 	{
 		restaurantId: 2,
@@ -347,7 +347,7 @@ export const mockReviews: ReviewSeed[] = [
 		price: 5.5,
 		cleanlinessRating: 2,
 		upvotes: 0,
-		description: 'Bread was soggy and the sauce was runny.'
+		description: 'Bread was soggy and the sauce was runny.',
 	},
 	{
 		restaurantId: 3,
@@ -369,7 +369,7 @@ export const mockReviews: ReviewSeed[] = [
 		price: 8,
 		cleanlinessRating: 4,
 		upvotes: 4,
-		description: 'Lamb was crispy at the edges and the garlic sauce was strong.'
+		description: 'Lamb was crispy at the edges and the garlic sauce was strong.',
 	},
 	{
 		restaurantId: 4,
@@ -394,7 +394,7 @@ export const mockReviews: ReviewSeed[] = [
 		price: 7.5,
 		cleanlinessRating: 5,
 		upvotes: 9,
-		description: 'Vienna’s best kept secret. Everything was fresh and the bread was warm.'
+		description: 'Vienna’s best kept secret. Everything was fresh and the bread was warm.',
 	},
 	{
 		restaurantId: 5,
@@ -414,7 +414,7 @@ export const mockReviews: ReviewSeed[] = [
 		price: 6,
 		cleanlinessRating: 2,
 		upvotes: 0,
-		description: 'Tourist trap. Small portion for the price.'
+		description: 'Tourist trap. Small portion for the price.',
 	},
 	{
 		restaurantId: 6,
@@ -436,6 +436,6 @@ export const mockReviews: ReviewSeed[] = [
 		price: 9.5,
 		cleanlinessRating: 5,
 		upvotes: 3,
-		description: 'Swiss prices, but the quality is there. Bread was excellent.'
-	}
+		description: 'Swiss prices, but the quality is there. Bread was excellent.',
+	},
 ];

@@ -18,7 +18,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 
 	const authUrl = await google.createAuthorizationURL(randomState, codeVerifier, [
 		'profile',
-		'email'
+		'email',
 	]);
 
 	// Store the full state (with redirect) for validation
@@ -27,7 +27,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		secure: import.meta.env.PROD,
 		httpOnly: true,
 		maxAge: 60 * 10,
-		sameSite: 'lax'
+		sameSite: 'lax',
 	});
 
 	cookies.set('google_code_verifier', codeVerifier, {
@@ -35,7 +35,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		secure: import.meta.env.PROD,
 		httpOnly: true,
 		maxAge: 60 * 10,
-		sameSite: 'lax'
+		sameSite: 'lax',
 	});
 
 	console.log('🔍 Login - Redirect URL:', next);

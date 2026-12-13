@@ -11,7 +11,7 @@
 		fixed: { label: 'Fixed', badge: 'badge-warning', icon: '🐛' },
 		removed: { label: 'Removed', badge: 'badge-error', icon: '🗑️' },
 		performance: { label: 'Faster', badge: 'badge-secondary', icon: '⚡' },
-		security: { label: 'Security', badge: 'badge-error', icon: '🛡️' }
+		security: { label: 'Security', badge: 'badge-error', icon: '🛡️' },
 	};
 
 	const allKinds = Object.keys(kindMeta) as ChangeKind[];
@@ -24,9 +24,9 @@
 			: releases
 					.map((release) => ({
 						...release,
-						changes: release.changes.filter((change) => change.kind === selectedKind)
+						changes: release.changes.filter((change) => change.kind === selectedKind),
 					}))
-					.filter((release) => release.changes.length > 0)
+					.filter((release) => release.changes.length > 0),
 	);
 
 	const totalChanges = releases.reduce((sum, release) => sum + release.changes.length, 0);
@@ -36,7 +36,7 @@
 			year: 'numeric',
 			month: 'short',
 			day: 'numeric',
-			timeZone: 'UTC'
+			timeZone: 'UTC',
 		});
 	}
 
@@ -51,7 +51,7 @@
 		return new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-US', {
 			month: 'long',
 			year: 'numeric',
-			timeZone: 'UTC'
+			timeZone: 'UTC',
 		});
 	}
 
@@ -68,7 +68,7 @@
 				day: date.getUTCDate(),
 				date: date.toISOString().slice(0, 10),
 				inMonth: false,
-				hasRelease: false
+				hasRelease: false,
 			});
 		}
 		for (let day = 1; day <= daysInMonth; day++) {
@@ -82,7 +82,7 @@
 				day: date.getUTCDate(),
 				date: date.toISOString().slice(0, 10),
 				inMonth: false,
-				hasRelease: false
+				hasRelease: false,
 			});
 		}
 

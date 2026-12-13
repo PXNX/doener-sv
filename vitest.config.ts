@@ -11,9 +11,9 @@ export default defineConfig({
 			autoInstall: true,
 			iconCustomizer(collection, icon, props) {
 				props.mode = 'url';
-			}
+			},
 		}),
-		svelteTesting()
+		svelteTesting(),
 	],
 	test: {
 		include: ['tests/**/*.test.ts', 'tests/**/*.spec.ts'],
@@ -22,6 +22,6 @@ export default defineConfig({
 		testTimeout: 20000,
 		// Keep the worker count low: this app is developed on memory-constrained hosts.
 		maxWorkers: 2,
-		setupFiles: ['./tests/setup.ts']
-	}
+		setupFiles: ['./tests/setup.ts'],
+	},
 });

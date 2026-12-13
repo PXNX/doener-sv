@@ -15,7 +15,7 @@ const withBase = (path: string) => `${BASE}${path}`;
 const ASSETS = [
 	...immutable.map(({ path }) => withBase(path)),
 	...assets.map(({ path }) => asset(path)),
-	...prerendered.map(({ path }) => resolve(path))
+	...prerendered.map(({ path }) => resolve(path)),
 ];
 
 self.addEventListener('install', (event) => {

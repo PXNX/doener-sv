@@ -28,7 +28,7 @@
 	let {
 		latitude = $bindable(),
 		longitude = $bindable(),
-		onLocationChange
+		onLocationChange,
 	}: LocationPickerProps = $props();
 
 	let searchQuery = $state('');
@@ -46,7 +46,7 @@
 		try {
 			const response = await fetch(
 				`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&addressdetails=1`,
-				{ headers: { 'Accept-Language': 'en' } }
+				{ headers: { 'Accept-Language': 'en' } },
 			);
 			const data = await response.json();
 			if (data.display_name) {
@@ -66,7 +66,7 @@
 		try {
 			const response = await fetch(
 				`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(searchQuery)}&format=json&addressdetails=1&limit=5`,
-				{ headers: { 'Accept-Language': 'en' } }
+				{ headers: { 'Accept-Language': 'en' } },
 			);
 			searchResults = await response.json();
 		} catch (error) {
@@ -105,7 +105,7 @@
 			const position = await new Promise<GeolocationPosition>((resolve, reject) => {
 				navigator.geolocation.getCurrentPosition(resolve, reject, {
 					enableHighAccuracy: true,
-					timeout: 10000
+					timeout: 10000,
 				});
 			});
 

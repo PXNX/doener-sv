@@ -42,7 +42,7 @@
 			? [{ href: '/my-reviews', label: $t('nav.myReviews'), icon: FluentChat24Regular }]
 			: []),
 		{ href: '/about', label: $t('nav.about'), icon: FluentInfo24Regular },
-		{ href: '/changelog', label: $t('nav.changelog'), icon: FluentHistory24Regular }
+		{ href: '/changelog', label: $t('nav.changelog'), icon: FluentHistory24Regular },
 	]);
 
 	function isActive(href: string, exact = false): boolean {
@@ -131,7 +131,7 @@
 						aria-current={isActive(item.href, item.exact) ? 'page' : undefined}
 						class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors {isActive(
 							item.href,
-							item.exact
+							item.exact,
 						)
 							? 'bg-primary/15 text-primary ring-1 ring-primary/30'
 							: 'text-base-content/70 hover:bg-base-300/70 hover:text-base-content'}"
@@ -145,7 +145,7 @@
 					<details class="dropdown w-full">
 						<summary
 							class="flex w-full cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors {isActive(
-								'/admin'
+								'/admin',
 							)
 								? 'bg-primary/15 text-primary ring-1 ring-primary/30'
 								: 'text-base-content/70 hover:bg-base-300/70 hover:text-base-content'}"

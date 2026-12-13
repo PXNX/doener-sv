@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const userReviews = await db
 		.select({
 			review: doenerReviews,
-			restaurant: doenerRestaurants
+			restaurant: doenerRestaurants,
 		})
 		.from(doenerReviews)
 		.innerJoin(doenerRestaurants, eq(doenerReviews.restaurantId, doenerRestaurants.id))
@@ -29,7 +29,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 			// Calculate overall rating from category ratings
 			const overallRating = Math.round(
-				(review.meatRating + review.breadRating + review.veggiesRating + review.sauceRating) / 4
+				(review.meatRating + review.breadRating + review.veggiesRating + review.sauceRating) / 4,
 			);
 
 			return {
@@ -67,13 +67,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 					id: restaurant.id,
 					name: restaurant.name,
 					city: restaurant.city,
-					country: restaurant.country
-				}
+					country: restaurant.country,
+				},
 			};
-		})
+		}),
 	);
 
 	return {
-		reviews
+		reviews,
 	};
 };

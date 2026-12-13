@@ -28,11 +28,11 @@ export const handle: Handle = async ({ event, resolve }) => {
 			email: `${role}@dev.local`,
 			name: `Dev ${role.charAt(0).toUpperCase()}${role.slice(1)}`,
 			picture: null,
-			isAdmin: role === 'admin'
+			isAdmin: role === 'admin',
 		};
 		event.locals.session = {
 			id: `dev-session-${role}`,
-			expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000)
+			expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
 		};
 	}
 

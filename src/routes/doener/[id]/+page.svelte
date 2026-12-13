@@ -95,18 +95,18 @@
 
 	async function upvote(reviewId: number) {
 		reviews = reviews.map((review) =>
-			review.id === reviewId ? { ...review, upvotes: (review.upvotes ?? 0) + 1 } : review
+			review.id === reviewId ? { ...review, upvotes: (review.upvotes ?? 0) + 1 } : review,
 		);
 		try {
 			const response = await fetch(`/doener/${data.restaurant.id}/reviews`, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ reviewId })
+				body: JSON.stringify({ reviewId }),
 			});
 			if (response.ok) {
 				const { upvotes } = await response.json();
 				reviews = reviews.map((review) =>
-					review.id === reviewId ? { ...review, upvotes } : review
+					review.id === reviewId ? { ...review, upvotes } : review,
 				);
 			}
 		} catch {}
@@ -123,7 +123,7 @@
 		return new Date(date).toLocaleDateString($locale === 'de' ? 'de-DE' : 'en-US', {
 			year: 'numeric',
 			month: 'short',
-			day: 'numeric'
+			day: 'numeric',
 		});
 	}
 	function rc(rating: number) {
@@ -151,7 +151,7 @@
 	const a = $derived(data.aggregate);
 	const overall = $derived(a?.avgOverall ?? data.restaurant.averageOverallRating ?? 0);
 	const googleMapsUrl = $derived(
-		`https://www.google.com/maps/search/?api=1&query=${data.restaurant.latitude},${data.restaurant.longitude}`
+		`https://www.google.com/maps/search/?api=1&query=${data.restaurant.latitude},${data.restaurant.longitude}`,
 	);
 	const primaryMeatStyle = $derived(a?.topStyles?.[0]?.label ?? null);
 	const scoreCards = $derived([
@@ -159,26 +159,26 @@
 			label: $t('category.meat'),
 			emoji: '🥩',
 			value: a?.avgMeat ?? null,
-			tone: 'from-red-500/20 to-orange-500/5'
+			tone: 'from-red-500/20 to-orange-500/5',
 		},
 		{
 			label: $t('category.bread'),
 			emoji: '🍞',
 			value: a?.avgBread ?? null,
-			tone: 'from-amber-500/20 to-orange-500/5'
+			tone: 'from-amber-500/20 to-orange-500/5',
 		},
 		{
 			label: $t('category.veggies'),
 			emoji: '🥬',
 			value: a?.avgVeggies ?? null,
-			tone: 'from-emerald-500/20 to-green-500/5'
+			tone: 'from-emerald-500/20 to-green-500/5',
 		},
 		{
 			label: $t('category.sauce'),
 			emoji: '🫗',
 			value: a?.avgSauce ?? null,
-			tone: 'from-sky-500/20 to-blue-500/5'
-		}
+			tone: 'from-sky-500/20 to-blue-500/5',
+		},
 	]);
 
 	const sauceEmoji: Record<string, string> = {
@@ -186,7 +186,7 @@
 		Yoghurt: '🥛',
 		Garlic: '🧄',
 		Cocktail: '🍹',
-		Spicy: '🌶️'
+		Spicy: '🌶️',
 	};
 	const proteinEmoji: Record<string, string> = { Chicken: '🐔', Beef: '🐄', Lamb: '🐑' };
 	const veggieEmoji: Record<string, string> = {
@@ -194,7 +194,7 @@
 		Cabbage: '🥬',
 		Rucola: '🌿',
 		Corn: '🌽',
-		Parsley: '🌱'
+		Parsley: '🌱',
 	};
 </script>
 
@@ -326,7 +326,7 @@
 						{ emoji: '🥬', label: $t('category.veggies'), value: a.avgVeggies },
 						{ emoji: '🫗', label: $t('category.sauce'), value: a.avgSauce },
 						{ emoji: '⭐', label: $t('category.flavor'), value: a.avgFlavor },
-						{ emoji: '🧹', label: $t('category.hygiene'), value: a.avgCleanliness }
+						{ emoji: '🧹', label: $t('category.hygiene'), value: a.avgCleanliness },
 					]}
 				/>
 			</div>
@@ -528,7 +528,7 @@
 										</button>
 										<div
 											class="flex items-center gap-1 rounded-lg border px-2 py-1 {rb(
-												review.overallRating
+												review.overallRating,
 											)}"
 										>
 											<FluentStar20Filled class="size-3.5 {rc(review.overallRating)}" /><span

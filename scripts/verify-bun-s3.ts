@@ -6,21 +6,21 @@ const client = new Bun.S3Client({
 	bucket: 'doener-test-bucket',
 	region: 'us-east-005',
 	endpoint: 'https://s3.us-east-005.backblazeb2.com',
-	virtualHostedStyle: false
+	virtualHostedStyle: false,
 });
 
 const uploadUrl = new URL(
 	client.presign('uploads/verification.webp', {
 		method: 'PUT',
 		type: 'image/webp',
-		expiresIn: 3600
-	})
+		expiresIn: 3600,
+	}),
 );
 const downloadUrl = new URL(
 	client.presign('uploads/verification.webp', {
 		method: 'GET',
-		expiresIn: 3600
-	})
+		expiresIn: 3600,
+	}),
 );
 
 assert.equal(uploadUrl.host, 's3.us-east-005.backblazeb2.com');

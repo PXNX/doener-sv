@@ -32,15 +32,15 @@ describe('mock database', () => {
 
 	it('keeps denormalised restaurant ratings in sync with its reviews', async () => {
 		const restaurant = await db.query.doenerRestaurants.findFirst({
-			where: eq(schema.doenerRestaurants.id, 1)
+			where: eq(schema.doenerRestaurants.id, 1),
 		});
 		const reviews = await db.query.doenerReviews.findMany({
-			where: eq(schema.doenerReviews.restaurantId, 1)
+			where: eq(schema.doenerReviews.restaurantId, 1),
 		});
 
 		expect(restaurant?.reviewCount).toBe(3);
 		expect(restaurant?.averageOverallRating).toBeCloseTo(
-			summarizeRatings(reviews).averageOverallRating ?? 0
+			summarizeRatings(reviews).averageOverallRating ?? 0,
 		);
 	});
 
@@ -50,7 +50,7 @@ describe('mock database', () => {
 			.from(schema.doenerReviews)
 			.innerJoin(
 				schema.doenerRestaurants,
-				eq(schema.doenerReviews.restaurantId, schema.doenerRestaurants.id)
+				eq(schema.doenerReviews.restaurantId, schema.doenerRestaurants.id),
 			);
 
 		expect(joined.length).toBe(9);
@@ -58,12 +58,12 @@ describe('mock database', () => {
 
 	it('runs the discovery pipeline end to end: SQL, aggregation and filters', async () => {
 		const rows = await db.query.doenerRestaurants.findMany({
-			where: eq(schema.doenerRestaurants.city, 'Berlin')
+			where: eq(schema.doenerRestaurants.city, 'Berlin'),
 		});
 		expect(rows).toHaveLength(1);
 
 		const reviews = await db.query.doenerReviews.findMany({
-			where: eq(schema.doenerReviews.restaurantId, rows[0].id)
+			where: eq(schema.doenerReviews.restaurantId, rows[0].id),
 		});
 		const aggregate = aggregateReviews(reviews);
 
@@ -82,11 +82,11 @@ describe('mock database', () => {
 		await db.insert(schema.doenerReviews).values({
 			...parsed.output,
 			restaurantId: 5,
-			userId: 'dev-admin'
+			userId: 'dev-admin',
 		} as typeof schema.doenerReviews.$inferInsert);
 
 		const reviews = await db.query.doenerReviews.findMany({
-			where: eq(schema.doenerReviews.restaurantId, 5)
+			where: eq(schema.doenerReviews.restaurantId, 5),
 		});
 		await db
 			.update(schema.doenerRestaurants)
@@ -94,7 +94,7 @@ describe('mock database', () => {
 			.where(eq(schema.doenerRestaurants.id, 5));
 
 		const restaurant = await db.query.doenerRestaurants.findFirst({
-			where: eq(schema.doenerRestaurants.id, 5)
+			where: eq(schema.doenerRestaurants.id, 5),
 		});
 		expect(restaurant?.reviewCount).toBe(2);
 	});
@@ -103,7 +103,7 @@ describe('mock database', () => {
 		await db.delete(schema.doenerRestaurants).where(eq(schema.doenerRestaurants.id, 2));
 
 		const remaining = await db.query.doenerReviews.findMany({
-			where: eq(schema.doenerReviews.restaurantId, 2)
+			where: eq(schema.doenerReviews.restaurantId, 2),
 		});
 		expect(remaining).toHaveLength(0);
 	});
@@ -117,14 +117,14 @@ describe('summarizeRatings', () => {
 			averageBreadRating: null,
 			averageVeggiesRating: null,
 			averageSauceRating: null,
-			averageOverallRating: null
+			averageOverallRating: null,
 		});
 	});
 
 	it('averages each category and the overall score', () => {
 		const summary = summarizeRatings([
 			{ meatRating: 5, breadRating: 4, veggiesRating: 3, sauceRating: 2 },
-			{ meatRating: 3, breadRating: 2, veggiesRating: 1, sauceRating: 4 }
+			{ meatRating: 3, breadRating: 2, veggiesRating: 1, sauceRating: 4 },
 		]);
 
 		expect(summary.reviewCount).toBe(2);

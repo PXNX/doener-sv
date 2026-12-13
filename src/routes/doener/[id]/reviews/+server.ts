@@ -11,7 +11,7 @@ export const GET: RequestHandler = async ({ params }) => {
 
 	const rows = await db.query.doenerReviews.findMany({
 		where: eq(doenerReviews.restaurantId, restaurantId),
-		orderBy: desc(doenerReviews.createdAt)
+		orderBy: desc(doenerReviews.createdAt),
 	});
 
 	const reviews = await Promise.all(
@@ -40,8 +40,8 @@ export const GET: RequestHandler = async ({ params }) => {
 			price: r.price,
 			upvotes: r.upvotes,
 			description: r.description,
-			createdAt: r.createdAt.toISOString()
-		}))
+			createdAt: r.createdAt.toISOString(),
+		})),
 	);
 
 	return json(reviews);
@@ -61,7 +61,7 @@ export const POST: RequestHandler = async ({ params, request }) => {
 		.where(eq(doenerReviews.id, reviewId));
 
 	const updated = await db.query.doenerReviews.findFirst({
-		where: eq(doenerReviews.id, reviewId)
+		where: eq(doenerReviews.id, reviewId),
 	});
 
 	return json({ upvotes: updated?.upvotes ?? 0 });

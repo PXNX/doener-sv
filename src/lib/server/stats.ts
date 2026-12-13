@@ -41,6 +41,6 @@ export function summarizeRatings(reviews: RatedReview[]): RatingSummary {
 		averageBreadRating: bread,
 		averageVeggiesRating: veggies,
 		averageSauceRating: sauce,
-		averageOverallRating: overall
+		averageOverallRating: overall,
 	};
 }

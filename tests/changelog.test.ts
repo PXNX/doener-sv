@@ -7,7 +7,7 @@ const validKinds: ChangeKind[] = [
 	'fixed',
 	'removed',
 	'performance',
-	'security'
+	'security',
 ];
 
 describe('changelog data', () => {

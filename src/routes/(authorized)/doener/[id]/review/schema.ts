@@ -6,7 +6,7 @@ const rating1to5 = v.pipe(
 	v.number(),
 	v.integer(),
 	v.minValue(1, 'Rating must be at least 1'),
-	v.maxValue(5, 'Rating must be at most 5')
+	v.maxValue(5, 'Rating must be at most 5'),
 );
 
 export const createReviewSchema = v.object({
@@ -16,10 +16,10 @@ export const createReviewSchema = v.object({
 			v.file(),
 			v.mimeType(
 				['image/jpeg', 'image/png', 'image/webp', 'image/heic'],
-				'Image must be JPEG, PNG, WebP, or HEIC'
+				'Image must be JPEG, PNG, WebP, or HEIC',
 			),
-			v.maxSize(10 * 1024 * 1024, 'Image must be less than 10MB')
-		)
+			v.maxSize(10 * 1024 * 1024, 'Image must be less than 10MB'),
+		),
 	),
 
 	// --- Meat ---
@@ -48,7 +48,7 @@ export const createReviewSchema = v.object({
 	hasCabbage: v.optional(v.boolean(), false),
 	saladType: v.optional(
 		v.nullable(v.pipe(v.string(), v.maxLength(50, 'Salad type must be at most 50 characters'))),
-		null
+		null,
 	),
 	hasRucola: v.optional(v.boolean(), false),
 	hasCorn: v.optional(v.boolean(), false),
@@ -71,10 +71,10 @@ export const createReviewSchema = v.object({
 			v.pipe(
 				v.number(),
 				v.minValue(0, 'Price cannot be negative'),
-				v.maxValue(100, 'Price seems too high')
-			)
+				v.maxValue(100, 'Price seems too high'),
+			),
 		),
-		null
+		null,
 	),
 	cleanlinessRating: v.optional(rating1to5, 3),
 	description: v.optional(
@@ -84,11 +84,11 @@ export const createReviewSchema = v.object({
 			// An empty description is valid - only check the characters when there is text.
 			v.check(
 				(value) => value === '' || alphanumericSentencePattern.test(value),
-				'Only alphanumeric, sentence characters, and spaces allowed'
-			)
+				'Only alphanumeric, sentence characters, and spaces allowed',
+			),
 		),
-		''
-	)
+		'',
+	),
 });
 
 export type CreateReviewSchema = typeof createReviewSchema;

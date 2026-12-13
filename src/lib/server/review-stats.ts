@@ -124,7 +124,7 @@ export const EMPTY_AGGREGATE: AggregateData = {
 	avgThickness: null,
 	avgBreadCrispiness: null,
 	avgFluffy: null,
-	sesamePct: 0
+	sesamePct: 0,
 };
 
 function average(values: (number | null | undefined)[]): number | null {
@@ -180,7 +180,7 @@ export function aggregateReviews(reviews: readonly ReviewLike[]): AggregateData 
 		Yoghurt: countTrue(reviews.map((review) => review.hasYoghurtSauce)),
 		Garlic: countTrue(reviews.map((review) => review.hasGarlicSauce)),
 		Cocktail: countTrue(reviews.map((review) => review.hasCocktailSauce)),
-		Spicy: countTrue(reviews.map((review) => review.hasSpicySauce))
+		Spicy: countTrue(reviews.map((review) => review.hasSpicySauce)),
 	};
 
 	const veggieCounts: Record<string, number> = {
@@ -188,7 +188,7 @@ export function aggregateReviews(reviews: readonly ReviewLike[]): AggregateData 
 		Cabbage: countTrue(reviews.map((review) => review.hasCabbage)),
 		Rucola: countTrue(reviews.map((review) => review.hasRucola)),
 		Corn: countTrue(reviews.map((review) => review.hasCorn)),
-		Parsley: countTrue(reviews.map((review) => review.hasParsley))
+		Parsley: countTrue(reviews.map((review) => review.hasParsley)),
 	};
 
 	const prices = reviews
@@ -201,7 +201,7 @@ export function aggregateReviews(reviews: readonly ReviewLike[]): AggregateData 
 
 	const overallRatings = reviews.map(
 		(review) =>
-			(review.meatRating + review.breadRating + review.veggiesRating + review.sauceRating) / 4
+			(review.meatRating + review.breadRating + review.veggiesRating + review.sauceRating) / 4,
 	);
 
 	return {
@@ -242,6 +242,6 @@ export function aggregateReviews(reviews: readonly ReviewLike[]): AggregateData 
 		avgThickness: average(reviews.map((review) => review.breadThickness)),
 		avgBreadCrispiness: average(reviews.map((review) => review.breadCrispiness)),
 		avgFluffy: average(reviews.map((review) => review.breadFluffy)),
-		sesamePct: Math.round((breadSesameCount / n) * 100)
+		sesamePct: Math.round((breadSesameCount / n) * 100),
 	};
 }

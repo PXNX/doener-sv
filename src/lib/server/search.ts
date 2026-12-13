@@ -56,7 +56,7 @@ export function hasReviewFilters(filters: ReviewFilters | undefined): boolean {
 		filters.garlicSauce ||
 		filters.herbalSauce ||
 		filters.cocktailSauce ||
-		filters.spicySauce
+		filters.spicySauce,
 	);
 }
 
@@ -66,7 +66,7 @@ export function hasReviewFilters(filters: ReviewFilters | undefined): boolean {
  */
 export function matchesReviewFilters(
 	aggregate: AggregateData,
-	filters: ReviewFilters | undefined
+	filters: ReviewFilters | undefined,
 ): boolean {
 	if (!filters) return true;
 

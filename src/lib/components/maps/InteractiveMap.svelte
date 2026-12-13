@@ -32,13 +32,13 @@
 				zoom: 13,
 				minZoom: 1,
 				maxZoom: 19,
-				zoomControl: true
+				zoomControl: true,
 			});
 
 			L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 				attribution:
 					'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-				maxZoom: 19
+				maxZoom: 19,
 			}).addTo(map);
 
 			// A small döner pin drawn with theme colors. Leaflet injects this HTML
@@ -52,7 +52,7 @@
 						<div class="absolute top-1/2 left-1/2 size-10 -translate-x-1/2 -translate-y-1/2 rotate-[-45deg] rounded-[50%_50%_50%_0] border-[3px] border-white bg-primary shadow-lg"></div>
 						<div class="absolute top-1/2 left-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white"></div>
 					</div>
-				`
+				`,
 			});
 
 			marker = L.marker([latitude, longitude], { icon, draggable: true }).addTo(map);

@@ -200,7 +200,7 @@ describe('Integration: Share Target to Create Page', () => {
 		const placeInfo = {
 			name: 'Test Döner',
 			latitude: 52.52,
-			longitude: 13.405
+			longitude: 13.405,
 		};
 
 		const params = new URLSearchParams();
@@ -219,7 +219,7 @@ describe('Integration: Share Target to Create Page', () => {
 		const placeInfo = {
 			name: null,
 			latitude: 52.52,
-			longitude: 13.405
+			longitude: 13.405,
 		};
 
 		const params = new URLSearchParams();

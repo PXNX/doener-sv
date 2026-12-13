@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	const allRestaurants = await db
 		.select({
 			restaurant: doenerRestaurants,
-			user: users
+			user: users,
 		})
 		.from(doenerRestaurants)
 		.innerJoin(users, eq(doenerRestaurants.addedBy, users.id))
@@ -52,14 +52,14 @@ export const load: PageServerLoad = async ({ locals }) => {
 				addedBy: {
 					id: user.id,
 					name: user.name,
-					email: user.email
-				}
+					email: user.email,
+				},
 			};
-		})
+		}),
 	);
 
 	return {
-		restaurants
+		restaurants,
 	};
 };
 
@@ -78,7 +78,7 @@ export const actions: Actions = {
 
 		// Get restaurant to delete associated image
 		const restaurant = await db.query.doenerRestaurants.findFirst({
-			where: eq(doenerRestaurants.id, restaurantId)
+			where: eq(doenerRestaurants.id, restaurantId),
 		});
 
 		if (!restaurant) {
@@ -94,5 +94,5 @@ export const actions: Actions = {
 		await db.delete(doenerRestaurants).where(eq(doenerRestaurants.id, restaurantId));
 
 		return { success: true };
-	}
+	},
 };

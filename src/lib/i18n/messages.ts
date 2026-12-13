@@ -91,7 +91,7 @@ const english = {
 	'detail.reviewImageAlt': 'Döner review',
 	'size.small': 'Small',
 	'size.medium': 'Medium',
-	'size.large': 'Large'
+	'size.large': 'Large',
 } as const;
 
 export type TranslationKey = keyof typeof english;
@@ -186,12 +186,12 @@ const german: Record<TranslationKey, string> = {
 	'detail.reviewImageAlt': 'Döner-Bewertung',
 	'size.small': 'Klein',
 	'size.medium': 'Mittel',
-	'size.large': 'Groß'
+	'size.large': 'Groß',
 };
 
 const messages: Record<Locale, Record<TranslationKey, string>> = {
 	en: english,
-	de: german
+	de: german,
 };
 
 export function resolveLocale(languages?: Iterable<string> | string | null): Locale {
@@ -202,9 +202,9 @@ export function resolveLocale(languages?: Iterable<string> | string | null): Loc
 export function translate(
 	locale: Locale,
 	key: TranslationKey,
-	values: TranslationValues = {}
+	values: TranslationValues = {},
 ): string {
 	return messages[locale][key].replace(/\{(\w+)\}/g, (_, name: string) =>
-		String(values[name] ?? `{${name}}`)
+		String(values[name] ?? `{${name}}`),
 	);
 }

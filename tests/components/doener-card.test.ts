@@ -35,7 +35,7 @@ function restaurant(overrides: Partial<DoenerRestaurantResult> = {}): DoenerRest
 		mostCommonSpicySauce: false,
 		latestReviewImage: null,
 		latestReviewNotes: null,
-		...overrides
+		...overrides,
 	};
 }
 
@@ -55,7 +55,7 @@ describe('DoenerCard', () => {
 
 	it('shows the rating and position when reviewed', () => {
 		const { getByText } = render(DoenerCard, {
-			props: { restaurant: restaurant(), position: 2, rankingLabel: 'Meat rating' }
+			props: { restaurant: restaurant(), position: 2, rankingLabel: 'Meat rating' },
 		});
 		expect(getByText('#2')).toBeInTheDocument();
 		expect(getByText('4.6')).toBeInTheDocument();
@@ -64,14 +64,14 @@ describe('DoenerCard', () => {
 
 	it('hides the rating for unreviewed spots', () => {
 		const { queryByText } = render(DoenerCard, {
-			props: { restaurant: restaurant({ reviewCount: 0, averageRating: null }) }
+			props: { restaurant: restaurant({ reviewCount: 0, averageRating: null }) },
 		});
 		expect(queryByText('0.0')).not.toBeInTheDocument();
 	});
 
 	it('shows the distance when provided', () => {
 		const { getByText } = render(DoenerCard, {
-			props: { restaurant: restaurant({ distance: 2.34 }) }
+			props: { restaurant: restaurant({ distance: 2.34 }) },
 		});
 		expect(getByText('2.3 km')).toBeInTheDocument();
 	});

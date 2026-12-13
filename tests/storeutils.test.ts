@@ -16,7 +16,7 @@ function createLocalStorageMock() {
 		key: vi.fn((index: number) => Array.from(store.keys())[index] ?? null),
 		get length() {
 			return store.size;
-		}
+		},
 	};
 }
 

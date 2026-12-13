@@ -10,19 +10,19 @@ const optionalString = (value: string | undefined) => value;
 export const variables = defineEnvVars({
 	DATABASE_URL: {
 		schema: optionalString,
-		description: 'Postgres connection string. Omit it to run in mock mode.'
+		description: 'Postgres connection string. Omit it to run in mock mode.',
 	},
 	MOCK_DB: {
 		schema: optionalString,
-		description: 'Set to 1 to use the in-memory PGlite database with seed data.'
+		description: 'Set to 1 to use the in-memory PGlite database with seed data.',
 	},
 	MOCK_STORAGE: {
 		schema: optionalString,
-		description: 'Set to 1 to use placeholder images instead of Backblaze B2.'
+		description: 'Set to 1 to use placeholder images instead of Backblaze B2.',
 	},
 	MN_DEV_AUTH: {
 		schema: optionalString,
-		description: 'Development only: fake a signed-in viewer, e.g. admin or user.'
+		description: 'Development only: fake a signed-in viewer, e.g. admin or user.',
 	},
 	BACKBLAZE_KEY_ID: { schema: optionalString },
 	BACKBLAZE_APPLICATION_KEY: { schema: optionalString },
@@ -31,5 +31,5 @@ export const variables = defineEnvVars({
 	BACKBLAZE_ENDPOINT: { schema: optionalString },
 	GOOGLE_CLIENT_ID: { schema: optionalString },
 	GOOGLE_CLIENT_SECRET: { schema: optionalString },
-	GOOGLE_REDIRECT_URI: { schema: optionalString }
+	GOOGLE_REDIRECT_URI: { schema: optionalString },
 });

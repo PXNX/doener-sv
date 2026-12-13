@@ -8,7 +8,7 @@ import { sessions, users } from './schema';
 export const google = new Google(
 	GOOGLE_CLIENT_ID ?? '',
 	GOOGLE_CLIENT_SECRET ?? '',
-	GOOGLE_REDIRECT_URI ?? ''
+	GOOGLE_REDIRECT_URI ?? '',
 );
 
 const SESSION_TOKEN_BYTES = 20;
@@ -27,7 +27,7 @@ export async function createSession(token: string, userId: string) {
 	const session = {
 		id: sessionId,
 		userId,
-		expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30) // 30 days
+		expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30), // 30 days
 	};
 	await db.insert(sessions).values(session);
 	return session;

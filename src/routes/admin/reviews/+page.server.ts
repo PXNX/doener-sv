@@ -17,7 +17,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		.select({
 			review: doenerReviews,
 			restaurant: doenerRestaurants,
-			user: users
+			user: users,
 		})
 		.from(doenerReviews)
 		.innerJoin(doenerRestaurants, eq(doenerReviews.restaurantId, doenerRestaurants.id))
@@ -47,19 +47,19 @@ export const load: PageServerLoad = async ({ locals }) => {
 					id: restaurant.id,
 					name: restaurant.name,
 					city: restaurant.city,
-					country: restaurant.country
+					country: restaurant.country,
 				},
 				user: {
 					id: user.id,
 					name: user.name,
-					email: user.email
-				}
+					email: user.email,
+				},
 			};
-		})
+		}),
 	);
 
 	return {
-		reviews
+		reviews,
 	};
 };
 
@@ -83,7 +83,7 @@ export const actions: Actions = {
 		}
 
 		const review = await db.query.doenerReviews.findFirst({
-			where: eq(doenerReviews.id, reviewIdNum)
+			where: eq(doenerReviews.id, reviewIdNum),
 		});
 
 		if (!review) {
@@ -94,7 +94,7 @@ export const actions: Actions = {
 
 		// Update restaurant stats from the remaining reviews
 		const remainingReviews = await db.query.doenerReviews.findMany({
-			where: eq(doenerReviews.restaurantId, review.restaurantId)
+			where: eq(doenerReviews.restaurantId, review.restaurantId),
 		});
 
 		await db
@@ -103,5 +103,5 @@ export const actions: Actions = {
 			.where(eq(doenerRestaurants.id, review.restaurantId));
 
 		return { success: true };
-	}
+	},
 };

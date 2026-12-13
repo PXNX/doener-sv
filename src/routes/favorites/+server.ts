@@ -32,9 +32,9 @@ export const GET: RequestHandler = async ({ url }) => {
 	const reviews = await db.query.doenerReviews.findMany({
 		where: inArray(
 			doenerReviews.restaurantId,
-			dbRestaurants.map((restaurant) => restaurant.id)
+			dbRestaurants.map((restaurant) => restaurant.id),
 		),
-		orderBy: desc(doenerReviews.createdAt)
+		orderBy: desc(doenerReviews.createdAt),
 	});
 
 	const reviewsByRestaurant = new Map<number, typeof reviews>();
@@ -46,7 +46,7 @@ export const GET: RequestHandler = async ({ url }) => {
 
 	const imageUrls = await getImageUrls([
 		...dbRestaurants.map((restaurant) => restaurant.doenerImage),
-		...reviews.map((review) => review.reviewImage)
+		...reviews.map((review) => review.reviewImage),
 	]);
 
 	const restaurantsWithData = dbRestaurants.map((restaurant) => {
@@ -64,7 +64,7 @@ export const GET: RequestHandler = async ({ url }) => {
 			...aggregated,
 			latestReviewImage: aggregated.latestReviewImageId
 				? (imageUrls.get(aggregated.latestReviewImageId) ?? null)
-				: null
+				: null,
 		};
 	});
 
