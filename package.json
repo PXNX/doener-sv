@@ -3,9 +3,9 @@
 	"private": true,
 	"version": "0.0.1",
 	"type": "module",
-	"packageManager": "bun@1.5.0",
+	"packageManager": "bun@1.4.5",
 	"engines": {
-		"bun": "1.5.x"
+		"bun": "1.4.x"
 	},
 	"scripts": {
 		"dev": "bun --smol run --bun vite dev --host",
