@@ -43,7 +43,7 @@
 	// --- Release calendar -------------------------------------------------
 	const releaseDates = new Set(releases.map((release) => release.date));
 	const months = [...new Set(releases.map((release) => release.date.slice(0, 7)))];
-	let selectedMonth = $state(months[0]);
+	let selectedMonth = $state(months[0] ?? new Date().toISOString().slice(0, 7));
 
 	const weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 

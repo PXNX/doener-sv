@@ -50,6 +50,8 @@
 	let reviews = $state<ReviewSummary[]>([]);
 	let reviewsLoading = $state(false);
 	let reviewsLoaded = $state(false);
+	let reviewsError = $state(false);
+	let upvoting = $state(false);
 	let sortBy = $state<'recent' | 'highest' | 'lowest'>('recent');
 
 	$effect(() => {
@@ -77,23 +79,33 @@
 		} catch {}
 	}
 
-	async function toggleReviews() {
-		showReviews = !showReviews;
-		if (showReviews && !reviewsLoaded) {
-			reviewsLoading = true;
-			try {
-				const response = await fetch(`/doener/${data.restaurant.id}/reviews`);
-				if (response.ok) reviews = await response.json();
-			} catch (error) {
-				console.error('Failed to load reviews', error);
-			} finally {
-				reviewsLoading = false;
-				reviewsLoaded = true;
-			}
+	async function loadReviews() {
+		reviewsLoading = true;
+		reviewsError = false;
+		try {
+			const response = await fetch(`/doener/${data.restaurant.id}/reviews`);
+			if (!response.ok) throw new Error(`Reviews request failed: ${response.status}`);
+			reviews = await response.json();
+			reviewsLoaded = true;
+		} catch (error) {
+			console.error('Failed to load reviews', error);
+			// Keep reviewsLoaded false so opening the section again retries.
+			reviewsError = true;
+		} finally {
+			reviewsLoading = false;
 		}
 	}
 
+	async function toggleReviews() {
+		showReviews = !showReviews;
+		if (showReviews && !reviewsLoaded) await loadReviews();
+	}
+
 	async function upvote(reviewId: number) {
+		if (upvoting) return;
+		upvoting = true;
+		const previous = reviews;
+		// Optimistic increment, rolled back when the request fails.
 		reviews = reviews.map((review) =>
 			review.id === reviewId ? { ...review, upvotes: (review.upvotes ?? 0) + 1 } : review,
 		);
@@ -103,13 +115,15 @@
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({ reviewId }),
 			});
-			if (response.ok) {
-				const { upvotes } = await response.json();
-				reviews = reviews.map((review) =>
-					review.id === reviewId ? { ...review, upvotes } : review,
-				);
-			}
-		} catch {}
+			if (!response.ok) throw new Error(`Upvote failed: ${response.status}`);
+			const { upvotes } = await response.json();
+			reviews = reviews.map((review) => (review.id === reviewId ? { ...review, upvotes } : review));
+		} catch (error) {
+			console.error('Failed to upvote review', error);
+			reviews = previous;
+		} finally {
+			upvoting = false;
+		}
 	}
 
 	// $derived.by, not $derived(() => ...): the latter derives a function and
@@ -220,7 +234,7 @@
 		<div class="relative p-5 sm:p-6">
 			<div class="flex items-start justify-between gap-5">
 				<div class="min-w-0">
-					<h1 class="text-3xl font-black tracking-tight text-base-content sm:text-4xl">
+					<h1 class="text-3xl font-black tracking-tight break-words text-base-content sm:text-4xl">
 						{data.restaurant.name}
 					</h1>
 					<a
@@ -502,6 +516,15 @@
 					<div class="flex justify-center py-12">
 						<span class="loading loading-spinner loading-lg text-orange-400"></span>
 					</div>
+				{:else if reviewsError}
+					<div class="alert alert-error mt-4">
+						<span>{$t('detail.reviewsError')}</span>
+						<button type="button" class="btn btn-sm" onclick={loadReviews}>
+							{$t('common.retry')}
+						</button>
+					</div>
+				{:else if reviews.length === 0}
+					<p class="mt-5 text-sm text-base-content/60">{$t('detail.noReviews')}</p>
 				{:else}
 					<div class="mt-5 flex flex-wrap gap-2">
 						{#each [{ key: 'recent', label: $t('detail.latest') }, { key: 'highest', label: $t('detail.highestScore') }, { key: 'lowest', label: $t('detail.lowestScore') }] as option}
@@ -529,13 +552,18 @@
 										</p>
 									</div>
 									<div class="flex items-center gap-2">
-										<button
-											onclick={() => upvote(review.id)}
-											aria-label={$t('detail.upvote')}
-											class="btn btn-ghost btn-xs gap-1"
-										>
-											👍 {review.upvotes ?? 0}
-										</button>
+										{#if data.user}
+											<button
+												onclick={() => upvote(review.id)}
+												disabled={upvoting}
+												aria-label={$t('detail.upvote')}
+												class="btn btn-ghost btn-xs gap-1"
+											>
+												👍 {review.upvotes ?? 0}
+											</button>
+										{:else}
+											<span class="px-2 text-xs text-slate-400">👍 {review.upvotes ?? 0}</span>
+										{/if}
 										<div
 											class="flex items-center gap-1 rounded-lg border px-2 py-1 {rb(
 												review.overallRating,

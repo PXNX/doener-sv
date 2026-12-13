@@ -99,6 +99,22 @@ describe('mock database', () => {
 		expect(restaurant?.reviewCount).toBe(2);
 	});
 
+	it('assigns fresh ids after seeded rows (identity sequences are synced)', async () => {
+		const [created] = await db
+			.insert(schema.doenerRestaurants)
+			.values({
+				name: 'Sequence Test Döner',
+				city: 'Berlin',
+				latitude: 52.5,
+				longitude: 13.4,
+				addedBy: 'dev-admin',
+			})
+			.returning();
+
+		expect(created.id).toBeGreaterThan(6);
+		await db.delete(schema.doenerRestaurants).where(eq(schema.doenerRestaurants.id, created.id));
+	});
+
 	it('cascades deletes from restaurant to reviews', async () => {
 		await db.delete(schema.doenerRestaurants).where(eq(schema.doenerRestaurants.id, 2));
 

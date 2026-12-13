@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { superForm } from 'sveltekit-superforms';
 	import { valibotClient } from 'sveltekit-superforms/adapters/valibot';
+	import { t } from '$lib/i18n';
 	import { createReviewSchema } from './schema';
 	import BackButton from '$lib/components/BackButton.svelte';
 	import FluentCheckmark20Filled from '~icons/fluent/checkmark-20-filled';
@@ -97,6 +98,10 @@
 		const target = event.target as HTMLInputElement;
 		const file = target.files?.[0];
 		if (file) {
+			// Both inputs share the field name, so keep only the last pick
+			// populated - otherwise a stale camera photo could be posted.
+			if (target === fileInputCamera && fileInputGallery) fileInputGallery.value = '';
+			if (target === fileInputGallery && fileInputCamera) fileInputCamera.value = '';
 			$form.reviewImage = file;
 			if (previewUrl) URL.revokeObjectURL(previewUrl);
 			previewUrl = URL.createObjectURL(file);
@@ -227,6 +232,7 @@
 				<input
 					bind:this={fileInputGallery}
 					type="file"
+					name="reviewImage"
 					accept="image/*"
 					class="hidden"
 					onchange={handleFileSelect}
@@ -242,6 +248,7 @@
 						<button
 							type="button"
 							onclick={clearImage}
+							aria-label={$t('common.remove')}
 							class="btn btn-circle btn-sm absolute top-2 right-2 bg-slate-800/80 hover:bg-red-600"
 						>
 							✕

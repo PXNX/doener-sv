@@ -11,19 +11,21 @@
 
 	const status = $derived(page.status);
 	const errorMessage = $derived(page.error?.message || 'An unexpected error occurred');
-	const isStationNotFound = $derived(status === 404 && errorMessage.includes('Station'));
+	const isSpotNotFound = $derived(status === 404 && errorMessage.includes('Restaurant'));
 
 	function goHome() {
 		goto('/');
 	}
 
 	function goBack() {
-		window.history.back();
+		// history.back() does nothing when the error page was opened directly.
+		if (window.history.length > 1) window.history.back();
+		else goto('/');
 	}
 
 	// Determine which icon to show based on error type
 	const ErrorIcon = $derived.by(() => {
-		if (isStationNotFound) return FluentEmojiMagnifyingGlassTiltedLeft;
+		if (isSpotNotFound) return FluentEmojiMagnifyingGlassTiltedLeft;
 		if (status === 404) return FluentEmojiFaceWithRaisedEyebrow;
 		if (status === 400) return FluentEmojiWarning;
 		if (status >= 500) return FluentEmojiSos;
@@ -32,7 +34,7 @@
 
 	// Determine error title
 	const errorTitle = $derived.by(() => {
-		if (isStationNotFound) return 'Spot Not Found';
+		if (isSpotNotFound) return 'Spot Not Found';
 		if (status === 404) return 'Page Not Found';
 		if (status === 400) return 'Bad Request';
 		if (status >= 500) return 'Server Error';
@@ -41,7 +43,7 @@
 
 	// Determine helpful message
 	const helpMessage = $derived.by(() => {
-		if (isStationNotFound)
+		if (isSpotNotFound)
 			return "The döner spot you're looking for doesn't exist in our database yet. Try searching for it or check the ID.";
 		if (status === 404)
 			return "The page you're looking for doesn't exist. It might have been moved or deleted.";

@@ -72,10 +72,15 @@
 	// svelte-ignore state_referenced_locally
 	let searchResults: DoenerRestaurantResult[] = $state(data.restaurants ?? []);
 	let loading = $state(false);
+	// A restored search term must not show the "no results" state before a search ran.
+	// svelte-ignore state_referenced_locally
+	let searched = $state((data.restaurants?.length ?? 0) > 0);
 
-	// GPS location state
-	let userLatitude = $state<number | null>(null);
-	let userLongitude = $state<number | null>(null);
+	// GPS location state (initialized from URL params so a shared link keeps them)
+	const urlLatitude = page.url.searchParams.get('latitude');
+	const urlLongitude = page.url.searchParams.get('longitude');
+	let userLatitude = $state<number | null>(urlLatitude ? parseFloat(urlLatitude) : null);
+	let userLongitude = $state<number | null>(urlLongitude ? parseFloat(urlLongitude) : null);
 	let gettingLocation = $state(false);
 	let locationError = $state<TranslationKey | null>(null);
 
@@ -203,14 +208,20 @@
 
 	const handleFormSubmit: SubmitFunction = () => {
 		loading = true;
+		searched = true;
 		return async ({ update }) => {
-			await update({ reset: false });
-			loading = false;
+			try {
+				await update({ reset: false });
+			} finally {
+				// A failed update must not leave the whole form disabled forever.
+				loading = false;
+			}
 		};
 	};
 
 	const showEmptyState = $derived(
-		!loading &&
+		searched &&
+			!loading &&
 			searchResults.length === 0 &&
 			(searchTerm.length >= 2 || (userLatitude !== null && userLongitude !== null)),
 	);
@@ -322,7 +333,11 @@
 					disabled={loading}
 				>
 					{#each sortOptions as option (option.value)}
-						<option value={option.value} class="bg-slate-950 text-orange-100">
+						<option
+							value={option.value}
+							class="bg-slate-950 text-orange-100"
+							disabled={option.value === 'distance' && userLatitude === null}
+						>
 							{option.label}
 						</option>
 					{/each}
@@ -360,7 +375,7 @@
 						<div class="flex flex-wrap gap-1.5">
 							{#each [{ name: 'breadSesame', label: `🌰 ${$t('bread.sesame')}`, bind: () => filterBreadSesame, set: (v: boolean) => (filterBreadSesame = v) }, { name: 'breadFluffy', label: `☁️ ${$t('bread.fluffy')}`, bind: () => filterBreadFluffy, set: (v: boolean) => (filterBreadFluffy = v) }, { name: 'breadCrispy', label: `🔥 ${$t('bread.crispy')}`, bind: () => filterBreadCrispy, set: (v: boolean) => (filterBreadCrispy = v) }] as opt}
 								<label
-									class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors
+									class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary
 									{opt.bind()
 										? 'bg-amber-500/25 text-amber-200 border border-amber-400/40'
 										: 'bg-slate-700/40 text-gray-300 border border-transparent hover:bg-slate-700/60'}"
@@ -386,7 +401,7 @@
 						<div class="flex flex-wrap gap-1.5">
 							{#each [{ name: 'meatMinced', label: `🔪 ${$t('meat.minced')}`, bind: () => filterMeatMinced, set: (v: boolean) => (filterMeatMinced = v) }, { name: 'meatLayered', label: `📐 ${$t('meat.layered')}`, bind: () => filterMeatLayered, set: (v: boolean) => (filterMeatLayered = v) }, { name: 'meatChicken', label: `🐔 ${$t('protein.chicken')}`, bind: () => filterMeatChicken, set: (v: boolean) => (filterMeatChicken = v) }, { name: 'meatBeef', label: `🐄 ${$t('protein.beef')}`, bind: () => filterMeatBeef, set: (v: boolean) => (filterMeatBeef = v) }, { name: 'meatLamb', label: `🐑 ${$t('protein.lamb')}`, bind: () => filterMeatLamb, set: (v: boolean) => (filterMeatLamb = v) }] as opt}
 								<label
-									class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors
+									class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary
 									{opt.bind()
 										? 'bg-red-500/25 text-red-200 border border-red-400/40'
 										: 'bg-slate-700/40 text-gray-300 border border-transparent hover:bg-slate-700/60'}"
@@ -412,7 +427,7 @@
 						<div class="flex flex-wrap gap-1.5">
 							{#each [{ name: 'yoghurtSauce', label: `🥛 ${$t('sauce.yoghurt')}`, bind: () => filterYoghurtSauce, set: (v: boolean) => (filterYoghurtSauce = v) }, { name: 'garlicSauce', label: `🧄 ${$t('sauce.garlic')}`, bind: () => filterGarlicSauce, set: (v: boolean) => (filterGarlicSauce = v) }, { name: 'herbalSauce', label: `🌿 ${$t('sauce.herbal')}`, bind: () => filterHerbalSauce, set: (v: boolean) => (filterHerbalSauce = v) }, { name: 'cocktailSauce', label: `🍹 ${$t('sauce.cocktail')}`, bind: () => filterCocktailSauce, set: (v: boolean) => (filterCocktailSauce = v) }, { name: 'spicySauce', label: `🌶️ ${$t('sauce.spicy')}`, bind: () => filterSpicySauce, set: (v: boolean) => (filterSpicySauce = v) }] as opt}
 								<label
-									class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors
+									class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary
 									{opt.bind()
 										? 'bg-blue-500/25 text-blue-200 border border-blue-400/40'
 										: 'bg-slate-700/40 text-gray-300 border border-transparent hover:bg-slate-700/60'}"

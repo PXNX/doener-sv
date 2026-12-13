@@ -30,7 +30,7 @@
 	<div class="card surface">
 		<div class="card-body gap-5 p-6 md:p-8">
 			<a
-				class="btn border-[#e5e5e5] bg-white text-black hover:bg-base-200"
+				class="btn border-[#e5e5e5] bg-white text-black hover:bg-neutral hover:text-neutral-content"
 				href={`/auth/login/google?next=${encodeURIComponent(next)}`}
 			>
 				<LogosGoogleIcon class="size-5" />

@@ -1,6 +1,6 @@
 // src/routes/doener/[id]/edit/+page.server.ts
 // This is for editing a döner LISTING (not a review)
-import { error, redirect, fail } from '@sveltejs/kit';
+import { error, redirect, fail, isRedirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
 import { doenerRestaurants, files } from '$lib/server/schema';
@@ -10,6 +10,7 @@ import { valibot } from 'sveltekit-superforms/adapters/valibot';
 import { createDoenerSchema } from './schema';
 import { getImageUrl, uploadFileFromForm } from '$lib/server/backblaze';
 import { randomUUID } from 'crypto';
+import { getCityFromCoordinates } from '$lib/server/geocode';
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
 	if (!locals.user) {
@@ -102,6 +103,8 @@ export const actions: Actions = {
 		const {
 			restaurantName,
 			doenerImage,
+			latitude,
+			longitude,
 			breadShape,
 			breadHasSesame,
 			breadFluffyInside,
@@ -141,10 +144,19 @@ export const actions: Actions = {
 				imageFileId = fileId;
 			}
 
+			// A moved pin must not keep the old city/country in search results.
+			const locationChanged =
+				Math.abs(latitude - restaurant.latitude) > 1e-6 ||
+				Math.abs(longitude - restaurant.longitude) > 1e-6;
+			const location = locationChanged ? await getCityFromCoordinates(latitude, longitude) : null;
+
 			await db
 				.update(doenerRestaurants)
 				.set({
 					name: restaurantName,
+					latitude,
+					longitude,
+					...(location ? { city: location.city, country: location.country } : {}),
 					doenerImage: imageFileId,
 					breadShape,
 					breadHasSesame,
@@ -163,7 +175,8 @@ export const actions: Actions = {
 
 			throw redirect(303, `/doener/${restaurantId}`);
 		} catch (err) {
-			if (err instanceof Response) throw err;
+			// Redirects are not Responses - rethrow them before reporting failure.
+			if (isRedirect(err)) throw err;
 			console.error('Error updating döner listing:', err);
 			return message(form, 'Failed to update döner listing. Please try again.', { status: 500 });
 		}

@@ -22,7 +22,7 @@ describe('RadarChart', () => {
 		const { container } = render(RadarChart, {
 			props: { axes: [{ label: 'Meat', emoji: '🥩', value: 4 }] },
 		});
-		expect(container.textContent).toBe('');
+		expect(container.textContent).toContain('Not enough ratings');
 	});
 
 	it('shows labels for enough axes', () => {

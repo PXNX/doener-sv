@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle, type PgliteDatabase } from 'drizzle-orm/pglite';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { pushSchema } from 'drizzle-kit/api';
 import * as schema from '../schema';
 import { summarizeRatings } from '../stats';
@@ -32,6 +32,15 @@ async function seed(db: MockDb): Promise<void> {
 	await db.insert(schema.files).values(mockFiles);
 	await db.insert(schema.doenerRestaurants).values(mockRestaurants);
 	await db.insert(schema.doenerReviews).values(mockReviews);
+
+	// Seeded rows use explicit ids, which does not advance the identity
+	// sequences - resync them so app-created rows don't collide on the pk.
+	await db.execute(
+		sql`SELECT setval(pg_get_serial_sequence('doener_restaurants', 'id'), (SELECT COALESCE(MAX(id), 0) FROM doener_restaurants) + 1, false)`,
+	);
+	await db.execute(
+		sql`SELECT setval(pg_get_serial_sequence('doener_reviews', 'id'), (SELECT COALESCE(MAX(id), 0) FROM doener_reviews) + 1, false)`,
+	);
 
 	for (const restaurant of mockRestaurants) {
 		const reviews = await db.query.doenerReviews.findMany({

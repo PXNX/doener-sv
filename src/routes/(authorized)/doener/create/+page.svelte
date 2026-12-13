@@ -234,6 +234,13 @@
 				if (!blob) return;
 				const file = new File([blob], 'cropped-doener.jpg', { type: 'image/jpeg' });
 				$form.doenerImage = file;
+				// The form is posted as multipart FormData from the native input,
+				// so the cropped file must replace whatever the input holds.
+				if (fileInput) {
+					const transfer = new DataTransfer();
+					transfer.items.add(file);
+					fileInput.files = transfer.files;
+				}
 				updatePreview(file);
 				closeCropper();
 			},
@@ -282,9 +289,9 @@
 </svelte:head>
 
 <!-- Image Cropper Modal -->
-<dialog bind:this={cropDialog} class="modal" onclose={resetCropper}>
+<dialog bind:this={cropDialog} class="modal" onclose={resetCropper} aria-labelledby="crop-title">
 	<div class="modal-box max-w-2xl">
-		<h3 class="mb-2 text-xl font-bold text-primary">Crop Your Photo</h3>
+		<h3 id="crop-title" class="mb-2 text-xl font-bold text-primary">Crop Your Photo</h3>
 		<div class="flex justify-center">
 			<canvas
 				bind:this={cropCanvas}
@@ -346,8 +353,8 @@
 					Restaurant Location
 				</h2>
 
-				<label class="form-control w-full">
-					<span class="label-text mb-1 font-medium">
+				<label class="w-full">
+					<span class="mb-1 font-medium">
 						Restaurant Name <span class="text-error">*</span>
 					</span>
 					<input
@@ -357,7 +364,7 @@
 						bind:value={$form.restaurantName}
 						placeholder="e.g., Mustafa's Gemüse Döner"
 						maxlength="50"
-						class="input input-bordered w-full"
+						class="input w-full"
 						class:input-error={$errors.restaurantName}
 						disabled={$submitting}
 					/>
@@ -375,6 +382,9 @@
 						bind:longitude={$form.longitude}
 						onLocationChange={handleLocationChange}
 					/>
+					<!-- The picker renders no native fields; post the pin through hidden inputs. -->
+					<input type="hidden" name="latitude" value={$form.latitude ?? ''} />
+					<input type="hidden" name="longitude" value={$form.longitude ?? ''} />
 					{#if $errors.latitude || $errors.longitude}
 						<p class="mt-1 text-xs text-error">
 							{$errors.latitude || $errors.longitude}

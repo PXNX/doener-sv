@@ -13,7 +13,7 @@
 	let { data } = $props();
 
 	// svelte-ignore state_referenced_locally
-	const { form, errors, message, enhance, submitting } = superForm(data.form, {
+	const { form, errors, message, enhance, submitting, tainted } = superForm(data.form, {
 		validators: valibotClient(createDoenerSchema),
 		multipleSubmits: 'prevent',
 		clearOnSubmit: 'none',
@@ -31,14 +31,19 @@
 	let fileInput: HTMLInputElement | undefined = $state();
 	let allowNavigation = $state(false);
 
-	const hasChanges = $derived($form.doenerImage !== undefined);
+	// Any edited field counts, not just a new photo.
+	const hasChanges = $derived(
+		Object.keys($tainted ?? {}).length > 0 || $form.doenerImage !== undefined,
+	);
 
-	beforeNavigate(({ cancel }) => {
+	beforeNavigate((navigation) => {
 		if (hasChanges && !allowNavigation && !$submitting) {
-			cancel();
+			navigation.cancel();
 			if (confirm('Discard your unsaved changes?')) {
 				allowNavigation = true;
-				void goto(`/doener/${data.restaurant.id}`);
+				// Continue to the destination the user clicked, not always the detail page.
+				const url = navigation.to?.url;
+				void goto(url ? url.pathname + url.search + url.hash : `/doener/${data.restaurant.id}`);
 			}
 		}
 	});
@@ -104,6 +109,18 @@
 	</div>
 {/if}
 
+<!-- Client-side validation blocks the submit before any request is sent; list
+     the errors so the click never looks like it did nothing. -->
+{#if Object.values($errors).some(Boolean)}
+	<div class="alert alert-error mb-4" role="alert">
+		<ul class="list-inside list-disc text-sm">
+			{#each Object.entries($errors) as [field, error] (field)}
+				{#if error}<li>{error}</li>{/if}
+			{/each}
+		</ul>
+	</div>
+{/if}
+
 <form method="POST" enctype="multipart/form-data" use:enhance class="mx-auto max-w-3xl space-y-5">
 	<section class="card surface">
 		<div class="card-body gap-4 p-4 md:p-6">
@@ -112,14 +129,14 @@
 				Restaurant
 			</h2>
 
-			<label class="form-control w-full">
-				<span class="label-text mb-1 font-medium">Restaurant name</span>
+			<label class="w-full">
+				<span class="mb-1 font-medium">Restaurant name</span>
 				<input
 					type="text"
 					name="restaurantName"
 					bind:value={$form.restaurantName}
 					maxlength="50"
-					class="input input-bordered w-full"
+					class="input w-full"
 					class:input-error={$errors.restaurantName}
 					disabled={$submitting}
 				/>
@@ -131,6 +148,9 @@
 			<div>
 				<span class="mb-1 block font-medium">Location</span>
 				<LocationPicker bind:latitude={$form.latitude} bind:longitude={$form.longitude} />
+				<!-- The picker renders no native fields; post the pin through hidden inputs. -->
+				<input type="hidden" name="latitude" value={$form.latitude ?? ''} />
+				<input type="hidden" name="longitude" value={$form.longitude ?? ''} />
 				{#if $errors.latitude || $errors.longitude}
 					<span class="mt-1 block text-xs text-error">{$errors.latitude || $errors.longitude}</span>
 				{/if}
@@ -205,15 +225,17 @@
 	<section class="card surface">
 		<div class="card-body gap-4 p-4 md:p-6">
 			<h2 class="text-lg font-semibold text-primary-content">Bread</h2>
-			<label class="form-control">
-				<span class="label-text mb-1">Bread shape</span>
+			<label>
+				<span class="mb-1">Bread shape</span>
 				<select
-					class="select select-bordered w-full"
+					name="breadShape"
+					class="select w-full"
 					value={$form.breadShape}
 					onchange={(event) =>
 						($form.breadShape = event.currentTarget.value as 'triangular' | 'circular' | 'long')}
 					disabled={$submitting}
 				>
+					<option value="" disabled>Choose…</option>
 					<option value="triangular">Triangular</option>
 					<option value="circular">Circular</option>
 					<option value="long">Long</option>
@@ -255,45 +277,51 @@
 		<div class="card-body gap-4 p-4 md:p-6">
 			<h2 class="text-lg font-semibold text-primary-content">Meat</h2>
 			<div class="grid gap-3 sm:grid-cols-3">
-				<label class="form-control">
-					<span class="label-text mb-1">Style</span>
+				<label>
+					<span class="mb-1">Style</span>
 					<select
-						class="select select-bordered"
+						name="meatType"
+						class="select"
 						value={$form.meatType}
 						onchange={(event) =>
 							($form.meatType = event.currentTarget.value as 'minced' | 'layered')}
 						disabled={$submitting}
 					>
+						<option value="" disabled>Choose…</option>
 						<option value="layered">Layered</option>
 						<option value="minced">Minced</option>
 					</select>
 				</label>
-				<label class="form-control">
-					<span class="label-text mb-1">Protein</span>
+				<label>
+					<span class="mb-1">Protein</span>
 					<select
-						class="select select-bordered"
+						name="meatProtein"
+						class="select"
 						value={$form.meatProtein}
 						onchange={(event) =>
 							($form.meatProtein = event.currentTarget.value as
 								'chicken' | 'beef' | 'lamb' | 'mixed')}
 						disabled={$submitting}
 					>
+						<option value="" disabled>Choose…</option>
 						<option value="chicken">Chicken</option>
 						<option value="beef">Beef</option>
 						<option value="lamb">Lamb</option>
 						<option value="mixed">Mixed</option>
 					</select>
 				</label>
-				<label class="form-control">
-					<span class="label-text mb-1">Seasoning</span>
+				<label>
+					<span class="mb-1">Seasoning</span>
 					<select
-						class="select select-bordered"
+						name="meatSeasoning"
+						class="select"
 						value={$form.meatSeasoning}
 						onchange={(event) =>
 							($form.meatSeasoning = event.currentTarget.value as
 								'pure' | 'seasoned' | 'phosphate')}
 						disabled={$submitting}
 					>
+						<option value="" disabled>Choose…</option>
 						<option value="pure">Pure</option>
 						<option value="seasoned">Seasoned</option>
 						<option value="phosphate">Phosphate</option>
@@ -307,10 +335,11 @@
 		<div class="card-body gap-4 p-4 md:p-6">
 			<h2 class="text-lg font-semibold text-primary-content">Toppings & sauces</h2>
 			<div class="grid gap-3 sm:grid-cols-2">
-				<label class="form-control">
-					<span class="label-text mb-1">Onions</span>
+				<label>
+					<span class="mb-1">Onions</span>
 					<select
-						class="select select-bordered"
+						name="onionLevel"
+						class="select"
 						value={$form.onionLevel ?? ''}
 						onchange={(event) =>
 							($form.onionLevel = (event.currentTarget.value || null) as 'mild' | 'spicy' | null)}
@@ -321,10 +350,11 @@
 						<option value="spicy">Spicy</option>
 					</select>
 				</label>
-				<label class="form-control">
-					<span class="label-text mb-1">Red cabbage</span>
+				<label>
+					<span class="mb-1">Red cabbage</span>
 					<select
-						class="select select-bordered"
+						name="krautLevel"
+						class="select"
 						value={$form.krautLevel ?? ''}
 						onchange={(event) =>
 							($form.krautLevel = (event.currentTarget.value || null) as 'mild' | 'sour' | null)}

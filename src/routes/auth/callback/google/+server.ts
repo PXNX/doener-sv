@@ -20,9 +20,12 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		return new Response('Invalid request', { status: 400 });
 	}
 
-	// Extract the random state and redirect URL
+	// Extract the random state and redirect URL. Only same-origin paths are
+	// allowed, otherwise `next=//evil.com` would redirect off-site after login.
 	const [storedState, encodedRedirect] = storedStateWithRedirect.split('|');
-	const redirectTo = encodedRedirect ? decodeURIComponent(encodedRedirect) : '/';
+	const decodedRedirect = encodedRedirect ? decodeURIComponent(encodedRedirect) : '/';
+	const redirectTo =
+		decodedRedirect.startsWith('/') && !decodedRedirect.startsWith('//') ? decodedRedirect : '/';
 
 	console.log('🔍 Callback - Extracted redirect URL:', redirectTo);
 

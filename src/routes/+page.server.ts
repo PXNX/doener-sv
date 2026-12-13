@@ -1,4 +1,5 @@
 // src/routes/+page.server.ts
+import { error } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
 import { doenerRestaurants, doenerReviews } from '$lib/server/schema';
@@ -173,9 +174,10 @@ async function searchRestaurants(
 				? (imageUrls.get(aggregated.latestReviewImageId) ?? null)
 				: null,
 		}));
-	} catch (error) {
-		console.error('Search error:', error);
-		return [];
+	} catch (cause) {
+		// Don't disguise an outage as "no results" - let the error page show it.
+		console.error('Search error:', cause);
+		throw error(500, 'Search failed. Please try again.');
 	}
 }
 

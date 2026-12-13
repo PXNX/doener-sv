@@ -3,8 +3,7 @@
 	import { onMount, type Snippet } from 'svelte';
 	import CookieBanner from '$lib/components/CookieBanner.svelte';
 	import Sidebar from '$lib/components/Sidebar.svelte';
-	import { locale, setDeviceLocale, setLocale } from '$lib/i18n';
-	import { translate } from '$lib/i18n/messages';
+	import { locale, setDeviceLocale, setLocale, t } from '$lib/i18n';
 	import type { LayoutData } from './$types';
 	import '../app.css';
 
@@ -28,8 +27,8 @@
 </script>
 
 <svelte:head>
-	<title>{translate(data.locale, 'app.title')}</title>
-	<meta name="description" content={translate(data.locale, 'app.description')} />
+	<title>{$t('app.title')}</title>
+	<meta name="description" content={$t('app.description')} />
 	<meta name="view-transition" content="same-origin" />
 </svelte:head>
 

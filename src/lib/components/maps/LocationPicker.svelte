@@ -5,6 +5,7 @@
 	import FluentDismiss20Regular from '~icons/fluent/dismiss-20-regular';
 	import FluentMap24Regular from '~icons/fluent/map-24-regular';
 	import { browser } from '$app/env';
+	import { t } from '$lib/i18n';
 
 	interface NominatimPlace {
 		place_id: number;
@@ -143,6 +144,7 @@
 				type="text"
 				bind:value={searchQuery}
 				onkeydown={handleSearchKeydown}
+				aria-label={$t('search.locationLabel')}
 				placeholder="Search for address or place..."
 				class="input w-full rounded-xl border-2 border-orange-500/40 bg-slate-900/50 pr-12 pl-12 text-white placeholder-orange-300/50 backdrop-blur-sm transition-all duration-200 focus:border-orange-500 focus:bg-slate-900/70 focus:ring-2 focus:ring-orange-500/50"
 			/>
@@ -153,6 +155,7 @@
 				<button
 					type="button"
 					onclick={clearSearch}
+					aria-label={$t('search.clearLocation')}
 					class="absolute top-1/2 right-4 -translate-y-1/2 text-orange-400 hover:text-orange-300"
 				>
 					<FluentDismiss20Regular class="size-5" />

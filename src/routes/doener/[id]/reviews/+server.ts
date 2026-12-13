@@ -52,9 +52,11 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
 	return json(reviews);
 };
 
-export const POST: RequestHandler = async ({ params, request }) => {
+export const POST: RequestHandler = async ({ params, request, locals }) => {
 	const restaurantId = parseInt(params.id);
 	if (isNaN(restaurantId)) throw error(400, 'Invalid ID');
+
+	if (!locals.user) throw error(401, 'Log in to upvote a review');
 
 	const body = await request.json();
 	const reviewId = parseInt(body.reviewId);

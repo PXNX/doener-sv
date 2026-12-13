@@ -61,16 +61,31 @@
 </a>
 
 <div class="drawer lg:drawer-open">
-	<input id="app-drawer" type="checkbox" class="drawer-toggle" bind:checked={open} />
+	<!-- Kept for the daisyUI drawer CSS; the visible trigger is a real button below. -->
+	<input
+		id="app-drawer"
+		type="checkbox"
+		class="drawer-toggle"
+		bind:checked={open}
+		tabindex="-1"
+		aria-hidden="true"
+	/>
 
 	<div class="drawer-content flex min-h-dvh flex-col">
 		<!-- Mobile top bar: everything sits behind the drawer to save vertical space on desktop. -->
 		<header
 			class="navbar sticky top-0 z-30 gap-2 border-b border-base-300 bg-base-100/90 px-3 backdrop-blur lg:hidden"
 		>
-			<label for="app-drawer" class="btn btn-square btn-ghost" aria-label={$t('nav.menu')}>
+			<button
+				type="button"
+				class="btn btn-square btn-ghost"
+				aria-label={$t('nav.menu')}
+				aria-expanded={open}
+				aria-controls="app-navigation"
+				onclick={() => (open = true)}
+			>
 				<FluentNavigation24Regular class="size-5" />
-			</label>
+			</button>
 			<a href="/" class="flex items-center gap-2 font-bold text-base-content">
 				<span
 					class="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-secondary text-primary-content"
@@ -106,12 +121,23 @@
 			<a href="/changelog" class="link link-hover hover:text-base-content/70">
 				{$t('nav.changelog')}
 			</a>
+			<span class="mx-1">·</span>
+			<button
+				type="button"
+				class="link link-hover hover:text-base-content/70"
+				onclick={() => window.dispatchEvent(new CustomEvent('doener:cookie-settings'))}
+			>
+				{$t('cookies.settings')}
+			</button>
 		</footer>
 	</div>
 
 	<div class="drawer-side z-40">
 		<label for="app-drawer" aria-label={$t('nav.closeMenu')} class="drawer-overlay"></label>
-		<aside class="flex min-h-full w-64 flex-col border-r border-base-300 bg-base-200">
+		<aside
+			id="app-navigation"
+			class="flex min-h-full w-64 flex-col border-r border-base-300 bg-base-200"
+		>
 			<a href="/" class="flex items-center gap-3 px-5 pt-6 pb-5">
 				<span
 					class="flex size-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-secondary text-primary-content shadow-lg shadow-primary/20"

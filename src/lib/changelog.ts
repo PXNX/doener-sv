@@ -64,6 +64,22 @@ export const releases: Release[] = [
 				kind: 'fixed',
 				text: 'Sorting reviews by score applies immediately and stays correct while you upvote.',
 			},
+			{
+				kind: 'fixed',
+				text: 'Adding and editing a döner spot now saves the map pin and every selected option instead of failing.',
+			},
+			{
+				kind: 'fixed',
+				text: 'The cropped photo and gallery photos are the ones that actually get uploaded.',
+			},
+			{
+				kind: 'fixed',
+				text: 'The edit form lists what still needs fixing instead of doing nothing, and moving a spot updates its city.',
+			},
+			{
+				kind: 'security',
+				text: 'After signing in you are only ever returned to this site.',
+			},
 		],
 	},
 	{

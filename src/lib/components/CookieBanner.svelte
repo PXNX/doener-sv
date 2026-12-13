@@ -17,6 +17,11 @@
 		} catch {
 			visible = true;
 		}
+
+		// Consent can be revisited from the footer even after it was saved.
+		const openSettings = () => preferences?.showModal();
+		window.addEventListener('doener:cookie-settings', openSettings);
+		return () => window.removeEventListener('doener:cookie-settings', openSettings);
 	});
 
 	function save(choice: { analytics: boolean; marketing: boolean }) {

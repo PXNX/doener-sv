@@ -116,4 +116,8 @@
 			</text>
 		{/each}
 	</svg>
+{:else}
+	<p class="py-6 text-center text-sm text-base-content/50">
+		Not enough ratings yet for a taste profile.
+	</p>
 {/if}
