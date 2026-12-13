@@ -4,6 +4,7 @@
 	import FluentSearch20Regular from '~icons/fluent/search-20-regular';
 	import FluentDismiss20Regular from '~icons/fluent/dismiss-20-regular';
 	import FluentMap24Regular from '~icons/fluent/map-24-regular';
+	import { browser } from '$app/env';
 
 	interface NominatimPlace {
 		place_id: number;
@@ -246,22 +247,28 @@
 	<!-- Map Container -->
 	<div class="overflow-hidden rounded-xl border-2 border-orange-500/40 bg-slate-900/50 shadow-xl">
 		<div class="h-100 w-full">
-			{#await import('$lib/components/maps/InteractiveMap.svelte')}
+			{#if browser}
+				{#await import('$lib/components/maps/InteractiveMap.svelte')}
+					<div class="flex h-full items-center justify-center">
+						<FluentMap24Regular class="size-12 animate-pulse text-orange-400/50" />
+					</div>
+				{:then { default: InteractiveMap }}
+					<InteractiveMap
+						latitude={latitude ?? BERLIN_LAT}
+						longitude={longitude ?? BERLIN_LON}
+						onLocationChange={async (lat, lon) => {
+							latitude = lat;
+							longitude = lon;
+							onLocationChange?.(lat, lon);
+							await reverseGeocode(lat, lon);
+						}}
+					/>
+				{/await}
+			{:else}
 				<div class="flex h-full items-center justify-center">
-					<FluentMap24Regular class="size-12 animate-pulse text-orange-400/50" />
+					<FluentMap24Regular class="size-12 text-orange-400/50" />
 				</div>
-			{:then { default: InteractiveMap }}
-				<InteractiveMap
-					latitude={latitude ?? BERLIN_LAT}
-					longitude={longitude ?? BERLIN_LON}
-					onLocationChange={async (lat, lon) => {
-						latitude = lat;
-						longitude = lon;
-						onLocationChange?.(lat, lon);
-						await reverseGeocode(lat, lon);
-					}}
-				/>
-			{/await}
+			{/if}
 		</div>
 	</div>
 </div>
