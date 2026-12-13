@@ -81,6 +81,10 @@ export const releases: Release[] = [
 				text: 'The home and login pages were redesigned and are fully translated.',
 			},
 			{
+				kind: 'changed',
+				text: 'The changelog groups entries by type and no longer shows the release calendar.',
+			},
+			{
 				kind: 'fixed',
 				text: 'Sorting reviews by score applies immediately and stays correct while you upvote.',
 			},
