@@ -6,7 +6,7 @@ import { randomUUID } from 'crypto';
 import type { Actions, PageServerLoad } from './$types';
 import { uploadFileFromForm } from '$lib/server/backblaze';
 import { superValidate, message } from 'sveltekit-superforms';
-import { valibot } from 'sveltekit-superforms/adapters';
+import { valibot } from 'sveltekit-superforms/adapters/valibot';
 import { createDoenerSchema } from './schema';
 
 async function getCityFromCoordinates(

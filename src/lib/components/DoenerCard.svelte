@@ -13,8 +13,9 @@
 		rankingLabel?: string;
 	}
 
-	let { restaurant, position, rankingLabel = 'Overall rating' }: Props = $props();
+	let { restaurant, position, rankingLabel }: Props = $props();
 	const rating = $derived(restaurant.averageRating ?? 0);
+	const rankingText = $derived(rankingLabel ?? $t('sort.overall'));
 
 	function ratingColor(value: number) {
 		if (value >= 4.5) return 'text-success';
@@ -94,7 +95,7 @@
 				{#if restaurant.reviewCount > 0}
 					<div class="text-right">
 						<p class="text-[10px] font-semibold tracking-[0.12em] text-white/40 uppercase">
-							{rankingLabel}
+							{rankingText}
 						</p>
 						<div class="mt-1 flex items-center justify-end gap-1">
 							<FluentStar20Filled class="size-4 {ratingColor(rating)}" />

@@ -57,7 +57,7 @@
 	href="#main-content"
 	class="sr-only rounded-lg bg-primary px-4 py-2 font-semibold text-primary-content focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50"
 >
-	Skip to content
+	{$t('a11y.skipToContent')}
 </a>
 
 <div class="drawer lg:drawer-open">
@@ -99,9 +99,13 @@
 		</main>
 
 		<footer class="px-4 pb-6 text-center text-xs text-base-content/50">
-			<a href="/privacy-policy" class="link link-hover hover:text-base-content/70">Privacy</a>
+			<a href="/privacy-policy" class="link link-hover hover:text-base-content/70">
+				{$t('footer.privacy')}
+			</a>
 			<span class="mx-1">·</span>
-			<a href="/changelog" class="link link-hover hover:text-base-content/70">Changelog</a>
+			<a href="/changelog" class="link link-hover hover:text-base-content/70">
+				{$t('nav.changelog')}
+			</a>
 		</footer>
 	</div>
 
@@ -124,7 +128,7 @@
 				</span>
 			</a>
 
-			<nav class="flex-1 space-y-1 overflow-y-auto px-3 py-2" aria-label="Main">
+			<nav class="flex-1 space-y-1 overflow-y-auto px-3 py-2" aria-label={$t('nav.main')}>
 				{#each navItems as item (item.href)}
 					<a
 						href={item.href}
@@ -162,7 +166,7 @@
 									href="/admin/reviews"
 									aria-current={isActive('/admin/reviews') ? 'page' : undefined}
 								>
-									Reviews
+									{$t('admin.reviews')}
 								</a>
 							</li>
 							<li>
@@ -170,7 +174,7 @@
 									href="/admin/doener"
 									aria-current={isActive('/admin/doener') ? 'page' : undefined}
 								>
-									Döner listings
+									{$t('admin.doener')}
 								</a>
 							</li>
 						</ul>

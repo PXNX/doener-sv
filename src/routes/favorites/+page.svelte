@@ -7,6 +7,7 @@
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
 	import FluentDelete24Regular from '~icons/fluent/delete-24-regular';
 	import { resolve } from '$app/paths';
+	import { t } from '$lib/i18n';
 	import DoenerCard from '$lib/components/DoenerCard.svelte';
 	import type { DoenerRestaurantResult } from '$lib/types';
 
@@ -14,6 +15,7 @@
 
 	let favorites = $state<number[]>([]);
 	let isLoading = $state(true);
+	let loadError = $state(false);
 	let restaurants: DoenerRestaurantResult[] = $state([]);
 	let clearDialog = $state<HTMLDialogElement>();
 
@@ -53,10 +55,12 @@
 			if (response.ok) {
 				const data = await response.json();
 				restaurants = data.restaurants || [];
+			} else {
+				loadError = true;
 			}
 		} catch (error) {
 			console.error('Failed to fetch favorite restaurants:', error);
-			restaurants = [];
+			loadError = true;
 		} finally {
 			isLoading = false;
 		}
@@ -70,8 +74,8 @@
 </script>
 
 <svelte:head>
-	<title>My Favorites - Döner Rating</title>
-	<meta name="description" content="Your favorite döner spots" />
+	<title>{$t('favorites.heading')} - {$t('app.title')}</title>
+	<meta name="description" content={$t('favorites.heading')} />
 </svelte:head>
 
 <header class="mb-6 flex flex-wrap items-center gap-3">
@@ -79,9 +83,9 @@
 		<FluentEmojiGlowingStar class="size-6" />
 	</div>
 	<div class="min-w-0 flex-1">
-		<h1 class="text-2xl font-black text-base-content">My Favorite Döner Spots</h1>
+		<h1 class="text-2xl font-black text-base-content">{$t('favorites.heading')}</h1>
 		<p class="text-sm text-base-content/60">
-			{restaurants.length} spot{restaurants.length !== 1 ? 's' : ''} saved
+			{$t('favorites.count', { count: restaurants.length })}
 		</p>
 	</div>
 	{#if restaurants.length > 0}
@@ -91,7 +95,7 @@
 			aria-haspopup="dialog"
 		>
 			<FluentDelete24Regular class="size-4" />
-			Clear All
+			{$t('favorites.clearAll')}
 		</button>
 	{/if}
 </header>
@@ -101,13 +105,20 @@
 	<div class="card surface">
 		<div class="card-body items-center gap-3 py-10">
 			<span class="loading loading-ring loading-md text-primary"></span>
-			<span class="text-sm font-medium text-base-content/70">Loading your favorites...</span>
+			<span class="text-sm font-medium text-base-content/70">{$t('favorites.loading')}</span>
 		</div>
 	</div>
 {/if}
 
+<!-- Error State -->
+{#if !isLoading && loadError}
+	<div class="alert alert-error">
+		<span>{$t('favorites.loadError')}</span>
+	</div>
+{/if}
+
 <!-- Restaurant Cards -->
-{#if !isLoading && restaurants.length > 0}
+{#if !isLoading && !loadError && restaurants.length > 0}
 	<div class="grid gap-4 lg:grid-cols-2">
 		{#each restaurants as restaurant (restaurant.id)}
 			<DoenerCard {restaurant} />
@@ -116,7 +127,7 @@
 {/if}
 
 <!-- Empty State -->
-{#if !isLoading && restaurants.length === 0}
+{#if !isLoading && !loadError && restaurants.length === 0}
 	<div class="card surface">
 		<div class="card-body items-center justify-center gap-4 py-16 text-center">
 			<div
@@ -125,13 +136,13 @@
 			>
 				😢
 			</div>
-			<h2 class="text-xl font-bold text-base-content">No favorites yet</h2>
+			<h2 class="text-xl font-bold text-base-content">{$t('favorites.emptyTitle')}</h2>
 			<p class="max-w-md text-sm text-base-content/60">
-				Start adding döner spots to your favorites by clicking the star icon on restaurant pages.
+				{$t('favorites.emptyBody')}
 			</p>
 			<a href={resolve('/')} class="btn btn-primary mt-2">
 				<FluentFood20Filled class="size-5" />
-				Find Döner Spots
+				{$t('favorites.findSpots')}
 				<FluentArrowRight24Regular class="size-5" />
 			</a>
 		</div>
@@ -142,18 +153,21 @@
 <dialog bind:this={clearDialog} class="modal" aria-labelledby="clear-favorites-title">
 	<div class="modal-box">
 		<h2 id="clear-favorites-title" class="text-lg font-bold text-base-content">
-			Clear all favorites?
+			{$t('favorites.clearTitle')}
 		</h2>
 		<p class="mt-2 text-sm text-base-content/60">
-			This removes {favorites.length} saved spot{favorites.length !== 1 ? 's' : ''} from this device.
-			You can add them again from any restaurant page.
+			{$t('favorites.clearBody', { count: favorites.length })}
 		</p>
 		<div class="modal-action">
-			<button class="btn btn-sm" onclick={() => clearDialog?.close()}>Cancel</button>
-			<button class="btn btn-error btn-sm" onclick={clearAllFavorites}>Clear all</button>
+			<button class="btn btn-sm" onclick={() => clearDialog?.close()}>
+				{$t('common.cancel')}
+			</button>
+			<button class="btn btn-error btn-sm" onclick={clearAllFavorites}>
+				{$t('favorites.clearAll')}
+			</button>
 		</div>
 	</div>
 	<form method="dialog" class="modal-backdrop">
-		<button>close</button>
+		<button>{$t('common.close')}</button>
 	</form>
 </dialog>

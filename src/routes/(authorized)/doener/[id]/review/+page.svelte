@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { superForm } from 'sveltekit-superforms';
-	import { valibotClient } from 'sveltekit-superforms/adapters';
+	import { valibotClient } from 'sveltekit-superforms/adapters/valibot';
 	import { createReviewSchema } from './schema';
 	import BackButton from '$lib/components/BackButton.svelte';
 	import FluentCheckmark20Filled from '~icons/fluent/checkmark-20-filled';

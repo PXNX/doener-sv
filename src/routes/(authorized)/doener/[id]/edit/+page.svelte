@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { beforeNavigate, goto } from '$app/navigation';
 	import { superForm } from 'sveltekit-superforms';
-	import { valibotClient } from 'sveltekit-superforms/adapters';
+	import { valibotClient } from 'sveltekit-superforms/adapters/valibot';
 	import { createDoenerSchema } from './schema';
 	import BackButton from '$lib/components/BackButton.svelte';
 	import LocationPicker from '$lib/components/maps/LocationPicker.svelte';

@@ -201,7 +201,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.restaurant.name} — Döner Rating</title>
+	<title>{data.restaurant.name} — {$t('app.title')}</title>
 </svelte:head>
 
 <BackButton href="/" class="mb-4" />
@@ -236,7 +236,7 @@
 				</div>
 				<button
 					onclick={toggleFavorite}
-					aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+					aria-label={isFavorite ? $t('detail.favoriteRemove') : $t('detail.favoriteAdd')}
 					aria-pressed={isFavorite}
 					class="btn btn-circle {isFavorite
 						? 'btn-primary'
@@ -289,7 +289,7 @@
 </section>
 
 {#if a}
-	<section class="mb-5" aria-label="Taste scorecard">
+	<section class="mb-5" aria-label={$t('detail.ratings')}>
 		<div class="mb-3 flex items-end justify-between gap-4">
 			<div>
 				<h2 class="text-2xl font-bold text-white">{$t('detail.ratings')}</h2>
@@ -351,7 +351,9 @@
 							{#if primaryMeatStyle}<span
 									class="rounded-full border border-orange-400/25 bg-orange-400/10 px-2 py-1 text-xs text-orange-100"
 								>
-									🥩 {primaryMeatStyle === 'minced' ? 'Minced' : 'Layered'}
+									🥩 {primaryMeatStyle === 'minced'
+										? $t('card.meat.minced')
+										: $t('card.meat.layered')}
 								</span>{/if}
 						</div>
 					</div>
@@ -409,7 +411,7 @@
 				</p>
 				<h3 class="mt-1 font-semibold text-white">{$t('detail.meatAndBread')}</h3>
 				<div class="mt-4 space-y-3">
-					{#each [{ label: 'Meat juiciness', value: a.avgJuiciness }, { label: 'Meat crispiness', value: a.avgMeatCrispiness }, { label: 'Bread crispiness', value: a.avgBreadCrispiness }, { label: 'Bread fluffiness', value: a.avgFluffy }] as metric}
+					{#each [{ label: $t('detail.meatJuiciness'), value: a.avgJuiciness }, { label: $t('detail.meatCrispiness'), value: a.avgMeatCrispiness }, { label: $t('detail.breadCrispiness'), value: a.avgBreadCrispiness }, { label: $t('detail.breadFluffiness'), value: a.avgFluffy }] as metric}
 						<div>
 							<div class="mb-1 flex items-center justify-between text-sm">
 								<span class="text-slate-300">{metric.label}</span><span
@@ -439,7 +441,13 @@
 							<p class="text-xl">
 								{size.label === 'small' ? '🤏' : size.label === 'medium' ? '👌' : '💪'}
 							</p>
-							<p class="mt-1 text-xs font-semibold capitalize text-slate-200">{size.label}</p>
+							<p class="mt-1 text-xs font-semibold text-slate-200">
+								{size.label === 'small'
+									? $t('size.small')
+									: size.label === 'medium'
+										? $t('size.medium')
+										: $t('size.large')}
+							</p>
 							<p class="text-xs text-slate-500">{size.pct}%</p>
 						</div>
 					{/each}
@@ -472,7 +480,7 @@
 {/if}
 
 {#if data.restaurant.reviewCount > 0}
-	<section class="mb-6 rounded-3xl bg-slate-900/45 p-4 sm:p-5" aria-label="Community reviews">
+	<section class="mb-6 rounded-3xl bg-slate-900/45 p-4 sm:p-5" aria-label={$t('detail.reviews')}>
 		<div class="flex items-center justify-between gap-4">
 			<h2 class="text-xl font-bold text-base-content">{$t('detail.reviews')}</h2>
 			<button
@@ -523,7 +531,7 @@
 									<div class="flex items-center gap-2">
 										<button
 											onclick={() => upvote(review.id)}
-											aria-label="Upvote this review"
+											aria-label={$t('detail.upvote')}
 											class="btn btn-ghost btn-xs gap-1"
 										>
 											👍 {review.upvotes ?? 0}
@@ -551,7 +559,7 @@
 										class="mt-4 h-48 w-full rounded-xl object-cover"
 									/>{/if}
 								<div class="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
-									{#each [{ label: 'Meat', value: review.meatRating }, { label: 'Bread', value: review.breadRating }, { label: 'Veggies', value: review.veggiesRating }, { label: 'Sauce', value: review.sauceRating }, { label: 'Flavor', value: review.overallFlavorRating }, { label: 'Hygiene', value: review.cleanlinessRating }] as metric (metric.label)}
+									{#each [{ label: $t('category.meat'), value: review.meatRating }, { label: $t('category.bread'), value: review.breadRating }, { label: $t('category.veggies'), value: review.veggiesRating }, { label: $t('category.sauce'), value: review.sauceRating }, { label: $t('category.flavor'), value: review.overallFlavorRating }, { label: $t('category.hygiene'), value: review.cleanlinessRating }] as metric (metric.label)}
 										<div>
 											<div class="mb-1 flex justify-between text-[11px] text-slate-500">
 												<span>{metric.label}</span><span>{metric.value ?? '—'}</span>

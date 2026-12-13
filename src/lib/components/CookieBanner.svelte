@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
+	import { t } from '$lib/i18n';
 
 	const STORAGE_KEY = 'doener_cookie_consent';
 
@@ -33,74 +34,79 @@
 </script>
 
 {#if visible}
-	<div class="fixed inset-x-0 bottom-0 z-50 p-3 sm:p-4" role="region" aria-label="Cookie consent">
+	<div
+		class="fixed inset-x-0 bottom-0 z-50 p-3 sm:p-4"
+		role="region"
+		aria-label={$t('cookies.region')}
+	>
 		<div
 			class="alert mx-auto flex max-w-3xl flex-col items-start gap-3 border border-primary/30 bg-base-200/95 shadow-2xl backdrop-blur-sm sm:flex-row sm:items-center"
 		>
 			<span class="text-2xl" aria-hidden="true">🍪</span>
 			<div class="flex-1 text-sm text-base-content/80">
-				We use only essential cookies to keep your session and preferences working. Optional
-				analytics stay off unless you allow them.
-				<a href="/privacy-policy" class="link link-primary">Privacy policy</a>
+				{$t('cookies.message')}
+				<a href="/privacy-policy" class="link link-primary">{$t('footer.privacy')}</a>
 			</div>
 			<div class="flex flex-wrap gap-2">
 				<button class="btn btn-ghost btn-sm" onclick={() => preferences?.showModal()}>
-					Preferences
+					{$t('cookies.preferences')}
 				</button>
 				<button
 					class="btn btn-outline btn-sm"
 					onclick={() => save({ analytics: false, marketing: false })}
 				>
-					Reject optional
+					{$t('cookies.reject')}
 				</button>
 				<button
 					class="btn btn-primary btn-sm"
 					onclick={() => save({ analytics: true, marketing: true })}
 				>
-					Accept all
+					{$t('cookies.accept')}
 				</button>
 			</div>
 		</div>
 	</div>
 {/if}
 
-<dialog bind:this={preferences} class="modal">
+<dialog bind:this={preferences} class="modal" aria-labelledby="cookie-preferences-title">
 	<div class="modal-box">
-		<h3 class="text-lg font-bold">Cookie preferences</h3>
+		<h3 id="cookie-preferences-title" class="text-lg font-bold">{$t('cookies.title')}</h3>
 		<p class="mt-1 text-sm text-base-content/60">
-			Choose which optional cookies we may use. Essential cookies are always active.
+			{$t('cookies.body')}
 		</p>
 		<div class="mt-4 space-y-2">
 			<label class="flex items-center justify-between rounded-lg bg-base-200 px-3 py-2">
 				<span>
-					<span class="block text-sm font-semibold">Essential</span>
-					<span class="block text-xs text-base-content/50">Session, language, favorites</span>
+					<span class="block text-sm font-semibold">{$t('cookies.essential')}</span>
+					<span class="block text-xs text-base-content/50">{$t('cookies.essentialDesc')}</span>
 				</span>
 				<input type="checkbox" class="toggle toggle-primary toggle-sm" checked disabled />
 			</label>
 			<label class="flex items-center justify-between rounded-lg bg-base-200 px-3 py-2">
 				<span>
-					<span class="block text-sm font-semibold">Analytics</span>
-					<span class="block text-xs text-base-content/50">Anonymous usage statistics</span>
+					<span class="block text-sm font-semibold">{$t('cookies.analytics')}</span>
+					<span class="block text-xs text-base-content/50">{$t('cookies.analyticsDesc')}</span>
 				</span>
 				<input type="checkbox" class="toggle toggle-primary toggle-sm" bind:checked={analytics} />
 			</label>
 			<label class="flex items-center justify-between rounded-lg bg-base-200 px-3 py-2">
 				<span>
-					<span class="block text-sm font-semibold">Marketing</span>
-					<span class="block text-xs text-base-content/50">Personalized recommendations</span>
+					<span class="block text-sm font-semibold">{$t('cookies.marketing')}</span>
+					<span class="block text-xs text-base-content/50">{$t('cookies.marketingDesc')}</span>
 				</span>
 				<input type="checkbox" class="toggle toggle-primary toggle-sm" bind:checked={marketing} />
 			</label>
 		</div>
 		<div class="modal-action">
-			<button class="btn btn-sm" onclick={() => preferences?.close()}>Cancel</button>
+			<button class="btn btn-sm" onclick={() => preferences?.close()}>
+				{$t('common.cancel')}
+			</button>
 			<button class="btn btn-primary btn-sm" onclick={() => save({ analytics, marketing })}>
-				Save choices
+				{$t('cookies.save')}
 			</button>
 		</div>
 	</div>
 	<form method="dialog" class="modal-backdrop">
-		<button>close</button>
+		<button>{$t('common.close')}</button>
 	</form>
 </dialog>

@@ -5,7 +5,7 @@ import { doenerRestaurants, doenerReviews, files } from '$lib/server/schema';
 import { eq, and, sql } from 'drizzle-orm';
 import { getImageUrl, uploadFileFromForm } from '$lib/server/backblaze';
 import { superValidate, message } from 'sveltekit-superforms';
-import { valibot } from 'sveltekit-superforms/adapters';
+import { valibot } from 'sveltekit-superforms/adapters/valibot';
 import { createReviewSchema } from './schema';
 import { randomUUID } from 'crypto';
 

@@ -10,6 +10,7 @@
 	import type { DoenerRestaurantResult } from '$lib/types';
 	import { page } from '$app/state';
 	import { t } from '$lib/i18n';
+	import type { TranslationKey } from '$lib/i18n/messages';
 	import DoenerCard from '$lib/components/DoenerCard.svelte';
 
 	const sortValues = ['overall', 'meat', 'bread', 'veggies', 'sauce', 'distance'] as const;
@@ -67,14 +68,16 @@
 
 	// Search state
 	let searchTerm = $state(urlSearchTerm || getFromStorage(STORAGE_KEYS.searchTerm, ''));
-	let searchResults: DoenerRestaurantResult[] = $state([]);
+	// Seed from the load data so results are in the SSR HTML, not only after hydration.
+	// svelte-ignore state_referenced_locally
+	let searchResults: DoenerRestaurantResult[] = $state(data.restaurants ?? []);
 	let loading = $state(false);
 
 	// GPS location state
 	let userLatitude = $state<number | null>(null);
 	let userLongitude = $state<number | null>(null);
 	let gettingLocation = $state(false);
-	let locationError = $state<string | null>(null);
+	let locationError = $state<TranslationKey | null>(null);
 
 	// Filters - initialize from URL params or localStorage
 	const savedFilters = getFromStorage<Record<string, boolean | SortBy>>(STORAGE_KEYS.filters, {});
@@ -153,13 +156,13 @@
 			console.error('Location error:', error);
 			const code = (error as { code?: number }).code;
 			if (code === 1) {
-				locationError = 'Location access denied. Please enable location permissions.';
+				locationError = 'search.locationDenied';
 			} else if (code === 2) {
-				locationError = 'Location unavailable. Please try again.';
+				locationError = 'search.locationUnavailable';
 			} else if (code === 3) {
-				locationError = 'Location request timed out. Please try again.';
+				locationError = 'search.locationTimeout';
 			} else {
-				locationError = 'Unable to get your location.';
+				locationError = 'search.locationFailed';
 			}
 		} finally {
 			gettingLocation = false;
@@ -191,18 +194,11 @@
 		});
 	});
 
-	// Update search results when form response comes back
+	// Keep results in sync with the latest action response or page data. An
+	// empty result list must clear the old one, so check for `undefined`.
 	$effect(() => {
-		if (form?.restaurants) {
-			searchResults = form.restaurants;
-		}
-	});
-
-	// Update search results when page data changes
-	$effect(() => {
-		if (data?.restaurants && data.restaurants.length > 0) {
-			searchResults = data.restaurants;
-		}
+		const latest = form?.restaurants ?? data.restaurants;
+		if (latest) searchResults = latest;
 	});
 
 	const handleFormSubmit: SubmitFunction = () => {
@@ -273,7 +269,7 @@
 						id="location"
 						type="text"
 						name="location"
-						aria-label="Search location"
+						aria-label={$t('search.locationLabel')}
 						placeholder={$t('search.locationPlaceholder')}
 						class="input w-full rounded-xl border-2 border-orange-500/40 bg-slate-900/50 py-4 pr-4 pl-12 text-lg text-white placeholder-orange-300/50 backdrop-blur-sm transition-all duration-200 focus:border-orange-500 focus:bg-slate-900/70 focus:ring-2 focus:ring-orange-500/50"
 						bind:value={searchTerm}
@@ -299,11 +295,11 @@
 					</button>
 
 					{#if userLatitude !== null && userLongitude !== null}
-						<span class="text-sm text-green-400"> ✓ Using GPS coordinates </span>
+						<span class="text-sm text-success"> ✓ {$t('search.usingLocation')} </span>
 					{/if}
 
 					{#if locationError}
-						<span class="text-sm text-red-400">{locationError}</span>
+						<span class="text-sm text-error" role="alert">{$t(locationError)}</span>
 					{/if}
 				</div>
 
@@ -358,9 +354,11 @@
 				<div id="search-filters" class="space-y-3 rounded-lg bg-base-200/60 p-3">
 					<!-- Bread -->
 					<div>
-						<p class="mb-1.5 text-xs font-semibold text-orange-300">🍞 Bread</p>
+						<p class="mb-1.5 text-xs font-semibold text-orange-300">
+							🍞 {$t('category.bread')}
+						</p>
 						<div class="flex flex-wrap gap-1.5">
-							{#each [{ name: 'breadSesame', label: '🌰 Sesame', bind: () => filterBreadSesame, set: (v: boolean) => (filterBreadSesame = v) }, { name: 'breadFluffy', label: '☁️ Fluffy', bind: () => filterBreadFluffy, set: (v: boolean) => (filterBreadFluffy = v) }, { name: 'breadCrispy', label: '🔥 Crispy', bind: () => filterBreadCrispy, set: (v: boolean) => (filterBreadCrispy = v) }] as opt}
+							{#each [{ name: 'breadSesame', label: `🌰 ${$t('bread.sesame')}`, bind: () => filterBreadSesame, set: (v: boolean) => (filterBreadSesame = v) }, { name: 'breadFluffy', label: `☁️ ${$t('bread.fluffy')}`, bind: () => filterBreadFluffy, set: (v: boolean) => (filterBreadFluffy = v) }, { name: 'breadCrispy', label: `🔥 ${$t('bread.crispy')}`, bind: () => filterBreadCrispy, set: (v: boolean) => (filterBreadCrispy = v) }] as opt}
 								<label
 									class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors
 									{opt.bind()
@@ -382,9 +380,11 @@
 
 					<!-- Meat -->
 					<div>
-						<p class="mb-1.5 text-xs font-semibold text-orange-300">🥩 Meat</p>
+						<p class="mb-1.5 text-xs font-semibold text-orange-300">
+							🥩 {$t('category.meat')}
+						</p>
 						<div class="flex flex-wrap gap-1.5">
-							{#each [{ name: 'meatMinced', label: '🔪 Minced', bind: () => filterMeatMinced, set: (v: boolean) => (filterMeatMinced = v) }, { name: 'meatLayered', label: '📐 Layered', bind: () => filterMeatLayered, set: (v: boolean) => (filterMeatLayered = v) }, { name: 'meatChicken', label: '🐔 Chicken', bind: () => filterMeatChicken, set: (v: boolean) => (filterMeatChicken = v) }, { name: 'meatBeef', label: '🐄 Beef', bind: () => filterMeatBeef, set: (v: boolean) => (filterMeatBeef = v) }, { name: 'meatLamb', label: '🐑 Lamb', bind: () => filterMeatLamb, set: (v: boolean) => (filterMeatLamb = v) }] as opt}
+							{#each [{ name: 'meatMinced', label: `🔪 ${$t('meat.minced')}`, bind: () => filterMeatMinced, set: (v: boolean) => (filterMeatMinced = v) }, { name: 'meatLayered', label: `📐 ${$t('meat.layered')}`, bind: () => filterMeatLayered, set: (v: boolean) => (filterMeatLayered = v) }, { name: 'meatChicken', label: `🐔 ${$t('protein.chicken')}`, bind: () => filterMeatChicken, set: (v: boolean) => (filterMeatChicken = v) }, { name: 'meatBeef', label: `🐄 ${$t('protein.beef')}`, bind: () => filterMeatBeef, set: (v: boolean) => (filterMeatBeef = v) }, { name: 'meatLamb', label: `🐑 ${$t('protein.lamb')}`, bind: () => filterMeatLamb, set: (v: boolean) => (filterMeatLamb = v) }] as opt}
 								<label
 									class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors
 									{opt.bind()
@@ -406,9 +406,11 @@
 
 					<!-- Sauces -->
 					<div>
-						<p class="mb-1.5 text-xs font-semibold text-orange-300">🫗 Sauces</p>
+						<p class="mb-1.5 text-xs font-semibold text-orange-300">
+							🫗 {$t('category.sauce')}
+						</p>
 						<div class="flex flex-wrap gap-1.5">
-							{#each [{ name: 'yoghurtSauce', label: '🥛 Yoghurt', bind: () => filterYoghurtSauce, set: (v: boolean) => (filterYoghurtSauce = v) }, { name: 'garlicSauce', label: '🧄 Garlic', bind: () => filterGarlicSauce, set: (v: boolean) => (filterGarlicSauce = v) }, { name: 'herbalSauce', label: '🌿 Herbal', bind: () => filterHerbalSauce, set: (v: boolean) => (filterHerbalSauce = v) }, { name: 'cocktailSauce', label: '🍹 Cocktail', bind: () => filterCocktailSauce, set: (v: boolean) => (filterCocktailSauce = v) }, { name: 'spicySauce', label: '🌶️ Spicy', bind: () => filterSpicySauce, set: (v: boolean) => (filterSpicySauce = v) }] as opt}
+							{#each [{ name: 'yoghurtSauce', label: `🥛 ${$t('sauce.yoghurt')}`, bind: () => filterYoghurtSauce, set: (v: boolean) => (filterYoghurtSauce = v) }, { name: 'garlicSauce', label: `🧄 ${$t('sauce.garlic')}`, bind: () => filterGarlicSauce, set: (v: boolean) => (filterGarlicSauce = v) }, { name: 'herbalSauce', label: `🌿 ${$t('sauce.herbal')}`, bind: () => filterHerbalSauce, set: (v: boolean) => (filterHerbalSauce = v) }, { name: 'cocktailSauce', label: `🍹 ${$t('sauce.cocktail')}`, bind: () => filterCocktailSauce, set: (v: boolean) => (filterCocktailSauce = v) }, { name: 'spicySauce', label: `🌶️ ${$t('sauce.spicy')}`, bind: () => filterSpicySauce, set: (v: boolean) => (filterSpicySauce = v) }] as opt}
 								<label
 									class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors
 									{opt.bind()
@@ -457,7 +459,7 @@
 
 <!-- Search Results -->
 {#if !loading && searchResults.length > 0}
-	<section class="mt-8" aria-label="Search results">
+	<section class="mt-8" aria-label={$t('search.results')}>
 		<div
 			class="mb-5 flex flex-col gap-3 rounded-2xl bg-slate-900/45 p-4 sm:flex-row sm:items-center sm:justify-between"
 		>
