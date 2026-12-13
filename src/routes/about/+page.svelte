@@ -1,256 +1,203 @@
 <!-- src/routes/about/+page.svelte -->
 <script lang="ts">
+	import type { Component } from 'svelte';
+	import { t } from '$lib/i18n';
+	import type { TranslationKey } from '$lib/i18n/messages';
 	import FluentFood20Filled from '~icons/fluent/food-20-filled';
 	import FluentBranchFork24Regular from '~icons/fluent/branch-fork-24-regular';
 	import FluentOpenRegular from '~icons/fluent/open-24-regular';
 	import FluentIcons24Regular from '~icons/fluent/icons-24-regular';
+	import FluentLocation24Regular from '~icons/fluent/location-24-regular';
+	import FluentMap24Regular from '~icons/fluent/map-24-regular';
+
+	const ruleKeys: TranslationKey[] = [
+		'about.rule1',
+		'about.rule2',
+		'about.rule3',
+		'about.rule4',
+		'about.rule5',
+		'about.rule6',
+		'about.rule7',
+		'about.rule8',
+		'about.rule9',
+		'about.rule10',
+	];
+
+	const categories: TranslationKey[] = [
+		'category.meat',
+		'category.bread',
+		'category.veggies',
+		'category.sauce',
+		'category.flavor',
+		'category.hygiene',
+	];
+
+	interface ProjectLink {
+		title: string;
+		body: string;
+		link: string;
+		href: string;
+		icon: Component;
+		tone: string;
+	}
+
+	const projects: ProjectLink[] = $derived([
+		{
+			title: $t('about.sourceTitle'),
+			body: $t('about.sourceBody'),
+			link: $t('about.sourceLink'),
+			href: 'https://github.com/PXNX/doener-sv',
+			icon: FluentBranchFork24Regular,
+			tone: 'bg-primary/15 text-primary',
+		},
+		{
+			title: $t('about.iconsTitle'),
+			body: $t('about.iconsBody'),
+			link: $t('about.iconsLink'),
+			href: 'https://icon-sets.iconify.design/',
+			icon: FluentIcons24Regular,
+			tone: 'bg-secondary/15 text-secondary',
+		},
+		{
+			title: $t('about.geoTitle'),
+			body: $t('about.geoBody'),
+			link: $t('about.geoLink'),
+			href: 'https://nominatim.openstreetmap.org/',
+			icon: FluentLocation24Regular,
+			tone: 'bg-info/15 text-info',
+		},
+		{
+			title: $t('about.mapsTitle'),
+			body: $t('about.mapsBody'),
+			link: $t('about.mapsLink'),
+			href: 'https://www.openstreetmap.org/',
+			icon: FluentMap24Regular,
+			tone: 'bg-success/15 text-success',
+		},
+	]);
 </script>
 
 <svelte:head>
-	<title>About · Döner Rating</title>
-	<meta
-		name="description"
-		content="What Döner Rating is, the rules of a good döner, and the open source projects behind it."
-	/>
+	<title>{$t('about.title')} · {$t('app.title')}</title>
+	<meta name="description" content={$t('about.meta')} />
 </svelte:head>
 
-<header class="mb-6 flex items-center gap-3">
+<header class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center">
 	<div
-		class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"
+		class="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-primary-content shadow-lg shadow-primary/20"
 	>
-		<FluentFood20Filled class="size-6" />
+		<FluentFood20Filled class="size-8" />
 	</div>
 	<div class="min-w-0">
-		<h1 class="text-2xl font-black">About Döner Ratings</h1>
-		<p class="text-sm text-base-content/60">The real truth about döner</p>
+		<h1
+			class="text-[clamp(1.75rem,1.15rem+2.2vw,2.75rem)] leading-tight font-black text-base-content"
+		>
+			{$t('about.title')}
+		</h1>
+		<p class="text-sm text-base-content/60 sm:text-base">{$t('sidebar.tagline')}</p>
 	</div>
 </header>
 
-<div class="max-w-3xl space-y-6">
-	<!-- Project Overview -->
-	<section class="card surface">
-		<div class="card-body p-6">
-			<div class="mb-4 flex items-center gap-3">
+<div class="space-y-5">
+	<!-- Intro -->
+	<section class="card surface @container">
+		<div class="card-body gap-4 p-5 md:p-7">
+			<div class="flex items-center gap-3">
 				<span class="text-3xl" aria-hidden="true">🥙</span>
-				<h2 class="text-xl font-bold">What is this?</h2>
+				<h2 class="text-xl font-bold text-base-content">{$t('about.introTitle')}</h2>
 			</div>
-			<div class="space-y-4 leading-relaxed text-base-content/80">
-				<p>
-					This platform helps you find authentic döner spots based on real experiences from real
-					people. We're here to document what matters: the bread, the meat, the spice, the sauces.
-					No bullshit, no fake reviews, just honest döner feedback.
-				</p>
-				<p>
-					Whether you're looking for that perfect crispy bread, properly layered meat, or the right
-					balance of yoghurt and garlic sauce, our community has you covered. Rate, review, and help
-					others find genuine döner experiences.
-				</p>
+			<p class="leading-relaxed text-base-content/80">{$t('about.introBody')}</p>
+			<div class="flex flex-wrap gap-1.5">
+				{#each categories as category (category)}
+					<span class="badge badge-soft badge-primary badge-sm">{$t(category)}</span>
+				{/each}
 			</div>
 		</div>
 	</section>
 
-	<!-- Important Distinction -->
-	<section class="card surface">
-		<div class="card-body p-6">
-			<div class="mb-4 flex items-center gap-3">
-				<span class="text-3xl" aria-hidden="true">⚠️</span>
-				<h2 class="text-xl font-bold">Important Distinction</h2>
-			</div>
-			<div class="space-y-4 leading-relaxed text-base-content/80">
-				<p class="font-semibold text-warning">
-					Let's be clear: Döner is NOT to be confused with Persian Kebap.
-				</p>
-				<p>
-					Persian Kebap is superior to Döner anyway. It's a different league. Proper charcoal
-					grilling, better spices, real technique. If you want the best, go Persian. But we're not
-					here for that.
-				</p>
-				<p>
-					This site is about <strong class="text-base-content">genuine döner</strong>. Not some
-					hipster "gourmet döner experience" with truffle oil and artisan bullshit. Not some fancy
-					place trying to be something it shouldn't be. Just real döner. The kind you get at 2am.
-					The kind that hits right after a long night. The kind that costs what it should cost.
-				</p>
-				<p class="font-medium text-base-content">
-					Döner should taste genuine. No hishi. No pretending. Just proper bread, proper meat,
-					proper sauce.
-				</p>
-			</div>
-		</div>
-	</section>
-
-	<!-- Döner Rules -->
-	<section class="card surface">
-		<div class="card-body p-6">
-			<div class="mb-4 flex items-center gap-3">
+	<!-- Döner codex -->
+	<section class="card surface @container">
+		<div class="card-body gap-4 p-5 md:p-7">
+			<div class="flex items-center gap-3">
 				<span class="text-3xl" aria-hidden="true">📜</span>
-				<h2 class="text-xl font-bold">Rules for Döner adventures</h2>
+				<h2 class="text-xl font-bold text-base-content">{$t('about.rulesTitle')}</h2>
 			</div>
-
-			<ol
-				class="list-inside list-decimal space-y-3 leading-relaxed text-base-content/80 marker:font-bold marker:text-primary"
-			>
-				<li>
-					The bread must be fresh. Sesame seeds are a must. Fluffy on the inside, crispy on the
-					outside, and stable despite the sauce and fat. And please, in a shape that isn't annoying
-					when eating.
-				</li>
-				<li>
-					Layered meat is better than minced meat. As long as it's not a phosphate bomb, either is
-					fine.
-				</li>
-				<li>
-					Mixed meat (chicken + beef) is fine. Pure chicken is fine. Pure beef is fine. Preferably
-					grilled until very crispy.
-				</li>
-				<li>
-					The balance of sauces is important. Yogurt + garlic is classic. Not too garlicky, not too
-					runny. Cocktail sauce is rubbish.
-				</li>
-				<li>Onions and red cabbage belong in a Döner, but not too pungent in taste.</li>
-				<li>Spicy or mild is a matter of taste. Both are fine. Order what you want.</li>
-				<li>
-					Price is important. If you pay more than €10 for a Döner, it had better be exceptional.
-					€7-8 is the sweet spot. I know, it hurts.
-				</li>
-				<li>
-					Don't trust Döner at train stations. Rule 10 of
-					<a
-						class="link link-primary"
-						href="https://station-sv.vercel.app"
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						rail adventures
-					</a>
-					also applies here: “Don't buy a kebab at the train station; it's expensive and often inedible.”
-				</li>
-				<li>The best Döner stands often don't look fancy.</li>
-				<li>
-					If stands go overboard with “premium” ingredients and fancy presentation, it's no longer a
-					real puristic Döner.
-				</li>
+			<ol class="grid gap-2.5 @md:grid-cols-2">
+				{#each ruleKeys as key, index (key)}
+					<li class="flex gap-3 rounded-xl bg-base-200/60 p-3">
+						<span class="badge badge-primary badge-sm mt-0.5 shrink-0 font-bold">{index + 1}</span>
+						<span class="text-sm leading-relaxed text-base-content/80">{$t(key)}</span>
+					</li>
+				{/each}
 			</ol>
 		</div>
 	</section>
 
-	<!-- Project Info -->
+	<!-- Distinction -->
+	<section class="alert alert-warning items-start">
+		<span class="text-2xl" aria-hidden="true">⚠️</span>
+		<div class="min-w-0">
+			<h2 class="font-bold">{$t('about.distinctionTitle')}</h2>
+			<p class="mt-1 text-sm leading-relaxed">{$t('about.distinctionBody')}</p>
+		</div>
+	</section>
+
+	<!-- Community -->
 	<section class="card surface">
-		<div class="card-body p-6">
-			<h2 class="mb-4 text-xl font-bold">Project Info</h2>
-			<div class="space-y-4">
-				<!-- GitHub -->
-				<div class="flex items-start gap-4 rounded-xl bg-base-200/60 p-4">
-					<div
-						class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"
-					>
-						<FluentBranchFork24Regular class="size-6" aria-hidden="true" />
-					</div>
-					<div class="min-w-0 grow">
-						<h3 class="mb-1 font-semibold">Source Code</h3>
-						<p class="mb-2 text-sm text-base-content/70">
-							This project is open source and available on GitHub. Contributions, bug reports, and
-							feature requests are welcome. Help us build the best döner database.
-						</p>
-						<a
-							href="https://github.com/PXNX/doener-sv"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="link link-primary inline-flex items-center gap-2 text-sm"
-						>
-							<span>View on GitHub</span>
-							<FluentOpenRegular class="size-4" aria-hidden="true" />
-						</a>
-					</div>
-				</div>
-
-				<!-- Iconify -->
-				<div class="flex items-start gap-4 rounded-xl bg-base-200/60 p-4">
-					<div
-						class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary/15 text-secondary"
-					>
-						<FluentIcons24Regular class="size-6" aria-hidden="true" />
-					</div>
-					<div class="min-w-0 grow">
-						<h3 class="mb-1 font-semibold">Icons & Design</h3>
-						<p class="mb-2 text-sm text-base-content/70">
-							All icons used in this project are provided by Iconify, offering access to thousands
-							of open source icon sets including Fluent and Fluent Emoji. Making döner search look
-							good.
-						</p>
-						<a
-							href="https://icon-sets.iconify.design/"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="link link-primary inline-flex items-center gap-2 text-sm"
-						>
-							<span>Visit Iconify</span>
-							<FluentOpenRegular class="size-4" aria-hidden="true" />
-						</a>
-					</div>
-				</div>
-
-				<!-- Geocoding -->
-				<div class="flex items-start gap-4 rounded-xl bg-base-200/60 p-4">
-					<div
-						class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-info/15 text-info"
-					>
-						<span class="text-2xl" aria-hidden="true">🗺️</span>
-					</div>
-					<div class="min-w-0 grow">
-						<h3 class="mb-1 font-semibold">Location Services</h3>
-						<p class="mb-2 text-sm text-base-content/70">
-							City names are automatically determined from GPS coordinates using OpenStreetMap's
-							Nominatim reverse geocoding service. Free and open source.
-						</p>
-						<a
-							href="https://nominatim.openstreetmap.org/"
-							target="_blank"
-							rel="noopener noreferrer"
-							class="link link-primary inline-flex items-center gap-2 text-sm"
-						>
-							<span>Learn about Nominatim</span>
-							<FluentOpenRegular class="size-4" aria-hidden="true" />
-						</a>
-					</div>
-				</div>
+		<div class="card-body flex-row items-start gap-4 p-5">
+			<span class="text-2xl" aria-hidden="true">🤝</span>
+			<div class="min-w-0">
+				<h2 class="font-bold text-base-content">{$t('about.communityTitle')}</h2>
+				<p class="mt-1 text-sm leading-relaxed text-base-content/70">
+					{$t('about.communityBody')}
+				</p>
 			</div>
 		</div>
 	</section>
 
-	<!-- Legal -->
+	<!-- Projects -->
+	<section class="card surface @container">
+		<div class="card-body gap-4 p-5 md:p-7">
+			<h2 class="text-xl font-bold text-base-content">{$t('about.projectTitle')}</h2>
+			<div class="grid gap-3 @md:grid-cols-2 @3xl:grid-cols-4">
+				{#each projects as project (project.href)}
+					<a
+						href={project.href}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="group flex flex-col gap-2 rounded-xl bg-base-200/60 p-4 ring-1 ring-transparent transition-all hover:-translate-y-0.5 hover:bg-base-200 hover:ring-primary/40"
+					>
+						<span class="flex size-10 items-center justify-center rounded-lg {project.tone}">
+							<project.icon class="size-5" />
+						</span>
+						<span class="font-semibold text-base-content">{project.title}</span>
+						<span class="text-xs leading-relaxed text-base-content/60">{project.body}</span>
+						<span
+							class="mt-auto inline-flex items-center gap-1 pt-1 text-xs font-semibold text-primary"
+						>
+							{project.link}
+							<FluentOpenRegular class="size-3.5" aria-hidden="true" />
+						</span>
+					</a>
+				{/each}
+			</div>
+		</div>
+	</section>
+
+	<!-- Legal & more -->
 	<section class="card surface">
-		<div class="card-body p-6">
-			<h2 class="mb-4 text-xl font-bold">Legal</h2>
-			<div class="flex flex-wrap items-center gap-3">
-				<a href="/privacy-policy" class="btn btn-outline btn-sm">Privacy policy</a>
-				<a href="/changelog" class="btn btn-outline btn-sm">Changelog</a>
+		<div class="card-body flex-row flex-wrap items-center gap-2 p-4">
+			<span class="text-sm font-semibold text-base-content">{$t('about.moreTitle')}</span>
+			<div class="ml-auto flex flex-wrap gap-2">
+				<a href="/privacy-policy" class="btn btn-ghost btn-sm">{$t('footer.privacy')}</a>
+				<a href="/changelog" class="btn btn-ghost btn-sm">{$t('nav.changelog')}</a>
 				<button
 					type="button"
 					class="btn btn-ghost btn-sm"
 					onclick={() => window.dispatchEvent(new CustomEvent('doener:cookie-settings'))}
 				>
-					Cookie settings
+					{$t('cookies.settings')}
 				</button>
-			</div>
-		</div>
-	</section>
-
-	<!-- Community Note -->
-	<section class="card surface">
-		<div class="card-body p-6">
-			<div class="mb-4 flex items-center gap-3">
-				<span class="text-3xl" aria-hidden="true">🤝</span>
-				<h2 class="text-xl font-bold">Community Project</h2>
-			</div>
-			<div class="space-y-3 leading-relaxed text-base-content/80">
-				<p>
-					This is a community-driven project. Every review matters. Every photo helps. Every honest
-					rating guides someone to better döner.
-				</p>
-				<p class="font-medium text-warning">
-					Keep it real. Keep it honest. Help others find genuine döner.
-				</p>
 			</div>
 		</div>
 	</section>

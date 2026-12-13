@@ -73,6 +73,10 @@ export const releases: Release[] = [
 				text: 'The installed app uses the dark blue theme color instead of orange.',
 			},
 			{
+				kind: 'changed',
+				text: 'The about page has a fresh layout and is now available in English and German.',
+			},
+			{
 				kind: 'fixed',
 				text: 'Sorting reviews by score applies immediately and stays correct while you upvote.',
 			},

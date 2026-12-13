@@ -5,6 +5,48 @@ const english = {
 	'app.title': 'Döner Rating',
 	'app.description': 'Search for döner in Europe and find the best spots near you.',
 	'home.subtitle': 'Recommend the best döner spots',
+	'about.title': 'About Döner Rating',
+	'about.meta':
+		'What Döner Rating is, the codex of a good döner, and the open source projects behind it.',
+	'about.introTitle': 'What this is',
+	'about.introBody':
+		'A community map of döner spots across Europe. Every rating comes from someone who actually ate there - the bread, the meat, the veggies, the sauce - so you find a spot worth your money instead of a random one on the corner.',
+	'about.rulesTitle': 'The döner codex',
+	'about.rule1':
+		'The bread must be fresh: sesame, fluffy inside, crispy outside, stable against sauce and fat - and in a shape that is not annoying to eat.',
+	'about.rule2':
+		'Layered meat beats minced meat. As long as it is not a phosphate bomb, either is fine.',
+	'about.rule3': 'Chicken, beef or mixed - all fine. Preferably grilled until really crispy.',
+	'about.rule4':
+		'The sauce balance matters: yoghurt + garlic is the classic. Not too garlicky, not too runny. Cocktail sauce is rubbish.',
+	'about.rule5': 'Onions and red cabbage belong on it - but not too pungent.',
+	'about.rule6': 'Spicy or mild is a matter of taste. Order what you want.',
+	'about.rule7':
+		'Price matters: if you pay more than €10, it had better be exceptional. €7-8 is the sweet spot.',
+	'about.rule8': 'Do not trust döner at train stations. It is expensive and often inedible.',
+	'about.rule9': 'The best döner stands often do not look fancy.',
+	'about.rule10':
+		'If a stand goes overboard with "premium" ingredients and plating, it is no longer a real, puristic döner.',
+	'about.distinctionTitle': 'Döner is not Persian kebab',
+	'about.distinctionBody':
+		'Persian kebab is excellent, but it is a different thing: charcoal, different spices, different technique. This site is about genuine döner - proper bread, proper meat, proper sauce. No truffle oil, no artisan nonsense.',
+	'about.communityTitle': 'Community project',
+	'about.communityBody':
+		'Every review matters. Every photo helps. Every honest rating guides someone to better döner. Keep it real, keep it honest.',
+	'about.projectTitle': 'Behind it',
+	'about.sourceTitle': 'Source code',
+	'about.sourceBody': 'Open source on GitHub. Contributions, bug reports and ideas are welcome.',
+	'about.sourceLink': 'View on GitHub',
+	'about.iconsTitle': 'Icons',
+	'about.iconsBody': 'Icons from Iconify - the Fluent and Fluent Emoji sets.',
+	'about.iconsLink': 'Visit Iconify',
+	'about.geoTitle': 'Location services',
+	'about.geoBody': 'City names from GPS coordinates via OpenStreetMap Nominatim.',
+	'about.geoLink': 'Learn about Nominatim',
+	'about.mapsTitle': 'Maps',
+	'about.mapsBody': 'Map tiles by OpenStreetMap, rendered with Leaflet.',
+	'about.mapsLink': 'OpenStreetMap',
+	'about.moreTitle': 'Legal & more',
 	'nav.about': 'About',
 	'nav.admin': 'Admin',
 	'nav.login': 'Log in',
@@ -155,6 +197,49 @@ const german: Record<TranslationKey, string> = {
 	'app.title': 'Döner-Bewertung',
 	'app.description': 'Finde Döner in Europa und entdecke die besten Läden in deiner Nähe.',
 	'home.subtitle': 'Empfiehl die besten Dönerläden',
+	'about.title': 'Über Döner-Bewertung',
+	'about.meta':
+		'Was Döner-Bewertung ist, der Kodex für guten Döner und die Open-Source-Projekte dahinter.',
+	'about.introTitle': 'Worum es geht',
+	'about.introBody':
+		'Eine Community-Karte der Dönerläden in Europa. Jede Bewertung stammt von jemandem, der dort wirklich gegessen hat - Brot, Fleisch, Gemüse, Soße -, damit du einen Laden findest, der sein Geld wert ist, statt irgendeinen an der Ecke.',
+	'about.rulesTitle': 'Der Döner-Kodex',
+	'about.rule1':
+		'Das Brot muss frisch sein: Sesam, innen fluffig, außen knusprig, stabil gegen Soße und Fett - und in einer Form, die beim Essen nicht nervt.',
+	'about.rule2':
+		'Schichtfleisch schlägt Hackfleisch. Solange es keine Phosphat-Bombe ist, ist beides okay.',
+	'about.rule3':
+		'Hähnchen, Rind oder gemischt - alles erlaubt. Am liebsten richtig knusprig gegrillt.',
+	'about.rule4':
+		'Die Soßenbalance zählt: Joghurt + Knoblauch ist der Klassiker. Nicht zu knoblauchig, nicht zu flüssig. Cocktailsoße ist Unsinn.',
+	'about.rule5': 'Zwiebeln und Rotkohl gehören dazu - aber nicht zu scharf im Geschmack.',
+	'about.rule6': 'Scharf oder mild ist Geschmackssache. Bestell, worauf du Lust hast.',
+	'about.rule7':
+		'Der Preis zählt: Wer mehr als 10 € zahlt, sollte etwas Außergewöhnliches bekommen. 7-8 € ist das Optimum.',
+	'about.rule8': 'Trau keinem Döner am Bahnhof. Er ist teuer und oft ungenießbar.',
+	'about.rule9': 'Die besten Dönerbuden sehen oft nicht edel aus.',
+	'about.rule10':
+		'Wer mit „Premium“-Zutaten und Präsentation übertreibt, macht keinen echten, puristischen Döner mehr.',
+	'about.distinctionTitle': 'Döner ist nicht persischer Kebab',
+	'about.distinctionBody':
+		'Persischer Kebab ist großartig, aber etwas anderes: Holzkohle, andere Gewürze, andere Technik. Hier geht es um echten Döner - richtiges Brot, richtiges Fleisch, richtige Soße. Kein Trüffelöl, kein Artisan-Unsinn.',
+	'about.communityTitle': 'Community-Projekt',
+	'about.communityBody':
+		'Jede Bewertung zählt. Jedes Foto hilft. Jede ehrliche Note führt jemanden zu besserem Döner. Bleib echt, bleib ehrlich.',
+	'about.projectTitle': 'Dahinter',
+	'about.sourceTitle': 'Quellcode',
+	'about.sourceBody': 'Open Source auf GitHub. Beiträge, Fehlerberichte und Ideen sind willkommen.',
+	'about.sourceLink': 'Auf GitHub ansehen',
+	'about.iconsTitle': 'Icons',
+	'about.iconsBody': 'Icons von Iconify - die Fluent- und Fluent-Emoji-Sets.',
+	'about.iconsLink': 'Iconify besuchen',
+	'about.geoTitle': 'Standortdienste',
+	'about.geoBody': 'Städtenamen aus GPS-Koordinaten via OpenStreetMap Nominatim.',
+	'about.geoLink': 'Mehr zu Nominatim',
+	'about.mapsTitle': 'Karten',
+	'about.mapsBody': 'Kartenkacheln von OpenStreetMap, gerendert mit Leaflet.',
+	'about.mapsLink': 'OpenStreetMap',
+	'about.moreTitle': 'Rechtliches & mehr',
 	'nav.about': 'Über uns',
 	'nav.admin': 'Verwaltung',
 	'nav.login': 'Anmelden',
