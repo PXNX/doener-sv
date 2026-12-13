@@ -69,6 +69,10 @@ export const releases: Release[] = [
 				text: 'Privacy, changelog and cookie settings links now live on the about page.',
 			},
 			{
+				kind: 'changed',
+				text: 'The installed app uses the dark blue theme color instead of orange.',
+			},
+			{
 				kind: 'fixed',
 				text: 'Sorting reviews by score applies immediately and stays correct while you upvote.',
 			},
