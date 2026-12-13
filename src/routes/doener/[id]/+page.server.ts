@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
-import { doenerRestaurants, doenerReviews, users } from '$lib/server/schema';
+import { doenerRestaurants, doenerReviews } from '$lib/server/schema';
 import { eq, desc, and } from 'drizzle-orm';
 import { getImageUrl } from '$lib/server/backblaze';
 import { aggregateReviews } from '$lib/server/review-stats';
@@ -21,14 +21,11 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		throw error(404, 'Restaurant not found');
 	}
 
-	const reviewsData = await db
-		.select({ review: doenerReviews, user: users })
-		.from(doenerReviews)
-		.innerJoin(users, eq(doenerReviews.userId, users.id))
-		.where(eq(doenerReviews.restaurantId, restaurantId))
-		.orderBy(desc(doenerReviews.createdAt));
-
-	const reviews = reviewsData.map(({ review }) => review);
+	// No user join needed: the page aggregates ratings only.
+	const reviews = await db.query.doenerReviews.findMany({
+		where: eq(doenerReviews.restaurantId, restaurantId),
+		orderBy: desc(doenerReviews.createdAt)
+	});
 	const aggregate = reviews.length > 0 ? aggregateReviews(reviews) : null;
 
 	let userHasReviewed = false;
