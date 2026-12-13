@@ -85,6 +85,10 @@ export const releases: Release[] = [
 				text: 'The changelog groups entries by type and no longer shows the release calendar.',
 			},
 			{
+				kind: 'changed',
+				text: 'The login page is now about contributing, with a "Hallo Chef" welcome.',
+			},
+			{
 				kind: 'fixed',
 				text: 'Sorting reviews by score applies immediately and stays correct while you upvote.',
 			},

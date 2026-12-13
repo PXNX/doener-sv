@@ -3,6 +3,8 @@
 	import type { Component } from 'svelte';
 	import { t } from '$lib/i18n';
 	import type { TranslationKey } from '$lib/i18n/messages';
+	import { releases } from '$lib/changelog';
+	import FluentHistory24Regular from '~icons/fluent/history-24-regular';
 	import FluentFood20Filled from '~icons/fluent/food-20-filled';
 	import FluentBranchFork24Regular from '~icons/fluent/branch-fork-24-regular';
 	import FluentOpenRegular from '~icons/fluent/open-24-regular';
@@ -40,6 +42,9 @@
 		icon: Component;
 		tone: string;
 	}
+
+	// The changelog gets its own section on this page, so show the latest few.
+	const latestReleases = releases.slice(0, 3);
 
 	const projects: ProjectLink[] = $derived([
 		{
@@ -184,13 +189,41 @@
 		</div>
 	</section>
 
-	<!-- Legal & more -->
+	<!-- Changelog -->
+	<section class="card surface">
+		<div class="card-body gap-3 p-5 md:p-7">
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<h2 class="flex items-center gap-2 text-xl font-bold text-base-content">
+					<FluentHistory24Regular class="size-5 text-primary" />
+					{$t('nav.changelog')}
+				</h2>
+				<a href="/changelog" class="btn btn-ghost btn-sm">{$t('about.allChanges')}</a>
+			</div>
+			<ul class="divide-y divide-base-300/60">
+				{#each latestReleases as release (release.date)}
+					<li>
+						<a
+							href="/changelog#{release.date}"
+							class="flex items-center gap-3 rounded-lg px-1 py-2.5 transition-colors hover:bg-base-200/60"
+						>
+							<span class="badge badge-ghost badge-sm font-mono">{release.date}</span>
+							<span class="min-w-0 flex-1 truncate text-sm font-semibold">{release.title}</span>
+							<span class="badge badge-primary badge-soft badge-xs">
+								{release.changes.length}
+							</span>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</div>
+	</section>
+
+	<!-- Legal -->
 	<section class="card surface">
 		<div class="card-body flex-row flex-wrap items-center gap-2 p-4">
 			<span class="text-sm font-semibold text-base-content">{$t('about.moreTitle')}</span>
 			<div class="ml-auto flex flex-wrap gap-2">
 				<a href="/privacy-policy" class="btn btn-ghost btn-sm">{$t('footer.privacy')}</a>
-				<a href="/changelog" class="btn btn-ghost btn-sm">{$t('nav.changelog')}</a>
 				<button
 					type="button"
 					class="btn btn-ghost btn-sm"

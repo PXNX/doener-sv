@@ -3,12 +3,19 @@
 	import { page } from '$app/state';
 	import { t } from '$lib/i18n';
 	import FluentFood20Filled from '~icons/fluent/food-20-filled';
-	import FluentCheckmark20Filled from '~icons/fluent/checkmark-20-filled';
+	import FluentAdd24Regular from '~icons/fluent/add-24-regular';
+	import FluentStar24Regular from '~icons/fluent/star-24-regular';
+	import FluentHeart24Regular from '~icons/fluent/heart-24-regular';
 	import LogosGoogleIcon from '~icons/logos/google-icon';
 
 	// The page can be prerendered again later, so keep search params guarded.
 	const next = $derived(building ? '/' : page.url.searchParams.get('next') || '/');
-	const features = $derived([$t('login.feature1'), $t('login.feature2'), $t('login.feature3')]);
+
+	const features = $derived([
+		{ icon: FluentAdd24Regular, label: $t('login.feature1') },
+		{ icon: FluentStar24Regular, label: $t('login.feature2') },
+		{ icon: FluentHeart24Regular, label: $t('login.feature3') },
+	]);
 </script>
 
 <svelte:head>
@@ -16,15 +23,18 @@
 	<meta name="description" content={$t('login.subtitle')} />
 </svelte:head>
 
-<div class="mx-auto flex min-h-[60vh] max-w-md flex-col justify-center">
-	<header class="mb-6 text-center">
-		<div
-			class="mx-auto mb-4 flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-primary-content shadow-lg shadow-primary/25"
-		>
-			<FluentFood20Filled class="size-9" />
+<div class="mx-auto flex min-h-[60vh] max-w-lg flex-col justify-center">
+	<header class="mb-6">
+		<div class="mb-4 flex items-center gap-4">
+			<div
+				class="flex size-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-secondary text-primary-content shadow-lg shadow-primary/25"
+			>
+				<FluentFood20Filled class="size-8" />
+			</div>
+			<span class="badge badge-primary badge-soft">{$t('login.badge')}</span>
 		</div>
-		<h1 class="text-3xl font-black text-base-content">{$t('login.title')}</h1>
-		<p class="mt-1 text-base-content/60">{$t('login.subtitle')}</p>
+		<h1 class="text-4xl font-black text-base-content">{$t('login.title')}</h1>
+		<p class="mt-2 leading-relaxed text-base-content/60">{$t('login.subtitle')}</p>
 	</header>
 
 	<div class="card surface">
@@ -44,12 +54,22 @@
 		</div>
 	</div>
 
-	<ul class="mt-6 space-y-2 text-sm text-base-content/60">
-		{#each features as feature (feature)}
-			<li class="flex items-center gap-2">
-				<FluentCheckmark20Filled class="size-4 shrink-0 text-success" aria-hidden="true" />
-				<span>{feature}</span>
-			</li>
-		{/each}
-	</ul>
+	<section class="mt-8" aria-labelledby="how-you-help">
+		<h2
+			id="how-you-help"
+			class="mb-3 text-xs font-bold tracking-wide text-base-content/50 uppercase"
+		>
+			{$t('login.howTitle')}
+		</h2>
+		<ul class="grid gap-2 sm:grid-cols-3">
+			{#each features as feature (feature.label)}
+				<li
+					class="flex items-start gap-2 rounded-xl bg-base-200/60 p-3 text-sm text-base-content/80"
+				>
+					<feature.icon class="mt-0.5 size-4 shrink-0 text-primary" />
+					<span>{feature.label}</span>
+				</li>
+			{/each}
+		</ul>
+	</section>
 </div>
