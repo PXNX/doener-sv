@@ -19,6 +19,25 @@ export interface Release {
  */
 export const releases: Release[] = [
 	{
+		date: '2026-12-13',
+		title: 'Faster loading',
+		summary: 'Less to download on the first visit and fewer round trips while browsing.',
+		changes: [
+			{
+				kind: 'performance',
+				text: 'The app font is compressed and preloaded, so text appears sooner.'
+			},
+			{
+				kind: 'performance',
+				text: 'The map loads only when you open the add or edit form, and is lighter than before.'
+			},
+			{
+				kind: 'performance',
+				text: 'Restaurant pages fetch their data in fewer database round trips.'
+			}
+		]
+	},
+	{
 		date: '2026-12-12',
 		title: 'Desktop sidebar, changelog and a faster app',
 		summary:
