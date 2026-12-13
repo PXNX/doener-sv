@@ -3,6 +3,11 @@
 @plugin 'daisyui' {
 	themes: false;
 	logs: false;
+	/* Only ship the components this app actually renders. */
+	exclude:
+		hover3d, kbd, megamenu, aura, countdown, divider, tab, tooltip, dock, carousel, skeleton,
+		fieldset, chat, toast, otp, diff, validator, mask, radio, stat, hovergallery, progress, stack,
+		breadcrumbs, textrotate, range, mockup, fileinput, indicator, radialprogress, fab, hero;
 }
 
 @plugin 'daisyui/theme' {
@@ -46,7 +51,9 @@
 
 @font-face {
 	font-family: 'HPSimplified';
-	src: url('/fonts/HPSimplified.ttf') format('truetype');
+	src:
+		url('/fonts/HPSimplified.woff2') format('woff2'),
+		url('/fonts/HPSimplified.ttf') format('truetype');
 	font-weight: 400;
 	font-style: normal;
 	font-display: swap;
