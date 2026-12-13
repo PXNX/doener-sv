@@ -39,6 +39,8 @@
 			bind:this={img}
 			{src}
 			{alt}
+			width="1024"
+			height="1024"
 			loading={priority ? 'eager' : 'lazy'}
 			fetchpriority={priority ? 'high' : 'auto'}
 			decoding="async"

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+	boundingBox,
 	calculateDistance,
 	hasReviewFilters,
+	longitudeScale,
 	matchesReviewFilters,
 	parseSortBy,
 } from '../src/lib/server/search';
@@ -48,6 +50,35 @@ describe('calculateDistance', () => {
 	it('handles antipodal and polar points without NaN', () => {
 		expect(calculateDistance(0, 0, 0, 180)).toBeCloseTo(20015, 0);
 		expect(Number.isNaN(calculateDistance(90, 0, -90, 0))).toBe(false);
+	});
+});
+
+describe('boundingBox', () => {
+	it('covers the radius in kilometres at the equator', () => {
+		const { latDelta, lonDelta } = boundingBox(0, 50);
+		expect(calculateDistance(0, 0, latDelta, 0)).toBeCloseTo(50, 0);
+		expect(calculateDistance(0, 0, 0, lonDelta)).toBeCloseTo(50, 0);
+	});
+
+	it('widens longitude with latitude', () => {
+		const equator = boundingBox(0, 50);
+		const north = boundingBox(60, 50);
+		expect(north.latDelta).toBeCloseTo(equator.latDelta, 10);
+		expect(north.lonDelta).toBeGreaterThan(equator.lonDelta * 1.8);
+		// A point on the eastern edge is still about 50 km away at 60°N.
+		expect(calculateDistance(60, 10, 60, 10 + north.lonDelta)).toBeGreaterThan(45);
+	});
+
+	it('stays finite at the poles', () => {
+		const { latDelta, lonDelta } = boundingBox(90, 50);
+		expect(Number.isFinite(latDelta)).toBe(true);
+		expect(Number.isFinite(lonDelta)).toBe(true);
+		expect(lonDelta).toBeLessThan(100);
+	});
+
+	it('clamps the longitude scale to a positive value', () => {
+		expect(longitudeScale(0)).toBe(1);
+		expect(longitudeScale(90)).toBeGreaterThan(0);
 	});
 });
 

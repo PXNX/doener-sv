@@ -112,7 +112,9 @@
 		} catch {}
 	}
 
-	const sortedReviews = $derived(() => {
+	// $derived.by, not $derived(() => ...): the latter derives a function and
+	// re-sorts on every render instead of only when reviews or sortBy change.
+	const sortedReviews = $derived.by(() => {
 		const values = [...reviews];
 		if (sortBy === 'highest') return values.sort((a, b) => b.overallRating - a.overallRating);
 		if (sortBy === 'lowest') return values.sort((a, b) => a.overallRating - b.overallRating);
@@ -509,7 +511,7 @@
 					</div>
 
 					<div class="mt-4 grid gap-3 lg:grid-cols-2">
-						{#each sortedReviews() as review (review.id)}
+						{#each sortedReviews as review (review.id)}
 							<article class="rounded-2xl bg-slate-950/35 p-4">
 								<div class="flex items-start justify-between gap-3">
 									<div>

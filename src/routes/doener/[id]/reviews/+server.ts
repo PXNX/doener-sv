@@ -3,7 +3,7 @@ import type { RequestHandler } from './$types';
 import { db } from '$lib/server/db';
 import { doenerReviews } from '$lib/server/schema';
 import { eq, desc, sql } from 'drizzle-orm';
-import { getImageUrl } from '$lib/server/backblaze';
+import { getImageUrls } from '$lib/server/backblaze';
 
 export const GET: RequestHandler = async ({ params }) => {
 	const restaurantId = parseInt(params.id);
@@ -14,35 +14,36 @@ export const GET: RequestHandler = async ({ params }) => {
 		orderBy: desc(doenerReviews.createdAt),
 	});
 
-	const reviews = await Promise.all(
-		rows.map(async (r) => ({
-			id: r.id,
-			reviewImageUrl: await getImageUrl(r.reviewImage),
-			meatRating: r.meatRating,
-			breadRating: r.breadRating,
-			veggiesRating: r.veggiesRating,
-			sauceRating: r.sauceRating,
-			overallFlavorRating: r.overallFlavorRating,
-			cleanlinessRating: r.cleanlinessRating,
-			overallRating: (r.meatRating + r.breadRating + r.veggiesRating + r.sauceRating) / 4,
-			meatChicken: r.meatChicken,
-			meatBeef: r.meatBeef,
-			meatLamb: r.meatLamb,
-			meatStyle: r.meatStyle,
-			breadShape: r.breadShape,
-			breadSesameSeeds: r.breadSesameSeeds,
-			hasHerbalSauce: r.hasHerbalSauce,
-			hasYoghurtSauce: r.hasYoghurtSauce,
-			hasGarlicSauce: r.hasGarlicSauce,
-			hasCocktailSauce: r.hasCocktailSauce,
-			hasSpicySauce: r.hasSpicySauce,
-			doenerSize: r.doenerSize,
-			price: r.price,
-			upvotes: r.upvotes,
-			description: r.description,
-			createdAt: r.createdAt.toISOString(),
-		})),
-	);
+	// One storage lookup for all review images instead of one per review.
+	const imageUrls = await getImageUrls(rows.map((r) => r.reviewImage));
+
+	const reviews = rows.map((r) => ({
+		id: r.id,
+		reviewImageUrl: r.reviewImage ? (imageUrls.get(r.reviewImage) ?? null) : null,
+		meatRating: r.meatRating,
+		breadRating: r.breadRating,
+		veggiesRating: r.veggiesRating,
+		sauceRating: r.sauceRating,
+		overallFlavorRating: r.overallFlavorRating,
+		cleanlinessRating: r.cleanlinessRating,
+		overallRating: (r.meatRating + r.breadRating + r.veggiesRating + r.sauceRating) / 4,
+		meatChicken: r.meatChicken,
+		meatBeef: r.meatBeef,
+		meatLamb: r.meatLamb,
+		meatStyle: r.meatStyle,
+		breadShape: r.breadShape,
+		breadSesameSeeds: r.breadSesameSeeds,
+		hasHerbalSauce: r.hasHerbalSauce,
+		hasYoghurtSauce: r.hasYoghurtSauce,
+		hasGarlicSauce: r.hasGarlicSauce,
+		hasCocktailSauce: r.hasCocktailSauce,
+		hasSpicySauce: r.hasSpicySauce,
+		doenerSize: r.doenerSize,
+		price: r.price,
+		upvotes: r.upvotes,
+		description: r.description,
+		createdAt: r.createdAt.toISOString(),
+	}));
 
 	return json(reviews);
 };
@@ -55,14 +56,12 @@ export const POST: RequestHandler = async ({ params, request }) => {
 	const reviewId = parseInt(body.reviewId);
 	if (isNaN(reviewId)) throw error(400, 'Invalid review ID');
 
-	await db
+	// Return the incremented value in the same statement instead of re-selecting.
+	const [updated] = await db
 		.update(doenerReviews)
 		.set({ upvotes: sql`${doenerReviews.upvotes} + 1` })
-		.where(eq(doenerReviews.id, reviewId));
-
-	const updated = await db.query.doenerReviews.findFirst({
-		where: eq(doenerReviews.id, reviewId),
-	});
+		.where(eq(doenerReviews.id, reviewId))
+		.returning({ upvotes: doenerReviews.upvotes });
 
 	return json({ upvotes: updated?.upvotes ?? 0 });
 };

@@ -4,7 +4,7 @@ import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
 import { doenerReviews, doenerRestaurants, users } from '$lib/server/schema';
 import { eq, desc } from 'drizzle-orm';
-import { getImageUrl } from '$lib/server/backblaze';
+import { getImageUrls } from '$lib/server/backblaze';
 import { summarizeRatings } from '$lib/server/stats';
 
 export const load: PageServerLoad = async ({ locals }) => {
@@ -25,38 +25,40 @@ export const load: PageServerLoad = async ({ locals }) => {
 		.orderBy(desc(doenerReviews.createdAt))
 		.limit(100);
 
-	const reviews = await Promise.all(
-		allReviews.map(async ({ review, restaurant, user }) => {
-			// Get image from restaurant
-			const imageUrl = await getImageUrl(restaurant.doenerImage);
+	// Resolve every restaurant image in one storage lookup.
+	const imageUrls = await getImageUrls(allReviews.map(({ restaurant }) => restaurant.doenerImage));
 
-			const overallRating =
-				(review.meatRating + review.breadRating + review.veggiesRating + review.sauceRating) / 4;
+	const reviews = allReviews.map(({ review, restaurant, user }) => {
+		const imageUrl = restaurant.doenerImage
+			? (imageUrls.get(restaurant.doenerImage) ?? null)
+			: null;
 
-			return {
-				id: review.id,
-				rating: Math.round(overallRating * 10) / 10,
-				meatRating: review.meatRating,
-				breadRating: review.breadRating,
-				veggiesRating: review.veggiesRating,
-				sauceRating: review.sauceRating,
-				description: review.description,
-				createdAt: review.createdAt.toISOString(),
-				imageUrl,
-				restaurant: {
-					id: restaurant.id,
-					name: restaurant.name,
-					city: restaurant.city,
-					country: restaurant.country,
-				},
-				user: {
-					id: user.id,
-					name: user.name,
-					email: user.email,
-				},
-			};
-		}),
-	);
+		const overallRating =
+			(review.meatRating + review.breadRating + review.veggiesRating + review.sauceRating) / 4;
+
+		return {
+			id: review.id,
+			rating: Math.round(overallRating * 10) / 10,
+			meatRating: review.meatRating,
+			breadRating: review.breadRating,
+			veggiesRating: review.veggiesRating,
+			sauceRating: review.sauceRating,
+			description: review.description,
+			createdAt: review.createdAt.toISOString(),
+			imageUrl,
+			restaurant: {
+				id: restaurant.id,
+				name: restaurant.name,
+				city: restaurant.city,
+				country: restaurant.country,
+			},
+			user: {
+				id: user.id,
+				name: user.name,
+				email: user.email,
+			},
+		};
+	});
 
 	return {
 		reviews,
@@ -92,10 +94,16 @@ export const actions: Actions = {
 
 		await db.delete(doenerReviews).where(eq(doenerReviews.id, reviewIdNum));
 
-		// Update restaurant stats from the remaining reviews
-		const remainingReviews = await db.query.doenerReviews.findMany({
-			where: eq(doenerReviews.restaurantId, review.restaurantId),
-		});
+		// Update restaurant stats from the remaining reviews (only the rated columns).
+		const remainingReviews = await db
+			.select({
+				meatRating: doenerReviews.meatRating,
+				breadRating: doenerReviews.breadRating,
+				veggiesRating: doenerReviews.veggiesRating,
+				sauceRating: doenerReviews.sauceRating,
+			})
+			.from(doenerReviews)
+			.where(eq(doenerReviews.restaurantId, review.restaurantId));
 
 		await db
 			.update(doenerRestaurants)

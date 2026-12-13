@@ -4,7 +4,7 @@ import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
 import { doenerRestaurants, users, files } from '$lib/server/schema';
 import { eq, desc } from 'drizzle-orm';
-import { getImageUrl } from '$lib/server/backblaze';
+import { getImageUrls } from '$lib/server/backblaze';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user?.isAdmin) {
@@ -22,41 +22,46 @@ export const load: PageServerLoad = async ({ locals }) => {
 		.orderBy(desc(doenerRestaurants.createdAt))
 		.limit(100);
 
-	const restaurants = await Promise.all(
-		allRestaurants.map(async ({ restaurant, user }) => {
-			const imageUrl = await getImageUrl(restaurant.doenerImage);
-
-			return {
-				id: restaurant.id,
-				name: restaurant.name,
-				city: restaurant.city,
-				country: restaurant.country,
-				latitude: restaurant.latitude,
-				longitude: restaurant.longitude,
-				breadShape: restaurant.breadShape,
-				breadHasSesame: restaurant.breadHasSesame,
-				breadFluffyInside: restaurant.breadFluffyInside,
-				breadCrispyOutside: restaurant.breadCrispyOutside,
-				meatType: restaurant.meatType,
-				meatProtein: restaurant.meatProtein,
-				meatSeasoning: restaurant.meatSeasoning,
-				onionLevel: restaurant.onionLevel,
-				krautLevel: restaurant.krautLevel,
-				hasYoghurtSauce: restaurant.hasYoghurtSauce,
-				hasGarlicSauce: restaurant.hasGarlicSauce,
-				reviewCount: restaurant.reviewCount,
-				averageRating: restaurant.averageOverallRating,
-				createdAt: restaurant.createdAt.toISOString(),
-				updatedAt: restaurant.updatedAt.toISOString(),
-				imageUrl,
-				addedBy: {
-					id: user.id,
-					name: user.name,
-					email: user.email,
-				},
-			};
-		}),
+	// Resolve every listing image in one storage lookup.
+	const imageUrls = await getImageUrls(
+		allRestaurants.map(({ restaurant }) => restaurant.doenerImage),
 	);
+
+	const restaurants = allRestaurants.map(({ restaurant, user }) => {
+		const imageUrl = restaurant.doenerImage
+			? (imageUrls.get(restaurant.doenerImage) ?? null)
+			: null;
+
+		return {
+			id: restaurant.id,
+			name: restaurant.name,
+			city: restaurant.city,
+			country: restaurant.country,
+			latitude: restaurant.latitude,
+			longitude: restaurant.longitude,
+			breadShape: restaurant.breadShape,
+			breadHasSesame: restaurant.breadHasSesame,
+			breadFluffyInside: restaurant.breadFluffyInside,
+			breadCrispyOutside: restaurant.breadCrispyOutside,
+			meatType: restaurant.meatType,
+			meatProtein: restaurant.meatProtein,
+			meatSeasoning: restaurant.meatSeasoning,
+			onionLevel: restaurant.onionLevel,
+			krautLevel: restaurant.krautLevel,
+			hasYoghurtSauce: restaurant.hasYoghurtSauce,
+			hasGarlicSauce: restaurant.hasGarlicSauce,
+			reviewCount: restaurant.reviewCount,
+			averageRating: restaurant.averageOverallRating,
+			createdAt: restaurant.createdAt.toISOString(),
+			updatedAt: restaurant.updatedAt.toISOString(),
+			imageUrl,
+			addedBy: {
+				id: user.id,
+				name: user.name,
+				email: user.email,
+			},
+		};
+	});
 
 	return {
 		restaurants,

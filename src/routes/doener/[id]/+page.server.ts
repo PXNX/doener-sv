@@ -2,7 +2,7 @@ import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
 import { doenerRestaurants, doenerReviews } from '$lib/server/schema';
-import { eq, desc, and } from 'drizzle-orm';
+import { eq, desc } from 'drizzle-orm';
 import { getImageUrl } from '$lib/server/backblaze';
 import { aggregateReviews } from '$lib/server/review-stats';
 
@@ -28,16 +28,10 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	});
 	const aggregate = reviews.length > 0 ? aggregateReviews(reviews) : null;
 
-	let userHasReviewed = false;
-	if (locals.user) {
-		const existingReview = await db.query.doenerReviews.findFirst({
-			where: and(
-				eq(doenerReviews.restaurantId, restaurantId),
-				eq(doenerReviews.userId, locals.user.id),
-			),
-		});
-		userHasReviewed = !!existingReview;
-	}
+	// The reviews are already loaded - no extra query needed to check ownership.
+	const userHasReviewed = locals.user
+		? reviews.some((review) => review.userId === locals.user!.id)
+		: false;
 
 	const imageUrl = await getImageUrl(restaurant.doenerImage);
 
@@ -55,7 +49,5 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		},
 		aggregate,
 		userHasReviewed,
-		user: locals.user,
-		session: locals.session,
 	};
 };

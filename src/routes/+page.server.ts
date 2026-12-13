@@ -2,13 +2,15 @@
 import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
 import { doenerRestaurants, doenerReviews } from '$lib/server/schema';
-import { and, or, sql, gte, inArray, desc } from 'drizzle-orm';
+import { and, or, sql, gte, inArray, desc, between } from 'drizzle-orm';
 import type { DoenerRestaurantResult } from '$lib/types';
 import { getImageUrls } from '$lib/server/backblaze';
-import { aggregateReviews } from '$lib/server/review-stats';
+import { aggregateReviews, type AggregateData } from '$lib/server/review-stats';
 import {
+	boundingBox,
 	calculateDistance,
 	hasReviewFilters,
+	longitudeScale,
 	matchesReviewFilters,
 	parseSortBy,
 	type ReviewFilters,
@@ -53,6 +55,19 @@ async function searchRestaurants(
 			conditions.push(gte(doenerRestaurants.averageOverallRating, filters.minRating));
 		}
 
+		const hasCoordinates = userLat !== undefined && userLon !== undefined;
+		const lonScale = longitudeScale(userLat ?? 0);
+
+		// Bounding box around the user, applied in SQL so the row cap below can
+		// never drop a nearby restaurant in favour of a far one.
+		if (hasCoordinates) {
+			const { latDelta, lonDelta } = boundingBox(userLat!, maxDistanceKm);
+			conditions.push(
+				between(doenerRestaurants.latitude, userLat! - latDelta, userLat! + latDelta),
+				between(doenerRestaurants.longitude, userLon! - lonDelta, userLon! + lonDelta),
+			);
+		}
+
 		// Base query - get all restaurants matching location/rating
 		const query = db
 			.select({
@@ -69,13 +84,19 @@ async function searchRestaurants(
 			.from(doenerRestaurants)
 			.where(conditions.length > 0 ? and(...conditions) : undefined);
 
-		// Distance sorting is done after fetching. Rating sorts keep unrated listings at the end.
+		// Distance sorting uses a cheap squared equirectangular distance in SQL;
+		// the exact haversine filter runs after fetching. Rating sorts keep
+		// unrated listings at the end.
 		const ratingSort = sortBy === 'distance' ? 'overall' : sortBy;
 		const sortedQuery =
 			sortBy === 'distance'
-				? query
+				? hasCoordinates
+					? query.orderBy(
+							sql`((${doenerRestaurants.latitude} - ${userLat}) * (${doenerRestaurants.latitude} - ${userLat}) + ((${doenerRestaurants.longitude} - ${userLon}) * ${lonScale}) * ((${doenerRestaurants.longitude} - ${userLon}) * ${lonScale})) ASC`,
+						)
+					: query.orderBy(sql`${ratingSortColumns.overall} DESC NULLS LAST`)
 				: query.orderBy(sql`${ratingSortColumns[ratingSort]} DESC NULLS LAST`);
-		let restaurants = await sortedQuery.limit(200); // Fetch more for GPS filtering
+		let restaurants = await sortedQuery.limit(hasCoordinates ? 200 : 50);
 
 		// Filter by GPS distance if coordinates provided
 		if (userLat !== undefined && userLon !== undefined) {
@@ -114,47 +135,51 @@ async function searchRestaurants(
 			reviewsByRestaurant.set(review.restaurantId, list);
 		}
 
-		// One lookup for all images (restaurant photos + latest review photos).
-		const imageUrls = await getImageUrls([
-			...restaurants.map((restaurant) => restaurant.doenerImage),
-			...allReviews.map((review) => review.reviewImage),
-		]);
-
 		const reviewFilterActive = hasReviewFilters(filters);
-		const results: DoenerRestaurantResult[] = [];
+		const matched: { restaurant: (typeof restaurants)[number]; aggregated: AggregateData }[] = [];
 
 		for (const restaurant of restaurants) {
 			const aggregated = aggregateReviews(reviewsByRestaurant.get(restaurant.id) ?? []);
 
 			if (reviewFilterActive && !matchesReviewFilters(aggregated, filters)) continue;
-
-			results.push({
-				id: restaurant.id,
-				name: restaurant.name,
-				doenerImage: restaurant.doenerImage
-					? (imageUrls.get(restaurant.doenerImage) ?? null)
-					: null,
-				city: restaurant.city,
-				country: restaurant.country,
-				latitude: restaurant.latitude,
-				longitude: restaurant.longitude,
-				reviewCount: restaurant.reviewCount,
-				distance: 'distance' in restaurant ? Number(restaurant.distance) : undefined,
-				...aggregated,
-				latestReviewImage: aggregated.latestReviewImageId
-					? (imageUrls.get(aggregated.latestReviewImageId) ?? null)
-					: null,
-			});
+			matched.push({ restaurant, aggregated });
 		}
 
-		return results;
+		// Sign only the images a card actually renders: the listing photo and the
+		// latest review photo - not every review image ever uploaded.
+		const imageUrls = await getImageUrls(
+			matched.flatMap(({ restaurant, aggregated }) => [
+				restaurant.doenerImage,
+				aggregated.latestReviewImageId,
+			]),
+		);
+
+		return matched.map(({ restaurant, aggregated }): DoenerRestaurantResult => ({
+			id: restaurant.id,
+			name: restaurant.name,
+			doenerImage: restaurant.doenerImage ? (imageUrls.get(restaurant.doenerImage) ?? null) : null,
+			city: restaurant.city,
+			country: restaurant.country,
+			latitude: restaurant.latitude,
+			longitude: restaurant.longitude,
+			reviewCount: restaurant.reviewCount,
+			distance: 'distance' in restaurant ? Number(restaurant.distance) : undefined,
+			averageRating: aggregated.averageRating,
+			avgPrice: aggregated.avgPrice,
+			topProteins: aggregated.topProteins,
+			topSauces: aggregated.topSauces,
+			mostCommonMeatType: aggregated.mostCommonMeatType,
+			latestReviewImage: aggregated.latestReviewImageId
+				? (imageUrls.get(aggregated.latestReviewImageId) ?? null)
+				: null,
+		}));
 	} catch (error) {
 		console.error('Search error:', error);
 		return [];
 	}
 }
 
-export const load: PageServerLoad = async ({ url, locals }) => {
+export const load: PageServerLoad = async ({ url }) => {
 	const location = url.searchParams.get('location');
 	const latitude = url.searchParams.get('latitude');
 	const longitude = url.searchParams.get('longitude');
@@ -188,8 +213,6 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	if ((!location || location.length < 2) && (userLat === undefined || userLon === undefined)) {
 		return {
 			restaurants: [],
-			user: locals.user,
-			session: locals.session,
 		};
 	}
 
@@ -219,8 +242,6 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
 	return {
 		restaurants,
-		user: locals.user,
-		session: locals.session,
 	};
 };
 

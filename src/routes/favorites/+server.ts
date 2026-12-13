@@ -23,7 +23,16 @@ export const GET: RequestHandler = async ({ url }) => {
 	}
 
 	const dbRestaurants = await db
-		.select()
+		.select({
+			id: doenerRestaurants.id,
+			name: doenerRestaurants.name,
+			doenerImage: doenerRestaurants.doenerImage,
+			city: doenerRestaurants.city,
+			country: doenerRestaurants.country,
+			latitude: doenerRestaurants.latitude,
+			longitude: doenerRestaurants.longitude,
+			reviewCount: doenerRestaurants.reviewCount,
+		})
 		.from(doenerRestaurants)
 		.where(inArray(doenerRestaurants.id, restaurantIds));
 
@@ -44,29 +53,37 @@ export const GET: RequestHandler = async ({ url }) => {
 		reviewsByRestaurant.set(review.restaurantId, list);
 	}
 
-	const imageUrls = await getImageUrls([
-		...dbRestaurants.map((restaurant) => restaurant.doenerImage),
-		...reviews.map((review) => review.reviewImage),
-	]);
+	const aggregatedRestaurants = dbRestaurants.map((restaurant) => ({
+		restaurant,
+		aggregated: aggregateReviews(reviewsByRestaurant.get(restaurant.id) ?? []),
+	}));
 
-	const restaurantsWithData = dbRestaurants.map((restaurant) => {
-		const aggregated = aggregateReviews(reviewsByRestaurant.get(restaurant.id) ?? []);
+	// Only the listing photo and the latest review photo are rendered per card.
+	const imageUrls = await getImageUrls(
+		aggregatedRestaurants.flatMap(({ restaurant, aggregated }) => [
+			restaurant.doenerImage,
+			aggregated.latestReviewImageId,
+		]),
+	);
 
-		return {
-			id: restaurant.id,
-			name: restaurant.name,
-			doenerImage: restaurant.doenerImage ? (imageUrls.get(restaurant.doenerImage) ?? null) : null,
-			city: restaurant.city,
-			country: restaurant.country,
-			latitude: restaurant.latitude,
-			longitude: restaurant.longitude,
-			reviewCount: restaurant.reviewCount,
-			...aggregated,
-			latestReviewImage: aggregated.latestReviewImageId
-				? (imageUrls.get(aggregated.latestReviewImageId) ?? null)
-				: null,
-		};
-	});
+	const restaurantsWithData = aggregatedRestaurants.map(({ restaurant, aggregated }) => ({
+		id: restaurant.id,
+		name: restaurant.name,
+		doenerImage: restaurant.doenerImage ? (imageUrls.get(restaurant.doenerImage) ?? null) : null,
+		city: restaurant.city,
+		country: restaurant.country,
+		latitude: restaurant.latitude,
+		longitude: restaurant.longitude,
+		reviewCount: restaurant.reviewCount,
+		averageRating: aggregated.averageRating,
+		avgPrice: aggregated.avgPrice,
+		topProteins: aggregated.topProteins,
+		topSauces: aggregated.topSauces,
+		mostCommonMeatType: aggregated.mostCommonMeatType,
+		latestReviewImage: aggregated.latestReviewImageId
+			? (imageUrls.get(aggregated.latestReviewImageId) ?? null)
+			: null,
+	}));
 
 	return json({ restaurants: restaurantsWithData });
 };

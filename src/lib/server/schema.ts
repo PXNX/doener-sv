@@ -8,6 +8,7 @@ import {
 	doublePrecision,
 	timestamp,
 	index,
+	uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 import { relations } from 'drizzle-orm';
@@ -147,9 +148,15 @@ export const doenerReviews = pgTable(
 	},
 	(table) => ({
 		restaurantIdx: index('doener_reviews_restaurant_idx').on(table.restaurantId),
+		// Serves the hottest read: WHERE restaurant_id = ? ORDER BY created_at DESC.
+		restaurantCreatedIdx: index('doener_reviews_restaurant_created_idx').on(
+			table.restaurantId,
+			table.createdAt.desc(),
+		),
 		userIdx: index('doener_reviews_user_idx').on(table.userId),
-		// Prevent duplicate reviews from same user for same restaurant
-		userRestaurantIdx: index('doener_reviews_user_restaurant_idx').on(
+		// Enforce one review per user and restaurant (the comment above used to
+		// promise this while only creating a plain index).
+		userRestaurantIdx: uniqueIndex('doener_reviews_user_restaurant_idx').on(
 			table.userId,
 			table.restaurantId,
 		),

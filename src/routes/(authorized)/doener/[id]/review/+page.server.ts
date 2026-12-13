@@ -2,7 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
 import { doenerRestaurants, doenerReviews, files } from '$lib/server/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, sql } from 'drizzle-orm';
 import { getImageUrl, uploadFileFromForm } from '$lib/server/backblaze';
 import { superValidate, message } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters';
@@ -149,26 +149,38 @@ export const actions: Actions = {
 			description: d.description || '',
 		});
 
-		// Update restaurant aggregate stats
-		const allReviews = await db.query.doenerReviews.findMany({
-			where: eq(doenerReviews.restaurantId, restaurantId),
-		});
+		// Update the denormalised restaurant stats with one SQL aggregate instead
+		// of loading every review row into the app.
+		const [summary] = await db
+			.select({
+				reviewCount: sql<number>`count(*)::int`,
+				averageMeatRating: sql<number | null>`avg(${doenerReviews.meatRating})::float8`,
+				averageBreadRating: sql<number | null>`avg(${doenerReviews.breadRating})::float8`,
+				averageVeggiesRating: sql<number | null>`avg(${doenerReviews.veggiesRating})::float8`,
+				averageSauceRating: sql<number | null>`avg(${doenerReviews.sauceRating})::float8`,
+			})
+			.from(doenerReviews)
+			.where(eq(doenerReviews.restaurantId, restaurantId));
 
-		const avgMeat = allReviews.reduce((s, r) => s + r.meatRating, 0) / allReviews.length;
-		const avgBread = allReviews.reduce((s, r) => s + r.breadRating, 0) / allReviews.length;
-		const avgVeggies = allReviews.reduce((s, r) => s + r.veggiesRating, 0) / allReviews.length;
-		const avgSauce = allReviews.reduce((s, r) => s + r.sauceRating, 0) / allReviews.length;
-		const avgOverall = (avgMeat + avgBread + avgVeggies + avgSauce) / 4;
+		const { averageMeatRating, averageBreadRating, averageVeggiesRating, averageSauceRating } =
+			summary;
+		const averageOverallRating =
+			averageMeatRating !== null &&
+			averageBreadRating !== null &&
+			averageVeggiesRating !== null &&
+			averageSauceRating !== null
+				? (averageMeatRating + averageBreadRating + averageVeggiesRating + averageSauceRating) / 4
+				: null;
 
 		await db
 			.update(doenerRestaurants)
 			.set({
-				reviewCount: allReviews.length,
-				averageMeatRating: avgMeat,
-				averageBreadRating: avgBread,
-				averageVeggiesRating: avgVeggies,
-				averageSauceRating: avgSauce,
-				averageOverallRating: avgOverall,
+				reviewCount: summary.reviewCount,
+				averageMeatRating,
+				averageBreadRating,
+				averageVeggiesRating,
+				averageSauceRating,
+				averageOverallRating,
 				updatedAt: new Date(),
 			})
 			.where(eq(doenerRestaurants.id, restaurantId));

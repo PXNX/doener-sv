@@ -24,6 +24,26 @@ export function calculateDistance(lat1: number, lon1: number, lat2: number, lon2
 	return R * c;
 }
 
+/**
+ * How much a degree of longitude shrinks relative to a degree of latitude at
+ * the given latitude. Clamped so the box stays finite at the poles.
+ */
+export function longitudeScale(latitude: number): number {
+	return Math.max(Math.cos((latitude * Math.PI) / 180), 0.01);
+}
+
+/**
+ * Latitude/longitude deltas in degrees covering `radiusKm` around a point.
+ * One degree of latitude is ~111 km; longitude degrees shrink with cos(lat).
+ */
+export function boundingBox(
+	latitude: number,
+	radiusKm: number,
+): { latDelta: number; lonDelta: number } {
+	const scale = longitudeScale(latitude);
+	return { latDelta: radiusKm / 111, lonDelta: radiusKm / (111 * scale) };
+}
+
 export interface ReviewFilters {
 	minRating?: number;
 	breadSesame?: boolean;

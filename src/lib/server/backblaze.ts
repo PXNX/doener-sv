@@ -46,7 +46,8 @@ export interface UploadResult {
 
 // Images are normalized to this fixed square WebP dimension.
 const IMAGE_SIZE = 1024;
-const WEBP_QUALITY = 95;
+// 95 was far past the visual plateau for photos and produced 2-3x larger files.
+const WEBP_QUALITY = 82;
 const MAX_IMAGE_PIXELS = 24_000_000;
 
 /**
@@ -146,6 +147,14 @@ export function getPresignedUploadUrl(key: string): string {
 	});
 }
 
+// A presigned URL embeds the signing time, so re-signing on every request would
+// give the same image a new URL each render and defeat browser/CDN caching.
+// Keys are content-addressed (a UUID per upload), so a cached URL can be reused
+// until shortly before it expires. The map is per server instance and bounded.
+const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();
+const SIGNED_URL_MAX_ENTRIES = 1000;
+const SIGNED_URL_SAFETY_MARGIN_MS = 60_000;
+
 /**
  * Get a temporary signed download URL.
  * @param key - File key in B2
@@ -157,10 +166,22 @@ export function getSignedDownloadUrl(
 	expiresIn: number = 604800, // 7 days
 ): string {
 	if (isMockStorage()) return getMockImageUrl(key);
-	return s3().presign(key, {
+
+	const cacheKey = `${key}:${expiresIn}`;
+	const now = Date.now();
+	const cached = signedUrlCache.get(cacheKey);
+	if (cached && cached.expiresAt - SIGNED_URL_SAFETY_MARGIN_MS > now) return cached.url;
+
+	const url = s3().presign(key, {
 		method: 'GET',
 		expiresIn,
 	});
+	signedUrlCache.set(cacheKey, { url, expiresAt: now + expiresIn * 1000 });
+	if (signedUrlCache.size > SIGNED_URL_MAX_ENTRIES) {
+		const oldest = signedUrlCache.keys().next().value;
+		if (oldest !== undefined) signedUrlCache.delete(oldest);
+	}
+	return url;
 }
 
 /**

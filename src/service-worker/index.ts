@@ -12,17 +12,21 @@ const CACHE = `cache-${version}`;
 const BASE = new URL(self.registration.scope).pathname.replace(/\/$/, '');
 const withBase = (path: string) => `${BASE}${path}`;
 
-const ASSETS = [
-	...immutable.map(({ path }) => withBase(path)),
-	...assets.map(({ path }) => asset(path)),
-	...prerendered.map(({ path }) => resolve(path)),
-];
+// The legacy TTF font fallback is never requested by modern browsers (the
+// WOFF2 is preloaded), so precaching it only wastes offline storage.
+const ASSETS = new Set(
+	[
+		...immutable.map(({ path }) => withBase(path)),
+		...assets.map(({ path }) => asset(path)),
+		...prerendered.map(({ path }) => resolve(path)),
+	].filter((path) => !path.endsWith('.ttf')),
+);
 
 self.addEventListener('install', (event) => {
 	// Create a new cache and add all files to it
 	async function addFilesToCache() {
 		const cache = await caches.open(CACHE);
-		await cache.addAll(ASSETS);
+		await cache.addAll([...ASSETS]);
 	}
 
 	event.waitUntil(addFilesToCache());
@@ -52,7 +56,7 @@ self.addEventListener('fetch', (event) => {
 		const cache = await caches.open(CACHE);
 
 		// `immutable`/`assets`/`prerendered` can always be served from the cache
-		if (ASSETS.includes(url.pathname)) {
+		if (ASSETS.has(url.pathname)) {
 			const response = await cache.match(url.pathname);
 
 			if (response) {
@@ -71,7 +75,9 @@ self.addEventListener('fetch', (event) => {
 				throw new Error('invalid response from fetch');
 			}
 
-			if (response.status === 200) {
+			// Cache by path only: query-string variants (every search URL,
+			// every image signature) would grow the cache without bound.
+			if (response.status === 200 && !url.search) {
 				cache.put(event.request, response.clone());
 			}
 
