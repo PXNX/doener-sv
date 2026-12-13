@@ -3,13 +3,13 @@
 	import { t } from '$lib/i18n';
 	import type { Component, Snippet } from 'svelte';
 	import FluentFood20Filled from '~icons/fluent/food-20-filled';
+	import FluentEmojiStuffedFlatbread from '~icons/fluent-emoji/stuffed-flatbread';
 	import FluentHome24Regular from '~icons/fluent/home-24-regular';
 	import FluentStar24Regular from '~icons/fluent/star-24-regular';
 	import FluentAdd24Regular from '~icons/fluent/add-24-regular';
 	import FluentChat24Regular from '~icons/fluent/chat-24-regular';
 	import FluentShield24Regular from '~icons/fluent/shield-24-regular';
 	import FluentInfo24Regular from '~icons/fluent/info-24-regular';
-	import FluentHistory24Regular from '~icons/fluent/history-24-regular';
 	import FluentPerson24Regular from '~icons/fluent/person-24-regular';
 	import FluentSignOut24Regular from '~icons/fluent/sign-out-24-regular';
 	import FluentChevronDown20Regular from '~icons/fluent/chevron-down-20-regular';
@@ -28,6 +28,7 @@
 		exact?: boolean;
 	}
 
+	// The changelog is linked from the about page, not from the navigation.
 	const navItems: NavItem[] = $derived([
 		{ href: '/', label: $t('nav.discover'), icon: FluentHome24Regular, exact: true },
 		{ href: '/favorites', label: $t('nav.favorites'), icon: FluentStar24Regular },
@@ -36,7 +37,6 @@
 			? [{ href: '/my-reviews', label: $t('nav.myReviews'), icon: FluentChat24Regular }]
 			: []),
 		{ href: '/about', label: $t('nav.about'), icon: FluentInfo24Regular },
-		{ href: '/changelog', label: $t('nav.changelog'), icon: FluentHistory24Regular },
 	]);
 
 	function isActive(href: string, exact = false): boolean {
@@ -45,22 +45,20 @@
 		if (exact) return path === href;
 		return path === href || path.startsWith(href + '/');
 	}
-
-	const linkClass = (active: boolean, horizontal: boolean) =>
-		`${horizontal ? 'flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm'} font-semibold transition-colors ${
-			active
-				? 'bg-primary/15 text-primary ring-1 ring-primary/30'
-				: 'text-base-content/70 hover:bg-base-300/70 hover:text-base-content'
-		}`;
 </script>
 
-{#snippet navLink(item: NavItem, horizontal: boolean)}
+{#snippet navLink(item: NavItem)}
 	<a
 		href={item.href}
 		aria-current={isActive(item.href, item.exact) ? 'page' : undefined}
-		class={linkClass(isActive(item.href, item.exact), horizontal)}
+		class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors {isActive(
+			item.href,
+			item.exact,
+		)
+			? 'bg-primary/15 text-primary ring-1 ring-primary/30'
+			: 'text-base-content/70 hover:bg-base-300/70 hover:text-base-content'}"
 	>
-		<item.icon class={horizontal ? 'size-4' : 'size-5'} />
+		<item.icon class="size-5" />
 		<span>{item.label}</span>
 	</a>
 {/snippet}
@@ -95,7 +93,7 @@
 
 		<nav class="flex-1 space-y-1 overflow-y-auto px-3 py-2" aria-label={$t('nav.main')}>
 			{#each navItems as item (item.href)}
-				{@render navLink(item, false)}
+				{@render navLink(item)}
 			{/each}
 
 			{#if user?.isAdmin}
@@ -162,63 +160,85 @@
 	</aside>
 
 	<div class="flex min-w-0 flex-1 flex-col">
-		<!-- Mobile top bar -->
-		<header
-			class="navbar sticky top-0 z-30 gap-2 border-b border-base-300 bg-base-100/90 px-3 backdrop-blur lg:hidden"
-		>
-			<a href="/" class="flex items-center gap-2 font-bold text-base-content">
-				<span
-					class="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-secondary text-primary-content"
-				>
-					<FluentFood20Filled class="size-5" />
-				</span>
-				<span>{$t('app.title')}</span>
-			</a>
-			<div class="ml-auto">
-				{#if user}
-					<a href="/auth/logout" class="btn btn-ghost btn-square" aria-label={$t('nav.logout')}>
-						<FluentSignOut24Regular class="size-5" />
-					</a>
-				{:else}
-					<a href="/auth/login" class="btn btn-ghost btn-square" aria-label={$t('nav.login')}>
-						<FluentPerson24Regular class="size-5" />
-					</a>
-				{/if}
-			</div>
-		</header>
-
-		<!-- Mobile navigation: one scrollable row instead of a drawer. -->
-		<nav
-			class="flex items-center gap-1 overflow-x-auto border-b border-base-300 bg-base-200/60 px-2 py-1.5 lg:hidden"
-			aria-label={$t('nav.main')}
-		>
-			{#each navItems as item (item.href)}
-				{@render navLink(item, true)}
-			{/each}
-			{#if user?.isAdmin}
-				<a
-					href="/admin/reviews"
-					aria-current={isActive('/admin/reviews') ? 'page' : undefined}
-					class={linkClass(isActive('/admin/reviews'), true)}
-				>
-					<FluentShield24Regular class="size-4" />
-					<span>{$t('admin.reviews')}</span>
-				</a>
-				<a
-					href="/admin/doener"
-					aria-current={isActive('/admin/doener') ? 'page' : undefined}
-					class={linkClass(isActive('/admin/doener'), true)}
-				>
-					<FluentShield24Regular class="size-4" />
-					<span>{$t('admin.doener')}</span>
-				</a>
-			{/if}
-		</nav>
-
-		<main id="main-content" tabindex="-1" class="flex-1 focus:outline-none">
+		<main id="main-content" tabindex="-1" class="flex-1 pb-28 focus:outline-none lg:pb-0">
 			<div class="mx-auto w-full max-w-5xl px-4 py-5 sm:px-6 lg:px-8 lg:py-8">
 				{@render children()}
 			</div>
 		</main>
 	</div>
 </div>
+
+<!-- Mobile: liquid-glass bottom bar with a raised add button. -->
+<nav
+	class="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.6rem,env(safe-area-inset-bottom))] lg:hidden"
+	aria-label={$t('nav.main')}
+>
+	<div
+		class="glass mx-auto flex max-w-md items-center justify-around gap-1 rounded-full px-2 py-1.5 shadow-2xl shadow-black/40"
+	>
+		<a
+			href="/"
+			aria-label={$t('nav.discover')}
+			aria-current={isActive('/') ? 'page' : undefined}
+			class="flex size-12 flex-col items-center justify-center rounded-full transition-colors {isActive(
+				'/',
+			)
+				? 'text-primary'
+				: 'text-base-content/60 hover:text-base-content'}"
+		>
+			<FluentEmojiStuffedFlatbread class="size-6" />
+		</a>
+
+		<a
+			href="/favorites"
+			aria-label={$t('nav.favorites')}
+			aria-current={isActive('/favorites') ? 'page' : undefined}
+			class="flex size-12 flex-col items-center justify-center rounded-full transition-colors {isActive(
+				'/favorites',
+			)
+				? 'text-primary'
+				: 'text-base-content/60 hover:text-base-content'}"
+		>
+			<FluentStar24Regular class="size-6" />
+		</a>
+
+		<a
+			href="/doener/create"
+			aria-label={$t('nav.addRestaurant')}
+			class="-my-5 flex size-14 shrink-0 items-center justify-center rounded-full bg-primary text-primary-content shadow-lg shadow-primary/40 ring-4 ring-base-100/50 transition-transform hover:scale-105 active:scale-95"
+		>
+			<FluentAdd24Regular class="size-7" />
+		</a>
+
+		<a
+			href="/about"
+			aria-label={$t('nav.about')}
+			aria-current={isActive('/about') ? 'page' : undefined}
+			class="flex size-12 flex-col items-center justify-center rounded-full transition-colors {isActive(
+				'/about',
+			)
+				? 'text-primary'
+				: 'text-base-content/60 hover:text-base-content'}"
+		>
+			<FluentInfo24Regular class="size-6" />
+		</a>
+
+		{#if user}
+			<a
+				href="/auth/logout"
+				aria-label={$t('nav.logout')}
+				class="flex size-12 flex-col items-center justify-center rounded-full text-base-content/60 transition-colors hover:text-base-content"
+			>
+				<FluentSignOut24Regular class="size-6" />
+			</a>
+		{:else}
+			<a
+				href="/auth/login"
+				aria-label={$t('nav.login')}
+				class="flex size-12 flex-col items-center justify-center rounded-full text-base-content/60 transition-colors hover:text-base-content"
+			>
+				<FluentPerson24Regular class="size-6" />
+			</a>
+		{/if}
+	</div>
+</nav>

@@ -224,6 +224,7 @@
 			<h2 class="mb-4 text-xl font-bold">Legal</h2>
 			<div class="flex flex-wrap items-center gap-3">
 				<a href="/privacy-policy" class="btn btn-outline btn-sm">Privacy policy</a>
+				<a href="/changelog" class="btn btn-outline btn-sm">Changelog</a>
 				<button
 					type="button"
 					class="btn btn-ghost btn-sm"

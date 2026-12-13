@@ -62,11 +62,11 @@ export const releases: Release[] = [
 			},
 			{
 				kind: 'changed',
-				text: 'On phones the menu is now a single row of links under the header instead of a drawer.',
+				text: 'On phones, navigation is a floating bottom bar and the add button floats above it.',
 			},
 			{
 				kind: 'changed',
-				text: 'Privacy and cookie settings links now live on the about page.',
+				text: 'Privacy, changelog and cookie settings links now live on the about page.',
 			},
 			{
 				kind: 'fixed',
