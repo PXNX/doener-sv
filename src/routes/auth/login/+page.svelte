@@ -1,8 +1,12 @@
 <script lang="ts">
+	import { building } from '$app/env';
 	import { page } from '$app/state';
 
 	import FluentFood20Filled from '~icons/fluent/food-20-filled';
 	import LogosGoogleIcon from '~icons/logos/google-icon';
+
+	// The page is prerendered, so search params are unavailable at build time.
+	const next = $derived(building ? '/' : page.url.searchParams.get('next') || '/');
 </script>
 
 <svelte:head>
@@ -27,7 +31,7 @@
 		<div class="card-body gap-5 p-6 md:p-8">
 			<a
 				class="btn border-[#e5e5e5] bg-white text-black hover:bg-base-200"
-				href={`/auth/login/google?next=${encodeURIComponent(page.url.searchParams.get('next') || '/')}`}
+				href={`/auth/login/google?next=${encodeURIComponent(next)}`}
 			>
 				<LogosGoogleIcon class="size-5" />
 				Continue with Google

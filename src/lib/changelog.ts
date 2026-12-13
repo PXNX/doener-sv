@@ -45,6 +45,10 @@ export const releases: Release[] = [
 				text: 'Search results arrive with the first page response instead of after the app starts up.',
 			},
 			{
+				kind: 'performance',
+				text: 'Static pages are served as files and repeated data is cached, so revisiting a page feels instant.',
+			},
+			{
 				kind: 'fixed',
 				text: 'English and German are complete: filter chips, the cookie banner, favorites and review labels are all translated.',
 			},

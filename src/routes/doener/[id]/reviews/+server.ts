@@ -5,9 +5,13 @@ import { doenerReviews } from '$lib/server/schema';
 import { eq, desc, sql } from 'drizzle-orm';
 import { getImageUrls } from '$lib/server/backblaze';
 
-export const GET: RequestHandler = async ({ params }) => {
+export const GET: RequestHandler = async ({ params, setHeaders }) => {
 	const restaurantId = parseInt(params.id);
 	if (isNaN(restaurantId)) throw error(400, 'Invalid ID');
+
+	// Reviews change rarely; reuse the response briefly instead of refetching
+	// every time the section is reopened.
+	setHeaders({ 'cache-control': 'private, max-age=30, stale-while-revalidate=120' });
 
 	const rows = await db.query.doenerReviews.findMany({
 		where: eq(doenerReviews.restaurantId, restaurantId),

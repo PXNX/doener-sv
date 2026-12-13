@@ -51,6 +51,30 @@ self.addEventListener('fetch', (event) => {
 		return;
 	}
 
+	const requestUrl = new URL(event.request.url);
+
+	// In-app data requests: serve the cached response immediately and refresh
+	// it in the background (stale-while-revalidate), so revisiting a page feels
+	// instant. Invalidation after an action adds a query string, which is a
+	// different cache key, so stale data cannot leak past a real update.
+	if (requestUrl.origin === self.location.origin && requestUrl.pathname.endsWith('/__data.json')) {
+		const network = fetch(event.request).then(async (response) => {
+			if (response.status === 200) {
+				const cache = await caches.open(CACHE);
+				await cache.put(event.request, response.clone());
+			}
+			return response;
+		});
+		event.waitUntil(network.catch(() => {}));
+		event.respondWith(
+			(async () => {
+				const cache = await caches.open(CACHE);
+				return (await cache.match(event.request)) ?? (await network);
+			})(),
+		);
+		return;
+	}
+
 	async function respond(): Promise<Response> {
 		const url = new URL(event.request.url);
 		const cache = await caches.open(CACHE);

@@ -51,7 +51,7 @@
 		}
 
 		try {
-			const response = await fetch(`/favorites?ids=${favoriteIds.join(',')}`);
+			const response = await fetch(`/api/favorites?ids=${favoriteIds.join(',')}`);
 			if (response.ok) {
 				const data = await response.json();
 				restaurants = data.restaurants || [];

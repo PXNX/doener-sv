@@ -6,7 +6,9 @@ import { desc, inArray } from 'drizzle-orm';
 import { getImageUrls } from '$lib/server/backblaze';
 import { aggregateReviews } from '$lib/server/review-stats';
 
-export const GET: RequestHandler = async ({ url }) => {
+export const GET: RequestHandler = async ({ url, setHeaders }) => {
+	// Per-restaurant data changes rarely; let the browser reuse it briefly.
+	setHeaders({ 'cache-control': 'private, max-age=60, stale-while-revalidate=300' });
 	const idsParam = url.searchParams.get('ids');
 
 	if (!idsParam) {
