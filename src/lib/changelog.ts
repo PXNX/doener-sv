@@ -48,6 +48,10 @@ export const releases: Release[] = [
 				text: 'You can now edit or delete your own review; editing reopens the review wizard with your previous answers.',
 			},
 			{
+				kind: 'added',
+				text: 'Search results can be shown on a map; tap a pin to open the spot.',
+			},
+			{
 				kind: 'changed',
 				text: 'On phones, the bottom bar opens your profile, where you can also log out.',
 			},

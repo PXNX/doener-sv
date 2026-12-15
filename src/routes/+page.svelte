@@ -246,6 +246,9 @@
 			searchResults.length === 0 &&
 			(searchTerm.length >= 2 || (userLatitude !== null && userLongitude !== null)),
 	);
+
+	// Results can be browsed as cards or on the map.
+	let view = $state<'list' | 'map'>('list');
 </script>
 
 <header class="mb-6 flex items-center gap-4">
@@ -420,16 +423,48 @@
 					count: searchResults.length,
 				})}
 			</h2>
-			<span class="badge badge-outline">
-				{$t('search.rankedBy', { ranking: activeRankingLabel })}
-			</span>
+			<div class="flex flex-wrap items-center gap-2">
+				<span class="badge badge-outline">
+					{$t('search.rankedBy', { ranking: activeRankingLabel })}
+				</span>
+				<div class="join" role="group" aria-label={$t('map.view')}>
+					<button
+						type="button"
+						class="btn btn-sm join-item"
+						class:btn-primary={view === 'list'}
+						aria-pressed={view === 'list'}
+						onclick={() => (view = 'list')}
+					>
+						{$t('map.listView')}
+					</button>
+					<button
+						type="button"
+						class="btn btn-sm join-item"
+						class:btn-primary={view === 'map'}
+						aria-pressed={view === 'map'}
+						onclick={() => (view = 'map')}
+					>
+						{$t('map.mapView')}
+					</button>
+				</div>
+			</div>
 		</div>
 
-		<div class="grid gap-4 lg:grid-cols-2">
-			{#each searchResults as restaurant, index (restaurant.id)}
-				<DoenerCard {restaurant} position={index + 1} rankingLabel={activeRankingLabel} />
-			{/each}
-		</div>
+		{#if view === 'map'}
+			{#await import('$lib/components/maps/DiscoveryMap.svelte') then { default: DiscoveryMap }}
+				<DiscoveryMap restaurants={searchResults} />
+			{:catch}
+				<div class="alert alert-error" role="alert">
+					<span>{$t('map.loadError')}</span>
+				</div>
+			{/await}
+		{:else}
+			<div class="grid gap-4 lg:grid-cols-2">
+				{#each searchResults as restaurant, index (restaurant.id)}
+					<DoenerCard {restaurant} position={index + 1} rankingLabel={activeRankingLabel} />
+				{/each}
+			</div>
+		{/if}
 	</section>
 {/if}
 

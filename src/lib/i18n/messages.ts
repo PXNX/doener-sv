@@ -273,6 +273,12 @@ const english = {
 	'size.small': 'Small',
 	'size.medium': 'Medium',
 	'size.large': 'Large',
+	'map.view': 'Show results as',
+	'map.listView': 'List',
+	'map.mapView': 'Map',
+	'map.label': 'Map of döner spots',
+	'map.openSpot': 'Open spot',
+	'map.loadError': 'The map could not be loaded.',
 } as const;
 
 export type TranslationKey = keyof typeof english;
@@ -552,6 +558,12 @@ const german: Record<TranslationKey, string> = {
 	'size.small': 'Klein',
 	'size.medium': 'Mittel',
 	'size.large': 'Groß',
+	'map.view': 'Ergebnisse anzeigen als',
+	'map.listView': 'Liste',
+	'map.mapView': 'Karte',
+	'map.label': 'Karte der Dönerläden',
+	'map.openSpot': 'Laden öffnen',
+	'map.loadError': 'Die Karte konnte nicht geladen werden.',
 };
 
 const messages: Record<Locale, Record<TranslationKey, string>> = {
