@@ -19,6 +19,21 @@ export interface Release {
  */
 export const releases: Release[] = [
 	{
+		date: '2026-12-15',
+		title: 'Achievements',
+		summary: 'Your döner milestones, now in one place.',
+		changes: [
+			{
+				kind: 'added',
+				text: 'Signed-in users get an achievements page with milestones for reviews, explored cities and countries, added spots, photos and community love.',
+			},
+			{
+				kind: 'added',
+				text: 'Every achievement shows its progress, so you always see what comes next.',
+			},
+		],
+	},
+	{
 		date: '2026-12-13',
 		title: 'Faster loading and complete translations',
 		summary:

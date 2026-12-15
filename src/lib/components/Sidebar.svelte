@@ -8,6 +8,7 @@
 	import FluentStar24Regular from '~icons/fluent/star-24-regular';
 	import FluentAdd24Regular from '~icons/fluent/add-24-regular';
 	import FluentChat24Regular from '~icons/fluent/chat-24-regular';
+	import FluentTrophy24Regular from '~icons/fluent/trophy-24-regular';
 	import FluentShield24Regular from '~icons/fluent/shield-24-regular';
 	import FluentInfo24Regular from '~icons/fluent/info-24-regular';
 	import FluentPerson24Regular from '~icons/fluent/person-24-regular';
@@ -34,7 +35,10 @@
 		{ href: '/favorites', label: $t('nav.favorites'), icon: FluentStar24Regular },
 		{ href: '/doener/create', label: $t('nav.addRestaurant'), icon: FluentAdd24Regular },
 		...(user
-			? [{ href: '/my-reviews', label: $t('nav.myReviews'), icon: FluentChat24Regular }]
+			? [
+					{ href: '/my-reviews', label: $t('nav.myReviews'), icon: FluentChat24Regular },
+					{ href: '/achievements', label: $t('nav.achievements'), icon: FluentTrophy24Regular },
+				]
 			: []),
 		{ href: '/about', label: $t('nav.about'), icon: FluentInfo24Regular },
 	]);
