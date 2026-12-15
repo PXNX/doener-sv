@@ -60,6 +60,10 @@ export const releases: Release[] = [
 				text: 'Adding a spot that already exists nearby now shows the existing entry instead of creating a duplicate.',
 			},
 			{
+				kind: 'added',
+				text: 'Every spot page has a photo section with a lightbox that steps through all döner photos.',
+			},
+			{
 				kind: 'changed',
 				text: 'On phones, the bottom bar opens your profile, where you can also log out.',
 			},

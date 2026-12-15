@@ -46,6 +46,19 @@
 			: null,
 	);
 
+	let photoDialog = $state<HTMLDialogElement>();
+	let selectedPhoto = $state<number | null>(null);
+
+	function openPhoto(index: number) {
+		selectedPhoto = index;
+		photoDialog?.showModal();
+	}
+
+	function stepPhoto(delta: number) {
+		if (selectedPhoto === null || data.photoUrls.length === 0) return;
+		selectedPhoto = (selectedPhoto + delta + data.photoUrls.length) % data.photoUrls.length;
+	}
+
 	async function share() {
 		if (browser && navigator.share) {
 			try {
@@ -581,6 +594,76 @@
 				{$t('detail.writeFirstReview')}
 			</a>{/if}
 	</section>
+{/if}
+
+{#if data.photoUrls.length > 0}
+	<section class="mb-6" aria-labelledby="photos-heading">
+		<h2 id="photos-heading" class="mb-3 text-xl font-bold text-base-content">
+			{$t('detail.photos')}
+		</h2>
+		<ul class="flex gap-2 overflow-x-auto pb-1">
+			{#each data.photoUrls as photoUrl, index (photoUrl + index)}
+				<li class="shrink-0">
+					<button
+						type="button"
+						class="block size-24 overflow-hidden rounded-xl border border-base-300 transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-primary sm:size-28"
+						onclick={() => openPhoto(index)}
+						aria-label={$t('detail.openPhoto', { index: index + 1 })}
+					>
+						<img
+							src={photoUrl}
+							alt=""
+							loading="lazy"
+							decoding="async"
+							class="size-full object-cover"
+						/>
+					</button>
+				</li>
+			{/each}
+		</ul>
+	</section>
+
+	<dialog
+		bind:this={photoDialog}
+		class="modal"
+		aria-labelledby="photo-dialog-title"
+		onclose={() => (selectedPhoto = null)}
+	>
+		<div class="modal-box max-w-3xl p-4">
+			<h2 id="photo-dialog-title" class="sr-only">{$t('detail.photos')}</h2>
+			{#if selectedPhoto !== null}
+				<img
+					src={data.photoUrls[selectedPhoto]}
+					alt={$t('detail.photoAlt')}
+					class="max-h-[70vh] w-full rounded-xl bg-base-300 object-contain"
+				/>
+			{/if}
+			<div class="mt-3 flex items-center justify-between gap-2">
+				<button
+					type="button"
+					class="btn btn-sm btn-outline"
+					onclick={() => stepPhoto(-1)}
+					aria-label={$t('detail.previousPhoto')}
+				>
+					←
+				</button>
+				<span class="text-sm text-base-content/60">
+					{selectedPhoto !== null ? selectedPhoto + 1 : 0} / {data.photoUrls.length}
+				</span>
+				<button
+					type="button"
+					class="btn btn-sm btn-outline"
+					onclick={() => stepPhoto(1)}
+					aria-label={$t('detail.nextPhoto')}
+				>
+					→
+				</button>
+			</div>
+		</div>
+		<form method="dialog" class="modal-backdrop">
+			<button>{$t('common.close')}</button>
+		</form>
+	</dialog>
 {/if}
 
 {#if data.restaurant.reviewCount > 0}

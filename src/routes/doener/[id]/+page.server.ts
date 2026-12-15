@@ -3,7 +3,7 @@ import type { PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
 import { doenerRestaurants, doenerReviews, favorites } from '$lib/server/schema';
 import { and, eq, desc } from 'drizzle-orm';
-import { getImageUrl } from '$lib/server/backblaze';
+import { getImageUrls } from '$lib/server/backblaze';
 import { aggregateReviews } from '$lib/server/review-stats';
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
@@ -45,7 +45,18 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 			)
 		: false;
 
-	const imageUrl = await getImageUrl(restaurant.doenerImage);
+	// One storage lookup for the listing photo and every review photo.
+	const imageUrls = await getImageUrls([
+		restaurant.doenerImage,
+		...reviews.map((review) => review.reviewImage),
+	]);
+	const imageUrl = restaurant.doenerImage ? (imageUrls.get(restaurant.doenerImage) ?? null) : null;
+	const photoUrls = [
+		imageUrl,
+		...reviews.map((review) =>
+			review.reviewImage ? (imageUrls.get(review.reviewImage) ?? null) : null,
+		),
+	].filter((url): url is string => url !== null);
 
 	return {
 		restaurant: {
@@ -63,6 +74,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		userHasReviewed,
 		signedIn: Boolean(locals.user),
 		isFavorite,
+		photoUrls,
 		// Absolute URL for sharing and Open Graph tags.
 		shareUrl: url.origin + url.pathname,
 	};
