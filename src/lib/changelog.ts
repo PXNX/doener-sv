@@ -44,6 +44,10 @@ export const releases: Release[] = [
 				text: 'A new My spots page lists every döner spot you have added to the map.',
 			},
 			{
+				kind: 'added',
+				text: 'You can now edit or delete your own review; editing reopens the review wizard with your previous answers.',
+			},
+			{
 				kind: 'changed',
 				text: 'On phones, the bottom bar opens your profile, where you can also log out.',
 			},

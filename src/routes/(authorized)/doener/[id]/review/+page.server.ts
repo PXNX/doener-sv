@@ -2,12 +2,14 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
 import { doenerRestaurants, doenerReviews, files } from '$lib/server/schema';
-import { eq, and, sql } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { getImageUrl, uploadFileFromForm } from '$lib/server/backblaze';
 import { superValidate, message } from 'sveltekit-superforms';
+import type { InferInput } from 'valibot';
 import { valibot } from 'sveltekit-superforms/adapters/valibot';
 import { createReviewSchema } from './schema';
 import { randomUUID } from 'crypto';
+import { refreshRestaurantRatingSummary } from '$lib/server/restaurant-stats';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const account = locals.user!;
@@ -29,12 +31,23 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		where: and(eq(doenerReviews.restaurantId, restaurantId), eq(doenerReviews.userId, account.id)),
 	});
 
-	if (existingReview) {
-		throw redirect(303, `/doener/${restaurantId}`);
-	}
-
 	const imageUrl = await getImageUrl(restaurant.doenerImage);
-	const form = await superValidate(valibot(createReviewSchema));
+
+	// Editing reuses the same wizard, prefilled with the existing values. The
+	// stored row uses nulls where the schema applies defaults, and its image
+	// column is a file id rather than a File, so both are dropped before
+	// validating; unknown columns (id, dates) are ignored by the schema.
+	const existingValues = existingReview
+		? (Object.fromEntries(
+				Object.entries(existingReview).filter(
+					([key, value]) => key !== 'reviewImage' && value !== null,
+				),
+			) as Partial<InferInput<typeof createReviewSchema>>)
+		: undefined;
+
+	const form = existingValues
+		? await superValidate(existingValues, valibot(createReviewSchema), { errors: false })
+		: await superValidate(valibot(createReviewSchema));
 
 	return {
 		restaurant: {
@@ -45,6 +58,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			doenerImage: imageUrl,
 		},
 		form,
+		isEditing: Boolean(existingReview),
 	};
 };
 
@@ -71,10 +85,6 @@ export const actions: Actions = {
 				eq(doenerReviews.userId, account.id),
 			),
 		});
-
-		if (existingReview) {
-			return fail(400, { error: 'You have already reviewed this restaurant' });
-		}
 
 		const form = await superValidate(request, valibot(createReviewSchema));
 
@@ -103,10 +113,9 @@ export const actions: Actions = {
 			imageFileId = fileId;
 		}
 
-		await db.insert(doenerReviews).values({
-			restaurantId,
-			userId: account.id,
-			reviewImage: imageFileId,
+		const values = {
+			// Keep the existing photo unless a new one was uploaded.
+			reviewImage: imageFileId ?? existingReview?.reviewImage ?? null,
 			// Meat
 			meatChicken: d.meatChicken,
 			meatBeef: d.meatBeef,
@@ -147,43 +156,18 @@ export const actions: Actions = {
 			price: d.price,
 			cleanlinessRating: d.cleanlinessRating,
 			description: d.description || '',
-		});
+		};
 
-		// Update the denormalised restaurant stats with one SQL aggregate instead
-		// of loading every review row into the app.
-		const [summary] = await db
-			.select({
-				reviewCount: sql<number>`count(*)::int`,
-				averageMeatRating: sql<number | null>`avg(${doenerReviews.meatRating})::float8`,
-				averageBreadRating: sql<number | null>`avg(${doenerReviews.breadRating})::float8`,
-				averageVeggiesRating: sql<number | null>`avg(${doenerReviews.veggiesRating})::float8`,
-				averageSauceRating: sql<number | null>`avg(${doenerReviews.sauceRating})::float8`,
-			})
-			.from(doenerReviews)
-			.where(eq(doenerReviews.restaurantId, restaurantId));
+		if (existingReview) {
+			await db
+				.update(doenerReviews)
+				.set({ ...values, updatedAt: new Date() })
+				.where(eq(doenerReviews.id, existingReview.id));
+		} else {
+			await db.insert(doenerReviews).values({ restaurantId, userId: account.id, ...values });
+		}
 
-		const { averageMeatRating, averageBreadRating, averageVeggiesRating, averageSauceRating } =
-			summary;
-		const averageOverallRating =
-			averageMeatRating !== null &&
-			averageBreadRating !== null &&
-			averageVeggiesRating !== null &&
-			averageSauceRating !== null
-				? (averageMeatRating + averageBreadRating + averageVeggiesRating + averageSauceRating) / 4
-				: null;
-
-		await db
-			.update(doenerRestaurants)
-			.set({
-				reviewCount: summary.reviewCount,
-				averageMeatRating,
-				averageBreadRating,
-				averageVeggiesRating,
-				averageSauceRating,
-				averageOverallRating,
-				updatedAt: new Date(),
-			})
-			.where(eq(doenerRestaurants.id, restaurantId));
+		await refreshRestaurantRatingSummary(restaurantId);
 
 		redirect(303, `/doener/${restaurantId}`);
 	},

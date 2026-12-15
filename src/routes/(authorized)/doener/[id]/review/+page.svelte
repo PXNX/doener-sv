@@ -134,7 +134,9 @@
 <div class="mx-auto max-w-3xl space-y-4 px-4 py-4">
 	<!-- Header -->
 	<div class="text-center">
-		<h1 class="text-2xl font-bold text-white">Review Döner</h1>
+		<h1 class="text-2xl font-bold text-white">
+			{data.isEditing ? $t('review.editTitle') : $t('review.createTitle')}
+		</h1>
 		<p class="text-sm text-gray-400">{data.restaurant.name} — {data.restaurant.city}</p>
 	</div>
 
@@ -1122,10 +1124,10 @@
 				>
 					{#if $delayed}
 						<span class="loading loading-spinner loading-sm"></span>
-						Submitting...
+						{$t('review.submitting')}
 					{:else}
 						<FluentCheckmark20Filled class="size-5" />
-						Submit Review
+						{data.isEditing ? $t('review.update') : $t('review.submit')}
 					{/if}
 				</button>
 			{/if}

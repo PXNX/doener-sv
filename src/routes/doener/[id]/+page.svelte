@@ -309,9 +309,9 @@
 						{$t('detail.addReview')}
 					</a>
 				{:else if data.userHasReviewed}
-					<span class="badge badge-success badge-outline badge-lg py-3">
-						✓ {$t('detail.reviewAdded')}
-					</span>
+					<a href="/doener/{data.restaurant.id}/review" class="btn btn-outline">
+						✏️ {$t('detail.editReview')}
+					</a>
 				{/if}
 				<a href={googleMapsUrl} target="_blank" rel="noopener noreferrer" class="btn btn-outline">
 					{$t('detail.openDirections')}

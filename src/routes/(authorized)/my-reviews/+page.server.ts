@@ -1,10 +1,11 @@
 // src/routes/my-reviews/+page.server.ts
-import { redirect } from '@sveltejs/kit';
-import type { PageServerLoad } from './$types';
+import { fail, redirect } from '@sveltejs/kit';
+import type { PageServerLoad, Actions } from './$types';
 import { db } from '$lib/server/db';
 import { doenerReviews, doenerRestaurants } from '$lib/server/schema';
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, and } from 'drizzle-orm';
 import { getImageUrls } from '$lib/server/backblaze';
+import { refreshRestaurantRatingSummary } from '$lib/server/restaurant-stats';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.user) {
@@ -79,4 +80,29 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	return {
 		reviews,
 	};
+};
+
+export const actions: Actions = {
+	// Reviews are yours to remove; the restaurant summary is rebuilt afterwards.
+	delete: async ({ request, locals }) => {
+		if (!locals.user) throw redirect(302, '/auth/login');
+
+		const formData = await request.formData();
+		const reviewId = Number(formData.get('reviewId'));
+		if (!Number.isInteger(reviewId)) {
+			return fail(400, { error: 'Invalid review' });
+		}
+
+		const review = await db.query.doenerReviews.findFirst({
+			where: and(eq(doenerReviews.id, reviewId), eq(doenerReviews.userId, locals.user.id)),
+		});
+		if (!review) {
+			return fail(404, { error: 'Review not found' });
+		}
+
+		await db.delete(doenerReviews).where(eq(doenerReviews.id, review.id));
+		await refreshRestaurantRatingSummary(review.restaurantId);
+
+		return { deleted: true };
+	},
 };

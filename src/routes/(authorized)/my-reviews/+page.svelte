@@ -6,12 +6,21 @@
 	import FluentLocation20Filled from '~icons/fluent/location-20-filled';
 	import type { PageData } from './$types';
 	import { formatDate } from '$lib/utils/format';
+	import { t } from '$lib/i18n';
 
 	interface Props {
 		data: PageData;
 	}
 
 	let { data }: Props = $props();
+
+	let deleteDialog = $state<HTMLDialogElement>();
+	let pendingDelete = $state<{ id: number; name: string } | null>(null);
+
+	function askDelete(review: { id: number; restaurant: { name: string } }) {
+		pendingDelete = { id: review.id, name: review.restaurant.name };
+		deleteDialog?.showModal();
+	}
 
 	const CATEGORY_LABELS = ['Sub Average', 'Average', 'Good', 'Very Good', 'Excellent'];
 	const CATEGORY_EMOJIS = ['😕', '😐', '🙂', '😊', '🤩'];
@@ -80,116 +89,160 @@
 {:else}
 	<div class="grid gap-4 lg:grid-cols-2">
 		{#each data.reviews as review (review.id)}
-			<a
-				href={resolve('/doener/[id]', { id: String(review.restaurant.id) })}
-				class="card surface group transition-colors hover:border-primary/50"
-			>
-				<div class="card-body gap-4 p-4">
-					<div class="flex items-start gap-4">
-						<!-- Review Image -->
-						<div class="size-20 shrink-0 overflow-hidden rounded-xl bg-base-200 sm:size-24">
-							{#if review.imageUrl}
-								<img
-									src={review.imageUrl}
-									alt="Döner from {review.restaurant.name}"
-									loading="lazy"
-									decoding="async"
-									class="size-full object-cover"
-								/>
-							{:else}
-								<div class="flex size-full items-center justify-center text-4xl" aria-hidden="true">
-									🥙
-								</div>
-							{/if}
-						</div>
-
-						<!-- Review Info -->
-						<div class="min-w-0 flex-1">
-							<div class="flex items-start justify-between gap-3">
-								<div class="min-w-0">
-									<h2
-										class="line-clamp-2 text-lg font-bold break-words text-base-content transition-colors group-hover:text-primary"
+			<div class="flex min-w-0 flex-col gap-2">
+				<a
+					href={resolve('/doener/[id]', { id: String(review.restaurant.id) })}
+					class="card surface group flex-1 transition-colors hover:border-primary/50"
+				>
+					<div class="card-body gap-4 p-4">
+						<div class="flex items-start gap-4">
+							<!-- Review Image -->
+							<div class="size-20 shrink-0 overflow-hidden rounded-xl bg-base-200 sm:size-24">
+								{#if review.imageUrl}
+									<img
+										src={review.imageUrl}
+										alt="Döner from {review.restaurant.name}"
+										loading="lazy"
+										decoding="async"
+										class="size-full object-cover"
+									/>
+								{:else}
+									<div
+										class="flex size-full items-center justify-center text-4xl"
+										aria-hidden="true"
 									>
-										{review.restaurant.name}
-									</h2>
-									<div class="mt-1 flex items-center gap-1.5 text-sm text-base-content/60">
-										<FluentLocation20Filled
-											class="size-4 shrink-0 text-primary"
-											aria-hidden="true"
-										/>
-										<span class="break-words">
-											{review.restaurant.city}, {review.restaurant.country}
-										</span>
+										🥙
 									</div>
-									<p class="mt-1 text-xs text-base-content/50">
-										Reviewed on {formatDate(review.createdAt)}
-									</p>
-								</div>
+								{/if}
+							</div>
 
-								<!-- Overall Rating -->
-								<span class="badge badge-lg shrink-0 gap-1 {ratingTone(review.rating).badge}">
-									<FluentStar20Filled class="size-4" aria-hidden="true" />
-									{review.rating}/5
-								</span>
+							<!-- Review Info -->
+							<div class="min-w-0 flex-1">
+								<div class="flex items-start justify-between gap-3">
+									<div class="min-w-0">
+										<h2
+											class="line-clamp-2 text-lg font-bold break-words text-base-content transition-colors group-hover:text-primary"
+										>
+											{review.restaurant.name}
+										</h2>
+										<div class="mt-1 flex items-center gap-1.5 text-sm text-base-content/60">
+											<FluentLocation20Filled
+												class="size-4 shrink-0 text-primary"
+												aria-hidden="true"
+											/>
+											<span class="break-words">
+												{review.restaurant.city}, {review.restaurant.country}
+											</span>
+										</div>
+										<p class="mt-1 text-xs text-base-content/50">
+											Reviewed on {formatDate(review.createdAt)}
+										</p>
+									</div>
+
+									<!-- Overall Rating -->
+									<span class="badge badge-lg shrink-0 gap-1 {ratingTone(review.rating).badge}">
+										<FluentStar20Filled class="size-4" aria-hidden="true" />
+										{review.rating}/5
+									</span>
+								</div>
 							</div>
 						</div>
-					</div>
 
-					<!-- Category Ratings -->
-					<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-						{@render categoryChip('Meat', review.meatRating)}
-						{@render categoryChip('Bread', review.breadRating)}
-						{@render categoryChip('Veggies', review.veggiesRating)}
-						{@render categoryChip('Sauce', review.sauceRating)}
-					</div>
+						<!-- Category Ratings -->
+						<div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+							{@render categoryChip('Meat', review.meatRating)}
+							{@render categoryChip('Bread', review.breadRating)}
+							{@render categoryChip('Veggies', review.veggiesRating)}
+							{@render categoryChip('Sauce', review.sauceRating)}
+						</div>
 
-					<!-- Döner Characteristics (from this specific review) -->
-					<div class="flex flex-wrap gap-1.5">
-						{#if review.meatChicken}<span class="badge badge-outline badge-sm">
-								🐔 Chicken
-							</span>{/if}
-						{#if review.meatBeef}<span class="badge badge-outline badge-sm">🐄 Beef</span>{/if}
-						{#if review.meatLamb}<span class="badge badge-outline badge-sm">🐑 Lamb</span>{/if}
-						{#if review.meatStyle}<span class="badge badge-outline badge-sm">
-								🥩 {review.meatStyle === 'minced' ? 'Minced' : 'Layered'}
-							</span>{/if}
-						{#if review.breadShape}<span class="badge badge-outline badge-sm">
-								🍞 {review.breadShape}
-							</span>{/if}
-						{#if review.breadSesameSeeds}<span class="badge badge-outline badge-sm">
-								🌰 Sesame
-							</span>{/if}
-						{#if review.hasHerbalSauce}<span class="badge badge-outline badge-sm">
-								🌿 Herbal
-							</span>{/if}
-						{#if review.hasYoghurtSauce}<span class="badge badge-outline badge-sm">
-								🥛 Yoghurt
-							</span>{/if}
-						{#if review.hasGarlicSauce}<span class="badge badge-outline badge-sm">
-								🧄 Garlic
-							</span>{/if}
-						{#if review.hasCocktailSauce}<span class="badge badge-outline badge-sm">
-								🍹 Cocktail
-							</span>{/if}
-						{#if review.hasSpicySauce}<span class="badge badge-outline badge-sm">
-								🌶️ Spicy
-							</span>{/if}
-						{#if review.doenerSize}<span class="badge badge-outline badge-sm">
-								📏 {review.doenerSize}
-							</span>{/if}
-						{#if review.price}<span class="badge badge-outline badge-sm">
-								💰 €{review.price.toFixed(2)}
-							</span>{/if}
-					</div>
+						<!-- Döner Characteristics (from this specific review) -->
+						<div class="flex flex-wrap gap-1.5">
+							{#if review.meatChicken}<span class="badge badge-outline badge-sm">
+									🐔 Chicken
+								</span>{/if}
+							{#if review.meatBeef}<span class="badge badge-outline badge-sm">🐄 Beef</span>{/if}
+							{#if review.meatLamb}<span class="badge badge-outline badge-sm">🐑 Lamb</span>{/if}
+							{#if review.meatStyle}<span class="badge badge-outline badge-sm">
+									🥩 {review.meatStyle === 'minced' ? 'Minced' : 'Layered'}
+								</span>{/if}
+							{#if review.breadShape}<span class="badge badge-outline badge-sm">
+									🍞 {review.breadShape}
+								</span>{/if}
+							{#if review.breadSesameSeeds}<span class="badge badge-outline badge-sm">
+									🌰 Sesame
+								</span>{/if}
+							{#if review.hasHerbalSauce}<span class="badge badge-outline badge-sm">
+									🌿 Herbal
+								</span>{/if}
+							{#if review.hasYoghurtSauce}<span class="badge badge-outline badge-sm">
+									🥛 Yoghurt
+								</span>{/if}
+							{#if review.hasGarlicSauce}<span class="badge badge-outline badge-sm">
+									🧄 Garlic
+								</span>{/if}
+							{#if review.hasCocktailSauce}<span class="badge badge-outline badge-sm">
+									🍹 Cocktail
+								</span>{/if}
+							{#if review.hasSpicySauce}<span class="badge badge-outline badge-sm">
+									🌶️ Spicy
+								</span>{/if}
+							{#if review.doenerSize}<span class="badge badge-outline badge-sm">
+									📏 {review.doenerSize}
+								</span>{/if}
+							{#if review.price}<span class="badge badge-outline badge-sm">
+									💰 €{review.price.toFixed(2)}
+								</span>{/if}
+						</div>
 
-					<!-- Review Description -->
-					{#if review.description}
-						<p class="rounded-lg bg-base-200 p-3 text-sm leading-relaxed text-base-content/70">
-							"{review.description}"
-						</p>
-					{/if}
+						<!-- Review Description -->
+						{#if review.description}
+							<p class="rounded-lg bg-base-200 p-3 text-sm leading-relaxed text-base-content/70">
+								"{review.description}"
+							</p>
+						{/if}
+					</div>
+				</a>
+				<div class="flex justify-end gap-2">
+					<a
+						href="/doener/{review.restaurantId}/review"
+						aria-label={`${$t('myReviews.edit')}: ${review.restaurant.name}`}
+						class="btn btn-sm btn-outline"
+					>
+						✏️ {$t('myReviews.edit')}
+					</a>
+					<button
+						type="button"
+						class="btn btn-sm btn-error btn-outline"
+						aria-label={`${$t('myReviews.delete')}: ${review.restaurant.name}`}
+						onclick={() => askDelete(review)}
+					>
+						🗑️ {$t('myReviews.delete')}
+					</button>
 				</div>
-			</a>
+			</div>
 		{/each}
 	</div>
 {/if}
+
+<!-- Delete confirmation -->
+<dialog bind:this={deleteDialog} class="modal" aria-labelledby="delete-review-title">
+	<div class="modal-box">
+		<h2 id="delete-review-title" class="text-lg font-bold text-base-content">
+			{$t('myReviews.deleteTitle')}
+		</h2>
+		<p class="mt-2 text-sm text-base-content/60">
+			{$t('myReviews.deleteBody', { name: pendingDelete?.name ?? '' })}
+		</p>
+		<form method="POST" action="?/delete" class="modal-action">
+			<input type="hidden" name="reviewId" value={pendingDelete?.id ?? ''} />
+			<button type="button" class="btn btn-sm" onclick={() => deleteDialog?.close()}>
+				{$t('common.cancel')}
+			</button>
+			<button type="submit" class="btn btn-error btn-sm">{$t('common.remove')}</button>
+		</form>
+	</div>
+	<form method="dialog" class="modal-backdrop">
+		<button>{$t('common.close')}</button>
+	</form>
+</dialog>
