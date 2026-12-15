@@ -52,6 +52,10 @@ export const releases: Release[] = [
 				text: 'Search results can be shown on a map; tap a pin to open the spot.',
 			},
 			{
+				kind: 'added',
+				text: 'Restaurant links can be shared with a button, and they now carry a title, description and preview image for chat and social apps.',
+			},
+			{
 				kind: 'changed',
 				text: 'On phones, the bottom bar opens your profile, where you can also log out.',
 			},

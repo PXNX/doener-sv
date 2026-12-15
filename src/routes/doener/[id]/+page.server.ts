@@ -6,7 +6,7 @@ import { and, eq, desc } from 'drizzle-orm';
 import { getImageUrl } from '$lib/server/backblaze';
 import { aggregateReviews } from '$lib/server/review-stats';
 
-export const load: PageServerLoad = async ({ params, locals }) => {
+export const load: PageServerLoad = async ({ params, locals, url }) => {
 	const restaurantId = parseInt(params.id);
 
 	if (isNaN(restaurantId)) {
@@ -63,5 +63,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		userHasReviewed,
 		signedIn: Boolean(locals.user),
 		isFavorite,
+		// Absolute URL for sharing and Open Graph tags.
+		shareUrl: url.origin + url.pathname,
 	};
 };

@@ -12,6 +12,7 @@
 	import FluentChevronDown20Regular from '~icons/fluent/chevron-down-20-regular';
 	import FluentChevronUp20Regular from '~icons/fluent/chevron-up-20-regular';
 	import FluentChevronRight20Regular from '~icons/fluent/chevron-right-20-regular';
+	import FluentShare24Regular from '~icons/fluent/share-24-regular';
 	import type { PageData } from './$types';
 	import { readLocalFavorites, writeLocalFavorites } from '$lib/client/favorites';
 
@@ -22,6 +23,52 @@
 	// svelte-ignore state_referenced_locally
 	let isFavorite = $state(data.isFavorite);
 	let favoritePending = $state(false);
+	let shareFeedback = $state(false);
+
+	// The same text feeds the meta description and the share sheet.
+	const shareDescription = $derived(
+		data.restaurant.reviewCount > 0
+			? $t('detail.ogDescriptionRated', {
+					rating: data.restaurant.averageOverallRating.toFixed(1),
+					count: data.restaurant.reviewCount,
+					city: data.restaurant.city,
+					country: data.restaurant.country,
+				})
+			: $t('detail.ogDescriptionUnrated', {
+					city: data.restaurant.city,
+					country: data.restaurant.country,
+				}),
+	);
+	// Open Graph crawlers need an absolute image URL; mock image data URLs are skipped.
+	const ogImage = $derived(
+		data.restaurant.doenerImage && /^https?:\/\//.test(data.restaurant.doenerImage)
+			? data.restaurant.doenerImage
+			: null,
+	);
+
+	async function share() {
+		if (browser && navigator.share) {
+			try {
+				await navigator.share({
+					title: data.restaurant.name,
+					text: shareDescription,
+					url: data.shareUrl,
+				});
+				return;
+			} catch (error) {
+				// The user closing the share sheet is not a failure.
+				if ((error as DOMException).name === 'AbortError') return;
+			}
+		}
+
+		try {
+			await navigator.clipboard.writeText(data.shareUrl);
+			shareFeedback = true;
+			setTimeout(() => (shareFeedback = false), 2000);
+		} catch (error) {
+			console.error('Failed to copy the link', error);
+		}
+	}
 	let showReviews = $state(false);
 	interface ReviewSummary {
 		id: number;
@@ -235,6 +282,18 @@
 
 <svelte:head>
 	<title>{data.restaurant.name} — {$t('app.title')}</title>
+	<meta name="description" content={shareDescription} />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content={$t('app.title')} />
+	<meta property="og:title" content={data.restaurant.name} />
+	<meta property="og:description" content={shareDescription} />
+	<meta property="og:url" content={data.shareUrl} />
+	{#if ogImage}
+		<meta property="og:image" content={ogImage} />
+		<meta name="twitter:card" content="summary_large_image" />
+	{:else}
+		<meta name="twitter:card" content="summary" />
+	{/if}
 </svelte:head>
 
 <BackButton href="/" class="mb-4" />
@@ -267,6 +326,18 @@
 						<FluentChevronRight20Regular class="size-4" />
 					</a>
 				</div>
+				{#if shareFeedback}
+					<span class="badge badge-success badge-soft self-center" role="status">
+						{$t('detail.shareCopied')}
+					</span>
+				{/if}
+				<button
+					onclick={share}
+					aria-label={$t('detail.share')}
+					class="btn btn-circle border-base-300 bg-base-100/60 text-primary hover:border-primary/60"
+				>
+					<FluentShare24Regular class="size-5" />
+				</button>
 				<button
 					onclick={toggleFavorite}
 					aria-label={isFavorite ? $t('detail.favoriteRemove') : $t('detail.favoriteAdd')}
