@@ -283,6 +283,9 @@ const english = {
 	'map.label': 'Map of döner spots',
 	'map.openSpot': 'Open spot',
 	'map.loadError': 'The map could not be loaded.',
+	'create.duplicateTitle': 'This spot may already exist',
+	'create.duplicateBody':
+		'Check these entries before adding a new one. If it is the same stand, review the existing spot instead.',
 } as const;
 
 export type TranslationKey = keyof typeof english;
@@ -572,6 +575,9 @@ const german: Record<TranslationKey, string> = {
 	'map.label': 'Karte der Dönerläden',
 	'map.openSpot': 'Laden öffnen',
 	'map.loadError': 'Die Karte konnte nicht geladen werden.',
+	'create.duplicateTitle': 'Diesen Laden gibt es vielleicht schon',
+	'create.duplicateBody':
+		'Prüfe diese Einträge, bevor du einen neuen anlegst. Wenn es derselbe Laden ist, bewerte den bestehenden Eintrag.',
 };
 
 const messages: Record<Locale, Record<TranslationKey, string>> = {

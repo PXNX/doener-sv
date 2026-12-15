@@ -8,8 +8,24 @@
 	import FluentLocation20Filled from '~icons/fluent/location-20-filled';
 	import BackButton from '$lib/components/BackButton.svelte';
 	import LocationPicker from '$lib/components/maps/LocationPicker.svelte';
+	import { t } from '$lib/i18n';
+	import type { PageData, ActionData } from './$types';
 
-	let { data } = $props();
+	let { data, form: actionData }: { data: PageData; form: ActionData } = $props();
+
+	interface DuplicateSpot {
+		id: number;
+		name: string;
+		city: string;
+		distanceM: number;
+	}
+
+	// The action returns these when the new spot looks like an existing one.
+	const duplicates = $derived<DuplicateSpot[]>(
+		actionData && typeof actionData === 'object' && 'duplicates' in actionData
+			? (actionData.duplicates as DuplicateSpot[])
+			: [],
+	);
 
 	// svelte-ignore state_referenced_locally
 	const { form, errors, message, enhance, submitting, delayed } = superForm(data.form, {
@@ -340,6 +356,28 @@
 	{#if $message}
 		<div class="alert alert-error">
 			<span>{$message}</span>
+		</div>
+	{/if}
+
+	<!-- Possible duplicate -->
+	{#if duplicates.length > 0}
+		<div class="alert alert-warning" role="alert">
+			<div>
+				<p class="font-semibold">{$t('create.duplicateTitle')}</p>
+				<p class="text-sm">{$t('create.duplicateBody')}</p>
+				<ul class="mt-2 space-y-1">
+					{#each duplicates as duplicate (duplicate.id)}
+						<li>
+							<a href="/doener/{duplicate.id}" class="link font-semibold" data-sveltekit-reload>
+								{duplicate.name} · {duplicate.city}
+								{#if duplicate.distanceM <= 1000}
+									· {duplicate.distanceM} m
+								{/if}
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</div>
 		</div>
 	{/if}
 

@@ -56,6 +56,10 @@ export const releases: Release[] = [
 				text: 'Restaurant links can be shared with a button, and they now carry a title, description and preview image for chat and social apps.',
 			},
 			{
+				kind: 'added',
+				text: 'Adding a spot that already exists nearby now shows the existing entry instead of creating a duplicate.',
+			},
+			{
 				kind: 'changed',
 				text: 'On phones, the bottom bar opens your profile, where you can also log out.',
 			},

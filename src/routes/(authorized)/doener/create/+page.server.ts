@@ -1,7 +1,7 @@
 import { db } from '$lib/server/db';
 import { doenerRestaurants, files } from '$lib/server/schema';
-import { redirect } from '@sveltejs/kit';
-import { and, sql } from 'drizzle-orm';
+import { fail, redirect } from '@sveltejs/kit';
+import { and, or, sql } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import type { Actions, PageServerLoad } from './$types';
 import { uploadFileFromForm } from '$lib/server/backblaze';
@@ -9,6 +9,7 @@ import { superValidate, message } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters/valibot';
 import { createDoenerSchema } from './schema';
 import { getCityFromCoordinates } from '$lib/server/geocode';
+import { calculateDistance } from '$lib/server/search';
 
 function cleanRestaurantName(name: string): string {
 	return name.split(',')[0].trim();
@@ -58,20 +59,50 @@ export const actions: Actions = {
 
 		const { city, country } = await getCityFromCoordinates(latitude, longitude);
 
-		const existingRestaurant = await db.query.doenerRestaurants.findFirst({
-			where: and(
-				sql`${doenerRestaurants.name} ILIKE ${restaurantName}`,
-				sql`ABS(${doenerRestaurants.latitude} - ${latitude}) < 0.001`,
-				sql`ABS(${doenerRestaurants.longitude} - ${longitude}) < 0.001`,
-			),
-		});
+		// Warn instead of failing: a nearby pin or the same name in the same city
+		// usually means the stand was already added and only needs a review.
+		const candidates = await db
+			.select({
+				id: doenerRestaurants.id,
+				name: doenerRestaurants.name,
+				city: doenerRestaurants.city,
+				latitude: doenerRestaurants.latitude,
+				longitude: doenerRestaurants.longitude,
+			})
+			.from(doenerRestaurants)
+			.where(
+				or(
+					and(
+						sql`ABS(${doenerRestaurants.latitude} - ${latitude}) < 0.01`,
+						sql`ABS(${doenerRestaurants.longitude} - ${longitude}) < 0.01`,
+					),
+					and(
+						sql`LOWER(${doenerRestaurants.name}) = LOWER(${restaurantName})`,
+						sql`LOWER(${doenerRestaurants.city}) = LOWER(${city})`,
+					),
+				),
+			)
+			.limit(10);
 
-		if (existingRestaurant) {
-			return message(
-				form,
-				'A restaurant with this name already exists at this location. You can add a review to it instead.',
-				{ status: 400 },
-			);
+		const normalizedName = restaurantName.trim().toLowerCase();
+		const duplicates = candidates
+			.map((candidate) => ({
+				id: candidate.id,
+				name: candidate.name,
+				city: candidate.city,
+				distanceM: Math.round(
+					calculateDistance(latitude, longitude, candidate.latitude, candidate.longitude) * 1000,
+				),
+			}))
+			.filter(
+				(candidate) =>
+					candidate.distanceM <= 100 || candidate.name.trim().toLowerCase() === normalizedName,
+			)
+			.sort((a, b) => a.distanceM - b.distanceM)
+			.slice(0, 5);
+
+		if (duplicates.length > 0) {
+			return fail(409, { form, duplicates });
 		}
 
 		let imageFileId: string | null = null;
