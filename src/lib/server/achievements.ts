@@ -27,6 +27,8 @@ export interface UserAchievementStats {
 	upvotesReceived: number;
 	spicyReviews: number;
 	bargainReviews: number;
+	/** Mean of the four category ratings across the user's reviews, rounded to one decimal. */
+	averageRatingGiven: number | null;
 }
 
 export type AchievementCategory = 'reviews' | 'exploration' | 'contribution' | 'community';
@@ -63,6 +65,17 @@ export function collectStats(
 	reviews: readonly ReviewStatInput[],
 	restaurantsAdded = 0,
 ): UserAchievementStats {
+	const overallRatings = reviews.map(
+		(review) =>
+			(review.meatRating + review.breadRating + review.veggiesRating + review.sauceRating) / 4,
+	);
+	const averageRating =
+		overallRatings.length === 0
+			? null
+			: Math.round(
+					(overallRatings.reduce((sum, rating) => sum + rating, 0) / overallRatings.length) * 10,
+				) / 10;
+
 	return {
 		reviews: reviews.length,
 		restaurantsAdded,
@@ -79,6 +92,7 @@ export function collectStats(
 		upvotesReceived: reviews.reduce((sum, review) => sum + review.upvotes, 0),
 		spicyReviews: reviews.filter((review) => review.hasSpicySauce).length,
 		bargainReviews: reviews.filter((review) => review.price !== null && review.price <= 5).length,
+		averageRatingGiven: averageRating,
 	};
 }
 

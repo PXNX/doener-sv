@@ -9,6 +9,7 @@
 	import FluentAdd24Regular from '~icons/fluent/add-24-regular';
 	import FluentChat24Regular from '~icons/fluent/chat-24-regular';
 	import FluentTrophy24Regular from '~icons/fluent/trophy-24-regular';
+	import FluentLocation24Regular from '~icons/fluent/location-24-regular';
 	import FluentShield24Regular from '~icons/fluent/shield-24-regular';
 	import FluentInfo24Regular from '~icons/fluent/info-24-regular';
 	import FluentPerson24Regular from '~icons/fluent/person-24-regular';
@@ -37,6 +38,7 @@
 		...(user
 			? [
 					{ href: '/my-reviews', label: $t('nav.myReviews'), icon: FluentChat24Regular },
+					{ href: '/my-spots', label: $t('nav.mySpots'), icon: FluentLocation24Regular },
 					{ href: '/achievements', label: $t('nav.achievements'), icon: FluentTrophy24Regular },
 				]
 			: []),
@@ -136,7 +138,15 @@
 
 		<div class="border-t border-base-300 p-3">
 			{#if user}
-				<div class="flex items-center gap-3 rounded-lg px-2 py-2">
+				<a
+					href="/profile"
+					aria-current={isActive('/profile') ? 'page' : undefined}
+					class="flex items-center gap-3 rounded-lg px-2 py-2 transition-colors {isActive(
+						'/profile',
+					)
+						? 'bg-primary/15 ring-1 ring-primary/30'
+						: 'hover:bg-base-300/70'}"
+				>
 					<div class="avatar avatar-placeholder">
 						<div class="w-9 rounded-full bg-primary/20 text-primary">
 							<span class="text-sm font-bold">{user.name.slice(0, 1).toUpperCase()}</span>
@@ -146,7 +156,7 @@
 						<p class="truncate text-sm font-semibold text-base-content">{user.name}</p>
 						<p class="truncate text-xs text-base-content/50">{user.email}</p>
 					</div>
-				</div>
+				</a>
 				<a
 					href="/auth/logout"
 					class="mt-1 flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold text-base-content/60 transition-colors hover:bg-error/15 hover:text-error"
@@ -229,11 +239,20 @@
 
 		{#if user}
 			<a
-				href="/auth/logout"
-				aria-label={$t('nav.logout')}
-				class="flex size-12 flex-col items-center justify-center rounded-full text-base-content/60 transition-colors hover:text-base-content"
+				href="/profile"
+				aria-label={$t('nav.profile')}
+				aria-current={isActive('/profile') ? 'page' : undefined}
+				class="flex size-12 flex-col items-center justify-center rounded-full transition-colors {isActive(
+					'/profile',
+				)
+					? 'text-primary'
+					: 'text-base-content/60 hover:text-base-content'}"
 			>
-				<FluentSignOut24Regular class="size-6" />
+				<span
+					class="flex size-8 items-center justify-center rounded-full bg-primary/20 text-sm font-bold text-primary"
+				>
+					{user.name.slice(0, 1).toUpperCase()}
+				</span>
 			</a>
 		{:else}
 			<a

@@ -20,8 +20,8 @@ export interface Release {
 export const releases: Release[] = [
 	{
 		date: '2026-12-15',
-		title: 'Achievements',
-		summary: 'Your döner milestones, now in one place.',
+		title: 'Achievements and your profile',
+		summary: 'Your döner milestones and activity, now in one place.',
 		changes: [
 			{
 				kind: 'added',
@@ -30,6 +30,22 @@ export const releases: Release[] = [
 			{
 				kind: 'added',
 				text: 'Every achievement shows its progress, so you always see what comes next.',
+			},
+			{
+				kind: 'added',
+				text: 'Your profile now has a statistics section: reviews, spots added, cities, countries, upvotes, photos and the average rating you give.',
+			},
+			{
+				kind: 'added',
+				text: 'From your profile you can jump straight to your own reviews, your spots and your achievements.',
+			},
+			{
+				kind: 'added',
+				text: 'A new My spots page lists every döner spot you have added to the map.',
+			},
+			{
+				kind: 'changed',
+				text: 'On phones, the bottom bar opens your profile, where you can also log out.',
 			},
 		],
 	},

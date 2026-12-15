@@ -35,6 +35,7 @@ describe('collectStats', () => {
 			upvotesReceived: 0,
 			spicyReviews: 0,
 			bargainReviews: 0,
+			averageRatingGiven: null,
 		});
 	});
 
@@ -76,6 +77,16 @@ describe('collectStats', () => {
 		expect(stats.spicyReviews).toBe(2);
 		expect(stats.upvotesReceived).toBe(10);
 		expect(stats.bargainReviews).toBe(1);
+	});
+
+	it('averages the rating given, rounded to one decimal', () => {
+		const stats = collectStats([
+			review({ meatRating: 5, breadRating: 5, veggiesRating: 5, sauceRating: 5 }),
+			review({ meatRating: 4, breadRating: 4, veggiesRating: 4, sauceRating: 4 }),
+			review({ meatRating: 4, breadRating: 3, veggiesRating: 5, sauceRating: 4 }),
+		]);
+
+		expect(stats.averageRatingGiven).toBe(4.3);
 	});
 });
 
