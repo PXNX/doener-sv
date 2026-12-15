@@ -72,6 +72,14 @@ export const releases: Release[] = [
 				text: 'The language can be switched between English and German and is remembered.',
 			},
 			{
+				kind: 'added',
+				text: 'A surprise-me button opens a random döner spot.',
+			},
+			{
+				kind: 'added',
+				text: 'Spot pages show when the price was last reported, so old prices do not look fresh.',
+			},
+			{
 				kind: 'changed',
 				text: 'On phones, the bottom bar opens your profile, where you can also log out.',
 			},

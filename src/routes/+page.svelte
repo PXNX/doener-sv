@@ -405,6 +405,11 @@
 				<FluentArrowRight24Regular class="size-5" />
 			</button>
 
+			<a href="/random" class="btn btn-ghost btn-sm self-center gap-2">
+				<span aria-hidden="true">🎲</span>
+				{$t('search.random')}
+			</a>
+
 			{#if form?.error}
 				<div class="alert alert-error" role="alert">
 					<span>{form.error}</span>

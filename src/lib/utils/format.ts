@@ -8,3 +8,12 @@ export function formatDate(dateString: string) {
 		minute: '2-digit',
 	});
 }
+
+/** Date without the time, for "last reported" hints. */
+export function formatDay(dateString: string) {
+	return new Date(dateString).toLocaleDateString('en-US', {
+		year: 'numeric',
+		month: 'short',
+		day: 'numeric',
+	});
+}

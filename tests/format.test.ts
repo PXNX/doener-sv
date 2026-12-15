@@ -3,7 +3,7 @@
 process.env.TZ = 'UTC';
 
 import { describe, expect, it } from 'vitest';
-import { formatDate } from '../src/lib/utils/format';
+import { formatDate, formatDay } from '../src/lib/utils/format';
 
 // en-US long date + short time. ICU versions differ on whether the date and
 // time are joined with "at" (newer) or a comma (older), so accept both while
@@ -54,5 +54,15 @@ describe('formatDate', () => {
 
 	it('returns "Invalid Date" for an out-of-range calendar date', () => {
 		expect(formatDate('2024-13-45T00:00:00Z')).toBe('Invalid Date');
+	});
+});
+
+describe('formatDay', () => {
+	it('formats only the date, without the time', () => {
+		expect(formatDay('2024-01-15T10:30:00Z')).toBe('Jan 15, 2024');
+	});
+
+	it('returns "Invalid Date" for unparseable input', () => {
+		expect(formatDay('not-a-date')).toBe('Invalid Date');
 	});
 });

@@ -14,6 +14,7 @@
 	import FluentChevronRight20Regular from '~icons/fluent/chevron-right-20-regular';
 	import FluentShare24Regular from '~icons/fluent/share-24-regular';
 	import type { PageData } from './$types';
+	import { formatDay } from '$lib/utils/format';
 	import { readLocalFavorites, writeLocalFavorites } from '$lib/client/favorites';
 
 	let { data }: { data: PageData } = $props();
@@ -409,6 +410,11 @@
 				{#if a?.avgPrice != null}
 					<p class="pb-1 text-sm text-success">
 						{$t('detail.typicalSpend', { price: `€${a.avgPrice.toFixed(1)}` })}
+					</p>
+				{/if}
+				{#if data.latestPriceAt}
+					<p class="pb-1 text-xs text-base-content/50">
+						{$t('detail.priceReported', { date: formatDay(data.latestPriceAt) })}
 					</p>
 				{/if}
 			</div>

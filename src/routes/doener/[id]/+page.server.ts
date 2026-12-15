@@ -71,6 +71,9 @@ export const load: PageServerLoad = async ({ params, locals, url, cookies }) => 
 			.map(({ id, emoji, titleKey }) => ({ id, emoji, titleKey }));
 	}
 
+	// Newest review that filled in a price - old prices should not look fresh.
+	const latestPriceReview = reviews.find((review) => review.price !== null);
+
 	return {
 		restaurant: {
 			id: restaurant.id,
@@ -89,6 +92,7 @@ export const load: PageServerLoad = async ({ params, locals, url, cookies }) => 
 		isFavorite,
 		photoUrls,
 		unlockedAchievements,
+		latestPriceAt: latestPriceReview?.createdAt.toISOString() ?? null,
 		// Absolute URL for sharing and Open Graph tags.
 		shareUrl: url.origin + url.pathname,
 	};
