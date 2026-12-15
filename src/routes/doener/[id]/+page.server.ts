@@ -4,7 +4,7 @@ import { db } from '$lib/server/db';
 import { doenerRestaurants, doenerReviews, favorites } from '$lib/server/schema';
 import { and, eq, desc } from 'drizzle-orm';
 import { getImageUrls } from '$lib/server/backblaze';
-import { aggregateReviews } from '$lib/server/review-stats';
+import { detailAggregateColumns, toDetailAggregate } from '$lib/server/detail-stats';
 import { achievementDefinitions } from '$lib/server/achievements';
 import type { TranslationKey } from '$lib/i18n/messages';
 
@@ -23,12 +23,27 @@ export const load: PageServerLoad = async ({ params, locals, url, cookies }) => 
 		throw error(404, 'Restaurant not found');
 	}
 
-	// No user join needed: the page aggregates ratings only.
-	const reviews = await db.query.doenerReviews.findMany({
-		where: eq(doenerReviews.restaurantId, restaurantId),
-		orderBy: desc(doenerReviews.createdAt),
-	});
-	const aggregate = reviews.length > 0 ? aggregateReviews(reviews) : null;
+	// Only the review fields the page needs: ownership, photos, the latest
+	// price and the aggregate summary (computed by the database below).
+	const [reviews, aggregateRows] = await Promise.all([
+		db
+			.select({
+				userId: doenerReviews.userId,
+				reviewImage: doenerReviews.reviewImage,
+				price: doenerReviews.price,
+				createdAt: doenerReviews.createdAt,
+			})
+			.from(doenerReviews)
+			.where(eq(doenerReviews.restaurantId, restaurantId))
+			.orderBy(desc(doenerReviews.createdAt)),
+		db
+			.select(detailAggregateColumns)
+			.from(doenerReviews)
+			.where(eq(doenerReviews.restaurantId, restaurantId)),
+	]);
+
+	const aggregateRow = aggregateRows[0];
+	const aggregate = aggregateRow && aggregateRow.n > 0 ? toDetailAggregate(aggregateRow) : null;
 
 	// The reviews are already loaded - no extra query needed to check ownership.
 	const userHasReviewed = locals.user

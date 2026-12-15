@@ -138,7 +138,7 @@ function countTrue(values: (boolean | undefined)[]): number {
 	return values.filter(Boolean).length;
 }
 
-function topEntries(counts: Record<string, number>, total: number): LabelCount[] {
+export function topEntries(counts: Record<string, number>, total: number): LabelCount[] {
 	if (total === 0) return [];
 	return Object.entries(counts)
 		.filter(([, count]) => count > 0)

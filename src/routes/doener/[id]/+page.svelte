@@ -118,8 +118,11 @@
 	let reviewsLoading = $state(false);
 	let reviewsLoaded = $state(false);
 	let reviewsError = $state(false);
+	let reviewsTotal = $state(0);
 	let upvoting = $state(false);
 	let sortBy = $state<'recent' | 'highest' | 'lowest'>('recent');
+
+	const REVIEWS_PAGE_SIZE = 20;
 
 	$effect(() => {
 		if (!browser) return;
@@ -161,13 +164,18 @@
 		isFavorite = !isFavorite;
 	}
 
-	async function loadReviews() {
+	async function loadReviews(reset = true) {
 		reviewsLoading = true;
 		reviewsError = false;
 		try {
-			const response = await fetch(`/doener/${data.restaurant.id}/reviews`);
+			const offset = reset ? 0 : reviews.length;
+			const response = await fetch(
+				`/doener/${data.restaurant.id}/reviews?sort=${sortBy}&limit=${REVIEWS_PAGE_SIZE}&offset=${offset}`,
+			);
 			if (!response.ok) throw new Error(`Reviews request failed: ${response.status}`);
-			reviews = await response.json();
+			const pageData = await response.json();
+			reviews = reset ? pageData.reviews : [...reviews, ...pageData.reviews];
+			reviewsTotal = pageData.total;
 			reviewsLoaded = true;
 		} catch (error) {
 			console.error('Failed to load reviews', error);
@@ -181,6 +189,12 @@
 	async function toggleReviews() {
 		showReviews = !showReviews;
 		if (showReviews && !reviewsLoaded) await loadReviews();
+	}
+
+	async function changeSort(next: typeof sortBy) {
+		if (sortBy === next) return;
+		sortBy = next;
+		await loadReviews();
 	}
 
 	async function upvote(reviewId: number) {
@@ -208,14 +222,8 @@
 		}
 	}
 
-	// $derived.by, not $derived(() => ...): the latter derives a function and
-	// re-sorts on every render instead of only when reviews or sortBy change.
-	const sortedReviews = $derived.by(() => {
-		const values = [...reviews];
-		if (sortBy === 'highest') return values.sort((a, b) => b.overallRating - a.overallRating);
-		if (sortBy === 'lowest') return values.sort((a, b) => a.overallRating - b.overallRating);
-		return values;
-	});
+	// Sorting happens in the reviews endpoint (SQL) so it stays correct across
+	// pages; the loaded list is already in the chosen order.
 
 	function formatDate(date: string) {
 		return new Date(date).toLocaleDateString($locale === 'de' ? 'de-DE' : 'en-US', {
@@ -728,7 +736,7 @@
 				{:else if reviewsError}
 					<div class="alert alert-error mt-4">
 						<span>{$t('detail.reviewsError')}</span>
-						<button type="button" class="btn btn-sm" onclick={loadReviews}>
+						<button type="button" class="btn btn-sm" onclick={() => loadReviews()}>
 							{$t('common.retry')}
 						</button>
 					</div>
@@ -739,7 +747,7 @@
 						{#each [{ key: 'recent', label: $t('detail.latest') }, { key: 'highest', label: $t('detail.highestScore') }, { key: 'lowest', label: $t('detail.lowestScore') }] as option}
 							<button
 								aria-pressed={sortBy === option.key}
-								onclick={() => (sortBy = option.key as typeof sortBy)}
+								onclick={() => changeSort(option.key as typeof sortBy)}
 								class="rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors {sortBy ===
 								option.key
 									? 'border-orange-300 bg-orange-400 text-slate-950'
@@ -751,7 +759,7 @@
 					</div>
 
 					<div class="mt-4 grid gap-3 lg:grid-cols-2">
-						{#each sortedReviews as review (review.id)}
+						{#each reviews as review (review.id)}
 							<article class="rounded-2xl bg-slate-950/35 p-4">
 								<div class="flex items-start justify-between gap-3">
 									<div>
@@ -818,6 +826,24 @@
 							</article>
 						{/each}
 					</div>
+
+					{#if reviews.length < reviewsTotal}
+						<div class="mt-4 flex justify-center">
+							<button
+								type="button"
+								class="btn btn-sm btn-outline"
+								onclick={() => loadReviews(false)}
+								disabled={reviewsLoading}
+							>
+								{#if reviewsLoading}
+									<span class="loading loading-spinner loading-xs"></span>
+								{/if}
+								{$t('detail.loadMoreReviews', {
+									remaining: reviewsTotal - reviews.length,
+								})}
+							</button>
+						</div>
+					{/if}
 				{/if}
 			</div>
 		{/if}

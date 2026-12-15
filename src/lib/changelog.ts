@@ -80,6 +80,22 @@ export const releases: Release[] = [
 				text: 'Spot pages show when the price was last reported, so old prices do not look fresh.',
 			},
 			{
+				kind: 'performance',
+				text: 'Busy spot pages stay fast: the rating summary is computed in the database instead of loading every review.',
+			},
+			{
+				kind: 'performance',
+				text: 'Long review lists load page by page, with a load-more button.',
+			},
+			{
+				kind: 'performance',
+				text: 'Search stays fast as the map grows.',
+			},
+			{
+				kind: 'performance',
+				text: 'The surprise-me button picks a random spot without scanning the whole map.',
+			},
+			{
 				kind: 'changed',
 				text: 'On phones, the bottom bar opens your profile, where you can also log out.',
 			},

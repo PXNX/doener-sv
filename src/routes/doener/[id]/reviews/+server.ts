@@ -2,10 +2,13 @@ import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
 import { db } from '$lib/server/db';
 import { doenerReviews } from '$lib/server/schema';
-import { eq, desc, sql } from 'drizzle-orm';
+import { asc, count, desc, eq, sql } from 'drizzle-orm';
 import { getImageUrls } from '$lib/server/backblaze';
 
-export const GET: RequestHandler = async ({ params, setHeaders }) => {
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 50;
+
+export const GET: RequestHandler = async ({ params, url, setHeaders }) => {
 	const restaurantId = parseInt(params.id);
 	if (isNaN(restaurantId)) throw error(400, 'Invalid ID');
 
@@ -13,10 +16,34 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
 	// every time the section is reopened.
 	setHeaders({ 'cache-control': 'private, max-age=30, stale-while-revalidate=120' });
 
-	const rows = await db.query.doenerReviews.findMany({
-		where: eq(doenerReviews.restaurantId, restaurantId),
-		orderBy: desc(doenerReviews.createdAt),
-	});
+	// Sorting happens in SQL so it stays correct across pages.
+	const sort = url.searchParams.get('sort');
+	const limit = Math.min(
+		Math.max(parseInt(url.searchParams.get('limit') ?? '') || DEFAULT_LIMIT, 1),
+		MAX_LIMIT,
+	);
+	const offset = Math.max(parseInt(url.searchParams.get('offset') ?? '') || 0, 0);
+
+	const overallScore = sql`(${doenerReviews.meatRating} + ${doenerReviews.breadRating} + ${doenerReviews.veggiesRating} + ${doenerReviews.sauceRating})`;
+	const orderBy =
+		sort === 'highest'
+			? [desc(overallScore), desc(doenerReviews.createdAt)]
+			: sort === 'lowest'
+				? [asc(overallScore), desc(doenerReviews.createdAt)]
+				: [desc(doenerReviews.createdAt)];
+
+	const [rows, totals] = await Promise.all([
+		db.query.doenerReviews.findMany({
+			where: eq(doenerReviews.restaurantId, restaurantId),
+			orderBy,
+			limit,
+			offset,
+		}),
+		db
+			.select({ total: count() })
+			.from(doenerReviews)
+			.where(eq(doenerReviews.restaurantId, restaurantId)),
+	]);
 
 	// One storage lookup for all review images instead of one per review.
 	const imageUrls = await getImageUrls(rows.map((r) => r.reviewImage));
@@ -49,7 +76,7 @@ export const GET: RequestHandler = async ({ params, setHeaders }) => {
 		createdAt: r.createdAt.toISOString(),
 	}));
 
-	return json(reviews);
+	return json({ reviews, total: totals[0]?.total ?? 0, limit, offset });
 };
 
 export const POST: RequestHandler = async ({ params, request, locals }) => {
