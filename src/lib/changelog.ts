@@ -68,6 +68,10 @@ export const releases: Release[] = [
 				text: 'Saving a review now celebrates the achievements it unlocked.',
 			},
 			{
+				kind: 'added',
+				text: 'The language can be switched between English and German and is remembered.',
+			},
+			{
 				kind: 'changed',
 				text: 'On phones, the bottom bar opens your profile, where you can also log out.',
 			},

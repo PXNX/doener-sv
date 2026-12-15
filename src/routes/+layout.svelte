@@ -4,7 +4,7 @@
 	import CookieBanner from '$lib/components/CookieBanner.svelte';
 	import Sidebar from '$lib/components/Sidebar.svelte';
 	import { mergeLocalFavoritesIntoAccount } from '$lib/client/favorites';
-	import { locale, setDeviceLocale, setLocale, t } from '$lib/i18n';
+	import { locale, setLocale, t } from '$lib/i18n';
 	import type { LayoutData } from './$types';
 	import '../app.css';
 
@@ -20,7 +20,6 @@
 	});
 
 	onMount(() => {
-		setDeviceLocale();
 		// Guest favorites follow the account once the user is signed in.
 		if (data.user) void mergeLocalFavoritesIntoAccount();
 		return locale.subscribe((activeLocale) => {

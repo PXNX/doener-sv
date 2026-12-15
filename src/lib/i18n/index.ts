@@ -1,12 +1,5 @@
-import { browser } from '$app/env';
 import { derived, writable } from 'svelte/store';
-import {
-	resolveLocale,
-	translate,
-	type Locale,
-	type TranslationKey,
-	type TranslationValues,
-} from './messages';
+import { translate, type Locale, type TranslationKey, type TranslationValues } from './messages';
 
 export const locale = writable<Locale>('en');
 
@@ -16,9 +9,4 @@ export const t = derived(locale, ($locale) => {
 
 export function setLocale(value: Locale): void {
 	locale.set(value);
-}
-
-export function setDeviceLocale(): void {
-	if (!browser) return;
-	locale.set(resolveLocale(navigator.languages));
 }

@@ -1,7 +1,7 @@
 <!-- src/routes/(authorized)/profile/+page.svelte -->
 <script lang="ts">
 	import type { PageData } from './$types';
-	import { t } from '$lib/i18n';
+	import { locale, t } from '$lib/i18n';
 	import type { TranslationKey } from '$lib/i18n/messages';
 	import FluentChat24Regular from '~icons/fluent/chat-24-regular';
 	import FluentLocation24Regular from '~icons/fluent/location-24-regular';
@@ -196,6 +196,30 @@
 				</div>
 				<p class="text-sm text-base-content/60">{$t('profile.activityAchievementsBody')}</p>
 			</div>
+		</a>
+	</div>
+</section>
+
+<section class="mt-8" aria-labelledby="profile-language">
+	<h2 id="profile-language" class="mb-3 text-lg font-bold text-base-content">
+		{$t('nav.language')}
+	</h2>
+	<div class="join" role="group" aria-label={$t('nav.language')}>
+		<a
+			href="/api/language?lang=en&next=%2Fprofile"
+			class="btn btn-sm join-item"
+			class:btn-primary={$locale === 'en'}
+			aria-current={$locale === 'en' ? 'true' : undefined}
+		>
+			English
+		</a>
+		<a
+			href="/api/language?lang=de&next=%2Fprofile"
+			class="btn btn-sm join-item"
+			class:btn-primary={$locale === 'de'}
+			aria-current={$locale === 'de' ? 'true' : undefined}
+		>
+			Deutsch
 		</a>
 	</div>
 </section>

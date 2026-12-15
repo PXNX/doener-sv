@@ -5,7 +5,12 @@ import { resolveLocale } from '$lib/i18n/messages';
 import type { Handle } from '@sveltejs/kit/hooks';
 
 export const handle: Handle = async ({ event, resolve }) => {
-	event.locals.locale = resolveLocale(event.request.headers.get('accept-language'));
+	// An explicit choice from the language switch beats the browser header.
+	const langCookie = event.cookies.get('lang');
+	event.locals.locale =
+		langCookie === 'de' || langCookie === 'en'
+			? langCookie
+			: resolveLocale(event.request.headers.get('accept-language'));
 
 	const token = event.cookies.get('session');
 

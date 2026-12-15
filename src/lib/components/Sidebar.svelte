@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { t } from '$lib/i18n';
+	import { locale, t } from '$lib/i18n';
 	import type { Component, Snippet } from 'svelte';
 	import FluentFood20Filled from '~icons/fluent/food-20-filled';
 	import FluentEmojiStuffedFlatbread from '~icons/fluent-emoji/stuffed-flatbread';
@@ -137,6 +137,31 @@
 		</nav>
 
 		<div class="border-t border-base-300 p-3">
+			<div class="mb-2 flex items-center justify-between px-2">
+				<span class="text-xs font-semibold text-base-content/50">{$t('nav.language')}</span>
+				<div class="join" role="group" aria-label={$t('nav.language')}>
+					<a
+						href="/api/language?lang=en&next={encodeURIComponent(
+							page.url.pathname + page.url.search,
+						)}"
+						class="btn btn-xs join-item"
+						class:btn-primary={$locale === 'en'}
+						aria-current={$locale === 'en' ? 'true' : undefined}
+					>
+						EN
+					</a>
+					<a
+						href="/api/language?lang=de&next={encodeURIComponent(
+							page.url.pathname + page.url.search,
+						)}"
+						class="btn btn-xs join-item"
+						class:btn-primary={$locale === 'de'}
+						aria-current={$locale === 'de' ? 'true' : undefined}
+					>
+						DE
+					</a>
+				</div>
+			</div>
 			{#if user}
 				<a
 					href="/profile"
