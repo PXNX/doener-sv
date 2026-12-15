@@ -9,6 +9,7 @@ import {
 	timestamp,
 	index,
 	uniqueIndex,
+	primaryKey,
 } from 'drizzle-orm/pg-core';
 
 import { relations } from 'drizzle-orm';
@@ -160,6 +161,28 @@ export const doenerReviews = pgTable(
 			table.userId,
 			table.restaurantId,
 		),
+	}),
+);
+
+/**
+ * Saved spots per account. Guests keep their favorites in localStorage;
+ * signing in merges them here.
+ */
+export const favorites = pgTable(
+	'favorites',
+	{
+		userId: text('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		restaurantId: integer('restaurant_id')
+			.notNull()
+			.references(() => doenerRestaurants.id, { onDelete: 'cascade' }),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+	},
+	(table) => ({
+		pk: primaryKey({ columns: [table.userId, table.restaurantId] }),
+		// Deleting a restaurant only needs this side of the pair.
+		restaurantIdx: index('favorites_restaurant_idx').on(table.restaurantId),
 	}),
 );
 

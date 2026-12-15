@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
-import { doenerRestaurants, doenerReviews } from '$lib/server/schema';
-import { eq, desc } from 'drizzle-orm';
+import { doenerRestaurants, doenerReviews, favorites } from '$lib/server/schema';
+import { and, eq, desc } from 'drizzle-orm';
 import { getImageUrl } from '$lib/server/backblaze';
 import { aggregateReviews } from '$lib/server/review-stats';
 
@@ -33,6 +33,18 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		? reviews.some((review) => review.userId === locals.user!.id)
 		: false;
 
+	// Signed-in favorites live in the account, guest favorites stay local.
+	const isFavorite = locals.user
+		? Boolean(
+				await db.query.favorites.findFirst({
+					where: and(
+						eq(favorites.userId, locals.user.id),
+						eq(favorites.restaurantId, restaurantId),
+					),
+				}),
+			)
+		: false;
+
 	const imageUrl = await getImageUrl(restaurant.doenerImage);
 
 	return {
@@ -49,5 +61,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		},
 		aggregate,
 		userHasReviewed,
+		signedIn: Boolean(locals.user),
+		isFavorite,
 	};
 };

@@ -17,6 +17,8 @@ export default defineConfig({
 	],
 	test: {
 		include: ['tests/**/*.test.ts', 'tests/**/*.spec.ts'],
+		// Playwright specs live here and use their own runner.
+		exclude: ['tests/e2e/**'],
 		environment: 'node',
 		// PGlite-based mock database tests need a few seconds to boot.
 		testTimeout: 20000,

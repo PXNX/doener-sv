@@ -53,11 +53,18 @@
 					are public on the site.
 				</p>
 
+				<h3 class="font-semibold text-base-content">Saved favorites</h3>
+				<p>
+					Spots you favorite while signed in are stored with your account, so they appear on every
+					device. Favorites saved before signing in stay in localStorage and are merged into your
+					account on your next sign-in.
+				</p>
+
 				<h3 class="font-semibold text-base-content">Preferences in your browser</h3>
 				<p>
-					Your favorites, your last search term and filters, and your cookie consent choice are kept
-					in localStorage on your device. Apart from the favorite IDs used to load those
-					restaurants, they are not sent to us.
+					Your last search term and filters and your cookie consent choice are kept in localStorage
+					on your device. Favorite IDs are kept there too while you are not signed in, and are only
+					sent to us to load those restaurants.
 				</p>
 
 				<p>
@@ -79,7 +86,7 @@
 					the sign-in flow.
 				</li>
 				<li>
-					<strong class="text-base-content">localStorage</strong> for your favorites (<code>
+					<strong class="text-base-content">localStorage</strong> for guest favorites (<code>
 						doener_favorites
 					</code>), search term (<code>doener_search_term</code>), filters (<code>
 						doener_search_filters

@@ -13,11 +13,15 @@
 	import FluentChevronUp20Regular from '~icons/fluent/chevron-up-20-regular';
 	import FluentChevronRight20Regular from '~icons/fluent/chevron-right-20-regular';
 	import type { PageData } from './$types';
+	import { readLocalFavorites, writeLocalFavorites } from '$lib/client/favorites';
 
 	let { data }: { data: PageData } = $props();
 
-	const FAVORITES_KEY = 'doener_favorites';
-	let isFavorite = $state(false);
+	// Server-rendered initial state; the effect below resyncs it on navigation
+	// and reads local storage for guests.
+	// svelte-ignore state_referenced_locally
+	let isFavorite = $state(data.isFavorite);
+	let favoritePending = $state(false);
 	let showReviews = $state(false);
 	interface ReviewSummary {
 		id: number;
@@ -55,28 +59,43 @@
 	let sortBy = $state<'recent' | 'highest' | 'lowest'>('recent');
 
 	$effect(() => {
-		if (browser) {
-			try {
-				const stored = localStorage.getItem(FAVORITES_KEY);
-				const favorites: string[] = stored ? JSON.parse(stored) : [];
-				isFavorite = favorites.includes(data.restaurant.id.toString());
-			} catch {}
-		}
+		if (!browser) return;
+		// Guests keep favorites on this device, signed-in users in the account.
+		isFavorite = data.signedIn
+			? data.isFavorite
+			: readLocalFavorites().includes(data.restaurant.id);
 	});
 
-	function toggleFavorite() {
-		if (!browser) return;
-		try {
-			const stored = localStorage.getItem(FAVORITES_KEY);
-			let favorites: string[] = stored ? JSON.parse(stored) : [];
-			if (isFavorite) {
-				favorites = favorites.filter((id) => id !== data.restaurant.id.toString());
-			} else {
-				favorites.push(data.restaurant.id.toString());
+	async function toggleFavorite() {
+		if (!browser || favoritePending) return;
+
+		if (data.signedIn) {
+			const next = !isFavorite;
+			isFavorite = next;
+			favoritePending = true;
+			try {
+				const response = await fetch('/api/favorites', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ restaurantId: data.restaurant.id, favorite: next }),
+				});
+				if (!response.ok) throw new Error(`Favorite failed: ${response.status}`);
+			} catch (error) {
+				console.error('Failed to update favorite', error);
+				isFavorite = !next;
+			} finally {
+				favoritePending = false;
 			}
-			localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
-			isFavorite = !isFavorite;
-		} catch {}
+			return;
+		}
+
+		const favorites = readLocalFavorites();
+		writeLocalFavorites(
+			isFavorite
+				? favorites.filter((id) => id !== data.restaurant.id)
+				: [...favorites, data.restaurant.id],
+		);
+		isFavorite = !isFavorite;
 	}
 
 	async function loadReviews() {

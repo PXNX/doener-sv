@@ -1,14 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const PORT = 5188;
+
 export default defineConfig({
 	testDir: 'tests/e2e',
-	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 2 : 0,
-	workers: process.env.CI ? 1 : undefined,
+	// The e2e server runs one in-memory database, so tests share its state and
+	// run one at a time instead of racing each other.
+	workers: 1,
 	reporter: process.env.CI ? 'github' : 'html',
 	use: {
-		baseURL: 'http://localhost:3021',
+		baseURL: `http://localhost:${PORT}`,
 		trace: 'on-first-retry',
 	},
 	projects: [
@@ -22,8 +25,10 @@ export default defineConfig({
 		},
 	],
 	webServer: {
-		command: 'npm run dev',
-		url: 'http://localhost:3021',
+		// Mock database and a signed-in viewer, so the suite needs no secrets.
+		command: 'MOCK_DB=1 MN_DEV_AUTH=user bun run dev',
+		url: `http://localhost:${PORT}`,
 		reuseExistingServer: !process.env.CI,
+		timeout: 120_000,
 	},
 });

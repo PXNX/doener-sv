@@ -2,6 +2,7 @@
 <script lang="ts">
 	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import FluentEmojiGlowingStar from '~icons/fluent-emoji/glowing-star';
 	import FluentFood20Filled from '~icons/fluent/food-20-filled';
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
@@ -10,8 +11,11 @@
 	import { t } from '$lib/i18n';
 	import DoenerCard from '$lib/components/DoenerCard.svelte';
 	import type { DoenerRestaurantResult } from '$lib/types';
-
-	const FAVORITES_KEY = 'doener_favorites';
+	import {
+		readLocalFavorites,
+		writeLocalFavorites,
+		mergeLocalFavoritesIntoAccount,
+	} from '$lib/client/favorites';
 
 	let favorites = $state<number[]>([]);
 	let isLoading = $state(true);
@@ -19,29 +23,7 @@
 	let restaurants: DoenerRestaurantResult[] = $state([]);
 	let clearDialog = $state<HTMLDialogElement>();
 
-	function loadFavorites() {
-		if (!browser) return [];
-		try {
-			const stored = localStorage.getItem(FAVORITES_KEY);
-			if (stored) {
-				return JSON.parse(stored);
-			}
-		} catch (error) {
-			console.error('Failed to load favorites:', error);
-		}
-		return [];
-	}
-
-	function clearAllFavorites() {
-		favorites = [];
-		restaurants = [];
-		try {
-			localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
-		} catch (error) {
-			console.error('Failed to save favorites:', error);
-		}
-		clearDialog?.close();
-	}
+	const signedIn = $derived(Boolean(page.data.user));
 
 	async function fetchFavoriteRestaurants(favoriteIds: number[]) {
 		if (favoriteIds.length === 0) {
@@ -66,10 +48,53 @@
 		}
 	}
 
+	async function fetchAccountFavorites() {
+		try {
+			const response = await fetch('/api/favorites');
+			if (response.ok) {
+				const data = await response.json();
+				restaurants = data.restaurants || [];
+				favorites = restaurants.map((restaurant) => restaurant.id);
+			} else {
+				loadError = true;
+			}
+		} catch (error) {
+			console.error('Failed to fetch account favorites:', error);
+			loadError = true;
+		} finally {
+			isLoading = false;
+		}
+	}
+
+	async function clearAllFavorites() {
+		if (signedIn) {
+			try {
+				const response = await fetch('/api/favorites', { method: 'DELETE' });
+				if (!response.ok) throw new Error(`Clear failed: ${response.status}`);
+			} catch (error) {
+				console.error('Failed to clear favorites:', error);
+				loadError = true;
+				clearDialog?.close();
+				return;
+			}
+		} else {
+			writeLocalFavorites([]);
+		}
+		favorites = [];
+		restaurants = [];
+		clearDialog?.close();
+	}
+
 	onMount(() => {
-		const loadedFavorites = loadFavorites();
-		favorites = loadedFavorites;
-		fetchFavoriteRestaurants(loadedFavorites);
+		if (!browser) return;
+		if (page.data.user) {
+			// First visit after signing in: adopt spots saved as a guest.
+			mergeLocalFavoritesIntoAccount().then(fetchAccountFavorites);
+		} else {
+			const loadedFavorites = readLocalFavorites();
+			favorites = loadedFavorites;
+			fetchFavoriteRestaurants(loadedFavorites);
+		}
 	});
 </script>
 
