@@ -9,6 +9,8 @@ import type { InferInput } from 'valibot';
 import { valibot } from 'sveltekit-superforms/adapters/valibot';
 import { createReviewSchema } from './schema';
 import { randomUUID } from 'crypto';
+import { newlyUnlockedAchievements } from '$lib/server/achievements';
+import { loadUserStats } from '$lib/server/user-stats';
 import { refreshRestaurantRatingSummary } from '$lib/server/restaurant-stats';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
@@ -63,7 +65,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 };
 
 export const actions: Actions = {
-	default: async ({ request, params, locals }) => {
+	default: async ({ request, params, locals, cookies }) => {
 		const account = locals.user!;
 		const restaurantId = parseInt(params.id);
 
@@ -158,6 +160,9 @@ export const actions: Actions = {
 			description: d.description || '',
 		};
 
+		// Snapshot before the write so the page can celebrate what this review unlocked.
+		const beforeAchievements = (await loadUserStats(account.id)).achievements;
+
 		if (existingReview) {
 			await db
 				.update(doenerReviews)
@@ -168,6 +173,19 @@ export const actions: Actions = {
 		}
 
 		await refreshRestaurantRatingSummary(restaurantId);
+
+		const afterAchievements = (await loadUserStats(account.id)).achievements;
+		const unlocked = newlyUnlockedAchievements(beforeAchievements, afterAchievements);
+		if (unlocked.length > 0) {
+			// Short-lived flash cookie; the detail page shows it once and clears it.
+			cookies.set('achievement_flash', unlocked.map((achievement) => achievement.id).join(','), {
+				path: '/',
+				maxAge: 60,
+				httpOnly: true,
+				sameSite: 'lax',
+				secure: import.meta.env.PROD,
+			});
+		}
 
 		redirect(303, `/doener/${restaurantId}`);
 	},

@@ -3,6 +3,7 @@ import {
 	achievementDefinitions,
 	collectStats,
 	computeAchievements,
+	newlyUnlockedAchievements,
 	summarizeAchievements,
 	type ReviewStatInput,
 } from '../src/lib/server/achievements';
@@ -143,5 +144,21 @@ describe('summarizeAchievements', () => {
 
 	it('handles an empty list', () => {
 		expect(summarizeAchievements([])).toEqual({ unlocked: 0, total: 0, percent: 0 });
+	});
+});
+
+describe('newlyUnlockedAchievements', () => {
+	it('reports only achievements that were locked before', () => {
+		const before = computeAchievements(collectStats([]));
+		const after = computeAchievements(collectStats([review()]));
+
+		expect(newlyUnlockedAchievements(before, after).map((achievement) => achievement.id)).toEqual([
+			'first-bite',
+		]);
+	});
+
+	it('reports nothing when nothing changed', () => {
+		const achievements = computeAchievements(collectStats([review()]));
+		expect(newlyUnlockedAchievements(achievements, achievements)).toEqual([]);
 	});
 });

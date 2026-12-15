@@ -64,6 +64,10 @@ export const releases: Release[] = [
 				text: 'Every spot page has a photo section with a lightbox that steps through all döner photos.',
 			},
 			{
+				kind: 'added',
+				text: 'Saving a review now celebrates the achievements it unlocked.',
+			},
+			{
 				kind: 'changed',
 				text: 'On phones, the bottom bar opens your profile, where you can also log out.',
 			},

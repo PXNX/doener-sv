@@ -48,6 +48,8 @@
 
 	let photoDialog = $state<HTMLDialogElement>();
 	let selectedPhoto = $state<number | null>(null);
+	let achievementsDismissed = $state(false);
+	const showAchievements = $derived(!achievementsDismissed && data.unlockedAchievements.length > 0);
 
 	function openPhoto(index: number) {
 		selectedPhoto = index;
@@ -310,6 +312,34 @@
 </svelte:head>
 
 <BackButton href="/" class="mb-4" />
+
+{#if showAchievements}
+	<div class="toast toast-top toast-center z-50" role="status">
+		<div class="alert alert-success shadow-lg">
+			<span class="text-xl" aria-hidden="true">🏆</span>
+			<div class="min-w-0">
+				<p class="font-bold">{$t('detail.achievementUnlocked')}</p>
+				<ul class="text-sm">
+					{#each data.unlockedAchievements as achievement (achievement.id)}
+						<li>
+							<a href="/achievements" class="link font-semibold">
+								{achievement.emoji}
+								{$t(achievement.titleKey)}
+							</a>
+						</li>
+					{/each}
+				</ul>
+			</div>
+			<button
+				class="btn btn-ghost btn-xs"
+				onclick={() => (achievementsDismissed = true)}
+				aria-label={$t('common.close')}
+			>
+				✕
+			</button>
+		</div>
+	</div>
+{/if}
 
 <section class="card surface mb-6 overflow-hidden">
 	<div class="grid lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">

@@ -225,6 +225,17 @@ export function computeAchievements(stats: UserAchievementStats): Achievement[] 
 	});
 }
 
+/** Ids unlocked now that were locked before - drives the celebration toast. */
+export function newlyUnlockedAchievements(
+	before: readonly Achievement[],
+	after: readonly Achievement[],
+): Achievement[] {
+	const unlockedBefore = new Set(
+		before.filter((achievement) => achievement.unlocked).map((achievement) => achievement.id),
+	);
+	return after.filter((achievement) => achievement.unlocked && !unlockedBefore.has(achievement.id));
+}
+
 export function summarizeAchievements(achievements: readonly Achievement[]): AchievementSummary {
 	const unlocked = achievements.filter((achievement) => achievement.unlocked).length;
 	return {

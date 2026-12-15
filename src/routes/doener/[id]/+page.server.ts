@@ -5,8 +5,10 @@ import { doenerRestaurants, doenerReviews, favorites } from '$lib/server/schema'
 import { and, eq, desc } from 'drizzle-orm';
 import { getImageUrls } from '$lib/server/backblaze';
 import { aggregateReviews } from '$lib/server/review-stats';
+import { achievementDefinitions } from '$lib/server/achievements';
+import type { TranslationKey } from '$lib/i18n/messages';
 
-export const load: PageServerLoad = async ({ params, locals, url }) => {
+export const load: PageServerLoad = async ({ params, locals, url, cookies }) => {
 	const restaurantId = parseInt(params.id);
 
 	if (isNaN(restaurantId)) {
@@ -58,6 +60,17 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		),
 	].filter((url): url is string => url !== null);
 
+	// One-shot celebration set by the review action, then cleared.
+	const flash = cookies.get('achievement_flash');
+	let unlockedAchievements: { id: string; emoji: string; titleKey: TranslationKey }[] = [];
+	if (flash) {
+		cookies.delete('achievement_flash', { path: '/' });
+		const ids = flash.split(',');
+		unlockedAchievements = achievementDefinitions
+			.filter((definition) => ids.includes(definition.id))
+			.map(({ id, emoji, titleKey }) => ({ id, emoji, titleKey }));
+	}
+
 	return {
 		restaurant: {
 			id: restaurant.id,
@@ -75,6 +88,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 		signedIn: Boolean(locals.user),
 		isFavorite,
 		photoUrls,
+		unlockedAchievements,
 		// Absolute URL for sharing and Open Graph tags.
 		shareUrl: url.origin + url.pathname,
 	};
