@@ -24,6 +24,11 @@ export default defineConfig({
 		port: 5188,
 	},
 	build: {
+		// Ship the latest ES to every browser: Oxc performs minimal transpiling
+		// instead of lowering to the Baseline Widely Available set
+		// (Chrome 111+, Safari 16.4+, ...). No browser-support policy is pinned
+		// in this repo, so the modern default is explicit here.
+		target: 'esnext',
 		// Keep the CSS payload small: lightningcss minifies and drops unused layers.
 		cssMinify: 'lightningcss',
 		reportCompressedSize: true,

@@ -10,6 +10,10 @@
 		"sourceMap": true,
 		"types": ["bun", "$app/types", "unplugin-icons/types/svelte"],
 		"strict": true,
+		// Latest ECMAScript everywhere: no downleveling in tsc or Vite.
+		"target": "esnext",
+		"lib": ["esnext", "DOM", "DOM.Iterable"],
+		"module": "esnext",
 		"moduleResolution": "bundler",
 		// TypeScript does not apply extension or directory-index resolution to
 		// package.json subpath imports, so mirror #lib as paths (Vite resolves
