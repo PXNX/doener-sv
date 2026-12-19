@@ -9,6 +9,9 @@ export default defineConfig({
 	// The e2e server runs one in-memory database, so tests share its state and
 	// run one at a time instead of racing each other.
 	workers: 1,
+	// The dev server compiles routes on demand; a cold page can take longer
+	// than Playwright's 30s default while the suite warms every route.
+	timeout: 60_000,
 	reporter: process.env.CI ? 'github' : 'html',
 	use: {
 		baseURL: `http://localhost:${PORT}`,
