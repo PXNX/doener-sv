@@ -10,7 +10,15 @@
 		"sourceMap": true,
 		"types": ["bun", "$app/types", "unplugin-icons/types/svelte"],
 		"strict": true,
-		"moduleResolution": "bundler"
+		"moduleResolution": "bundler",
+		// TypeScript does not apply extension or directory-index resolution to
+		// package.json subpath imports, so mirror #lib as paths (Vite resolves
+		// the imports field itself). $app/types comes from $app/tsconfig.
+		"paths": {
+			"#lib": ["./src/lib/index.ts"],
+			"#lib/*": ["./src/lib/*"],
+			"$app/types": ["./.svelte-kit/types/index.d.ts"]
+		}
 	},
 	"include": [
 		".svelte-kit/ambient.d.ts",

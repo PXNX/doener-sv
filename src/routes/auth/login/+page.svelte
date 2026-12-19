@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { building } from '$app/env';
 	import { page } from '$app/state';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 	import FluentFood20Filled from '~icons/fluent/food-20-filled';
 	import FluentAdd24Regular from '~icons/fluent/add-24-regular';
 	import FluentStar24Regular from '~icons/fluent/star-24-regular';

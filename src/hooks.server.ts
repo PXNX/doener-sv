@@ -1,7 +1,7 @@
 import { dev } from '$app/env';
 import { MN_DEV_AUTH } from '$app/env/private';
-import { validateSessionToken } from '$lib/server/auth';
-import { resolveLocale } from '$lib/i18n/messages';
+import { validateSessionToken } from '#lib/server/auth';
+import { resolveLocale } from '#lib/i18n/messages';
 import type { Handle } from '@sveltejs/kit/hooks';
 
 export const handle: Handle = async ({ event, resolve }) => {
@@ -46,5 +46,10 @@ export const handle: Handle = async ({ event, resolve }) => {
 		event.locals.session = null;
 	}
 
-	return resolve(event);
+	return resolve(event, {
+		// Set the right language on the server-rendered <html> so it isn't only
+		// corrected after hydration (screen readers and crawlers read it early).
+		transformPageChunk: ({ html }) =>
+			html.replace('<html lang="en"', `<html lang="${event.locals.locale}"`),
+	});
 };

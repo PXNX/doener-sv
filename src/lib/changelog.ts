@@ -19,6 +19,41 @@ export interface Release {
  */
 export const releases: Release[] = [
 	{
+		date: '2026-12-19',
+		title: 'Faster pages and a smoother map',
+		summary: 'Less to download, less waiting, and a map that keeps up with you.',
+		changes: [
+			{
+				kind: 'performance',
+				text: 'Search results and favorites load faster: review summaries are computed in the database instead of shuffling every review through the app.',
+			},
+			{
+				kind: 'performance',
+				text: 'Your favorites appear immediately when signed in - no more spinner before the cards show up.',
+			},
+			{
+				kind: 'performance',
+				text: 'The app downloads less: the legacy font fallback and unused styles are gone.',
+			},
+			{
+				kind: 'fixed',
+				text: 'Images that were already cached could stay invisible; they now show up right away.',
+			},
+			{
+				kind: 'changed',
+				text: 'The map shows a loading indicator, jumps to a place you searched for, and keeps your position when nothing changed.',
+			},
+			{
+				kind: 'added',
+				text: 'Admins get an overview page with live numbers: users, spots and reviews (plus this week and this month), a 14-day activity chart, rating distribution, top cities and contributors, and what needs attention.',
+			},
+			{
+				kind: 'fixed',
+				text: 'The cookie banner no longer covers the last buttons of a page or the mobile navigation.',
+			},
+		],
+	},
+	{
 		date: '2026-12-15',
 		title: 'Achievements and your profile',
 		summary: 'Your döner milestones and activity, now in one place.',

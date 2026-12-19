@@ -11,7 +11,7 @@ export function readLocalFavorites(): number[] {
 		if (!stored) return [];
 		const parsed: unknown = JSON.parse(stored);
 		if (!Array.isArray(parsed)) return [];
-		return parsed.map((id) => Number(id)).filter((id) => Number.isInteger(id));
+		return parsed.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0);
 	} catch {
 		return [];
 	}
@@ -38,18 +38,23 @@ export function clearLocalFavorites(): void {
 /**
  * Push guest favorites into the account once. Safe to call from several
  * places: the local list is cleared only after the server accepted it.
+ * Returns true when there was something to merge.
  */
-export async function mergeLocalFavoritesIntoAccount(): Promise<void> {
+export async function mergeLocalFavoritesIntoAccount(): Promise<boolean> {
 	const ids = readLocalFavorites();
-	if (ids.length === 0) return;
+	if (ids.length === 0) return false;
 	try {
 		const response = await fetch('/api/favorites', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ merge: ids }),
 		});
-		if (response.ok) clearLocalFavorites();
+		if (response.ok) {
+			clearLocalFavorites();
+			return true;
+		}
 	} catch {
 		// Keep them locally; the next signed-in visit tries again.
 	}
+	return false;
 }

@@ -1,22 +1,53 @@
 // src/routes/my-reviews/+page.server.ts
 import { fail, redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { db } from '$lib/server/db';
-import { doenerReviews, doenerRestaurants } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { doenerReviews, doenerRestaurants } from '#lib/server/schema';
 import { eq, desc, and } from 'drizzle-orm';
-import { getImageUrls } from '$lib/server/backblaze';
-import { refreshRestaurantRatingSummary } from '$lib/server/restaurant-stats';
+import { getImageUrls } from '#lib/server/backblaze';
+import { refreshRestaurantRatingSummary } from '#lib/server/restaurant-stats';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.user) {
 		throw redirect(302, `/auth/login?next=${encodeURIComponent(url.pathname)}`);
 	}
 
-	// Fetch user's reviews with restaurant info
+	// Fetch user's reviews with restaurant info. Only the columns the page
+	// renders are selected - the full review row is ~50 columns.
 	const userReviews = await db
 		.select({
-			review: doenerReviews,
-			restaurant: doenerRestaurants,
+			review: {
+				id: doenerReviews.id,
+				restaurantId: doenerReviews.restaurantId,
+				meatRating: doenerReviews.meatRating,
+				breadRating: doenerReviews.breadRating,
+				veggiesRating: doenerReviews.veggiesRating,
+				sauceRating: doenerReviews.sauceRating,
+				description: doenerReviews.description,
+				createdAt: doenerReviews.createdAt,
+				meatChicken: doenerReviews.meatChicken,
+				meatBeef: doenerReviews.meatBeef,
+				meatLamb: doenerReviews.meatLamb,
+				meatStyle: doenerReviews.meatStyle,
+				breadShape: doenerReviews.breadShape,
+				breadSesameSeeds: doenerReviews.breadSesameSeeds,
+				hasHerbalSauce: doenerReviews.hasHerbalSauce,
+				hasYoghurtSauce: doenerReviews.hasYoghurtSauce,
+				hasGarlicSauce: doenerReviews.hasGarlicSauce,
+				hasCocktailSauce: doenerReviews.hasCocktailSauce,
+				hasSpicySauce: doenerReviews.hasSpicySauce,
+				doenerSize: doenerReviews.doenerSize,
+				price: doenerReviews.price,
+				overallFlavorRating: doenerReviews.overallFlavorRating,
+				cleanlinessRating: doenerReviews.cleanlinessRating,
+			},
+			restaurant: {
+				id: doenerRestaurants.id,
+				name: doenerRestaurants.name,
+				city: doenerRestaurants.city,
+				country: doenerRestaurants.country,
+				doenerImage: doenerRestaurants.doenerImage,
+			},
 		})
 		.from(doenerReviews)
 		.innerJoin(doenerRestaurants, eq(doenerReviews.restaurantId, doenerRestaurants.id))

@@ -16,18 +16,22 @@
 	let error = $state(false);
 	let img: HTMLImageElement | undefined = $state();
 
-	// Single effect for cache check - runs once when img is bound
+	// One effect for both jobs, in this order: reset when the src actually
+	// changes, then trust the DOM for images that are already cached. Running
+	// them as separate effects reset `loaded` after the cache check on mount,
+	// leaving cached images invisible forever (no second load event).
+	// `lastSrc` starts empty on purpose: the first reset is a no-op because
+	// loaded/error are already false.
+	let lastSrc: string | null | undefined;
 	$effect(() => {
+		if (src !== lastSrc) {
+			lastSrc = src;
+			loaded = false;
+			error = false;
+		}
 		if (img?.complete && img.naturalHeight > 0) {
 			loaded = true;
 		}
-	});
-
-	// Reset on src change
-	$effect(() => {
-		void src;
-		loaded = false;
-		error = false;
 	});
 
 	const shouldShow = $derived(!!src && !error);

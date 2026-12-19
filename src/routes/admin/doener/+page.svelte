@@ -1,7 +1,7 @@
 <!-- src/routes/admin/doener/+page.svelte -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { formatDate } from '$lib/utils/format';
+	import { formatDate } from '#lib/utils/format';
 	import FluentDelete24Regular from '~icons/fluent/delete-24-regular';
 	import FluentEdit24Regular from '~icons/fluent/edit-24-regular';
 	import FluentEye24Regular from '~icons/fluent/eye-24-regular';
@@ -120,6 +120,8 @@
 										<img
 											src={restaurant.imageUrl}
 											alt="Döner at {restaurant.name}"
+											width="1024"
+											height="1024"
 											loading="lazy"
 											decoding="async"
 											class="size-10 shrink-0 rounded-lg object-cover"
@@ -195,13 +197,15 @@
 	<!-- Mobile: compact cards -->
 	<div class="space-y-3 lg:hidden">
 		{#each data.restaurants as restaurant (restaurant.id)}
-			<article class="card surface">
+			<article class="card surface defer-render [--defer-size:10rem]">
 				<div class="card-body gap-3 p-4">
 					<div class="flex gap-3">
 						{#if restaurant.imageUrl}
 							<img
 								src={restaurant.imageUrl}
 								alt="Döner at {restaurant.name}"
+								width="1024"
+								height="1024"
 								loading="lazy"
 								decoding="async"
 								class="size-16 shrink-0 rounded-xl object-cover"

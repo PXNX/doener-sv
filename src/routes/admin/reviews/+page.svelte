@@ -1,7 +1,7 @@
 <!-- src/routes/admin/reviews/+page.svelte -->
 <script lang="ts">
 	import { enhance } from '$app/forms';
-	import { formatDate } from '$lib/utils/format';
+	import { formatDate } from '#lib/utils/format';
 	import FluentChat24Regular from '~icons/fluent/chat-24-regular';
 	import FluentDelete24Regular from '~icons/fluent/delete-24-regular';
 	import FluentEye24Regular from '~icons/fluent/eye-24-regular';
@@ -89,6 +89,8 @@
 										<img
 											src={review.imageUrl}
 											alt="Döner at {review.restaurant.name}"
+											width="1024"
+											height="1024"
 											loading="lazy"
 											decoding="async"
 											class="size-10 shrink-0 rounded-lg object-cover"
@@ -165,13 +167,15 @@
 	<!-- Mobile: compact cards -->
 	<div class="space-y-3 lg:hidden">
 		{#each data.reviews as review (review.id)}
-			<article class="card surface">
+			<article class="card surface defer-render [--defer-size:10rem]">
 				<div class="card-body gap-3 p-4">
 					<div class="flex gap-3">
 						{#if review.imageUrl}
 							<img
 								src={review.imageUrl}
 								alt="Döner at {review.restaurant.name}"
+								width="1024"
+								height="1024"
 								loading="lazy"
 								decoding="async"
 								class="size-16 shrink-0 rounded-xl object-cover"

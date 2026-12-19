@@ -81,9 +81,14 @@
 	});
 
 	// Keep the pin in sync when the location is changed from the search box.
+	// Only recenter when the new point is off-screen, so clicking or dragging
+	// inside the map never fights the user's own pan.
 	$effect(() => {
 		if (marker && latitude != null && longitude != null) {
 			marker.setLatLng([latitude, longitude]);
+			if (map && !map.getBounds().contains([latitude, longitude])) {
+				map.panTo([latitude, longitude]);
+			}
 		}
 	});
 </script>

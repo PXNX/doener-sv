@@ -1,8 +1,8 @@
 <!-- src/routes/(authorized)/profile/+page.svelte -->
 <script lang="ts">
 	import type { PageData } from './$types';
-	import { locale, t } from '$lib/i18n';
-	import type { TranslationKey } from '$lib/i18n/messages';
+	import { locale, t } from '#lib/i18n';
+	import type { TranslationKey } from '#lib/i18n/messages';
 	import FluentChat24Regular from '~icons/fluent/chat-24-regular';
 	import FluentLocation24Regular from '~icons/fluent/location-24-regular';
 	import FluentTrophy24Regular from '~icons/fluent/trophy-24-regular';

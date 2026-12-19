@@ -1,12 +1,12 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { db } from '$lib/server/db';
-import { doenerRestaurants, doenerReviews, favorites } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { doenerRestaurants, doenerReviews, favorites } from '#lib/server/schema';
 import { and, eq, desc } from 'drizzle-orm';
-import { getImageUrls } from '$lib/server/backblaze';
-import { detailAggregateColumns, toDetailAggregate } from '$lib/server/detail-stats';
-import { achievementDefinitions } from '$lib/server/achievements';
-import type { TranslationKey } from '$lib/i18n/messages';
+import { getImageUrls } from '#lib/server/backblaze';
+import { detailAggregateColumns, toDetailAggregate } from '#lib/server/detail-stats';
+import { achievementDefinitions } from '#lib/server/achievements';
+import type { TranslationKey } from '#lib/i18n/messages';
 
 export const load: PageServerLoad = async ({ params, locals, url, cookies }) => {
 	const restaurantId = parseInt(params.id);
@@ -15,17 +15,13 @@ export const load: PageServerLoad = async ({ params, locals, url, cookies }) => 
 		throw error(400, 'Invalid restaurant ID');
 	}
 
-	const restaurant = await db.query.doenerRestaurants.findFirst({
-		where: eq(doenerRestaurants.id, restaurantId),
-	});
-
-	if (!restaurant) {
-		throw error(404, 'Restaurant not found');
-	}
-
-	// Only the review fields the page needs: ownership, photos, the latest
-	// price and the aggregate summary (computed by the database below).
-	const [reviews, aggregateRows] = await Promise.all([
+	// Everything below only depends on the id, so run the queries together:
+	// the page, the reviews (only the fields the page needs: ownership, photos,
+	// latest price), the SQL aggregate summary and the account favorite.
+	const [restaurant, reviews, aggregateRows, favoriteRow] = await Promise.all([
+		db.query.doenerRestaurants.findFirst({
+			where: eq(doenerRestaurants.id, restaurantId),
+		}),
 		db
 			.select({
 				userId: doenerReviews.userId,
@@ -40,7 +36,20 @@ export const load: PageServerLoad = async ({ params, locals, url, cookies }) => 
 			.select(detailAggregateColumns)
 			.from(doenerReviews)
 			.where(eq(doenerReviews.restaurantId, restaurantId)),
+		// Signed-in favorites live in the account, guest favorites stay local.
+		locals.user
+			? db.query.favorites.findFirst({
+					where: and(
+						eq(favorites.userId, locals.user.id),
+						eq(favorites.restaurantId, restaurantId),
+					),
+				})
+			: Promise.resolve(undefined),
 	]);
+
+	if (!restaurant) {
+		throw error(404, 'Restaurant not found');
+	}
 
 	const aggregateRow = aggregateRows[0];
 	const aggregate = aggregateRow && aggregateRow.n > 0 ? toDetailAggregate(aggregateRow) : null;
@@ -50,17 +59,7 @@ export const load: PageServerLoad = async ({ params, locals, url, cookies }) => 
 		? reviews.some((review) => review.userId === locals.user!.id)
 		: false;
 
-	// Signed-in favorites live in the account, guest favorites stay local.
-	const isFavorite = locals.user
-		? Boolean(
-				await db.query.favorites.findFirst({
-					where: and(
-						eq(favorites.userId, locals.user.id),
-						eq(favorites.restaurantId, restaurantId),
-					),
-				}),
-			)
-		: false;
+	const isFavorite = Boolean(favoriteRow);
 
 	// One storage lookup for the listing photo and every review photo.
 	const imageUrls = await getImageUrls([

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { locale, t } from '$lib/i18n';
+	import { locale, t } from '#lib/i18n';
 	import type { Component, Snippet } from 'svelte';
 	import FluentFood20Filled from '~icons/fluent/food-20-filled';
 	import FluentEmojiStuffedFlatbread from '~icons/fluent-emoji/stuffed-flatbread';
@@ -118,6 +118,11 @@
 					<ul
 						class="menu dropdown-content z-50 mt-1 w-full rounded-box bg-base-100 p-2 shadow-xl ring-1 ring-base-300"
 					>
+						<li>
+							<a href="/admin" aria-current={isActive('/admin', true) ? 'page' : undefined}>
+								{$t('admin.overview')}
+							</a>
+						</li>
 						<li>
 							<a
 								href="/admin/reviews"

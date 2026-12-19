@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { browser } from '$app/env';
-	import { locale, t } from '$lib/i18n';
-	import BackButton from '$lib/components/BackButton.svelte';
-	import PreviewImage from '$lib/components/PreviewImage.svelte';
-	import RadarChart from '$lib/components/RadarChart.svelte';
+	import { locale, t } from '#lib/i18n';
+	import BackButton from '#lib/components/BackButton.svelte';
+	import PreviewImage from '#lib/components/PreviewImage.svelte';
+	import RadarChart from '#lib/components/RadarChart.svelte';
 	import FluentStar20Filled from '~icons/fluent/star-20-filled';
 	import FluentLocation20Filled from '~icons/fluent/location-20-filled';
 	import FluentAdd24Regular from '~icons/fluent/add-24-regular';
@@ -14,8 +14,8 @@
 	import FluentChevronRight20Regular from '~icons/fluent/chevron-right-20-regular';
 	import FluentShare24Regular from '~icons/fluent/share-24-regular';
 	import type { PageData } from './$types';
-	import { formatDay } from '$lib/utils/format';
-	import { readLocalFavorites, writeLocalFavorites } from '$lib/client/favorites';
+	import { formatDay } from '#lib/utils/format';
+	import { readLocalFavorites, writeLocalFavorites } from '#lib/client/favorites';
 
 	let { data }: { data: PageData } = $props();
 
@@ -657,6 +657,8 @@
 						<img
 							src={photoUrl}
 							alt=""
+							width="1024"
+							height="1024"
 							loading="lazy"
 							decoding="async"
 							class="size-full object-cover"
@@ -679,6 +681,8 @@
 				<img
 					src={data.photoUrls[selectedPhoto]}
 					alt={$t('detail.photoAlt')}
+					width="1024"
+					height="1024"
 					class="max-h-[70vh] w-full rounded-xl bg-base-300 object-contain"
 				/>
 			{/if}
@@ -760,7 +764,7 @@
 
 					<div class="mt-4 grid gap-3 lg:grid-cols-2">
 						{#each reviews as review (review.id)}
-							<article class="rounded-2xl bg-slate-950/35 p-4">
+							<article class="defer-render rounded-2xl bg-slate-950/35 p-4 [--defer-size:14rem]">
 								<div class="flex items-start justify-between gap-3">
 									<div>
 										<p class="text-xs text-slate-500">{formatDate(review.createdAt)}</p>

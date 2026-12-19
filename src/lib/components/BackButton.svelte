@@ -1,7 +1,7 @@
 <!-- src/lib/components/BackButton.svelte -->
 <script lang="ts">
 	import FluentArrowLeft24Regular from '~icons/fluent/arrow-left-24-regular';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		href: string;

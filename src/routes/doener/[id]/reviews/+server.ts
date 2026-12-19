@@ -1,9 +1,9 @@
 import { json, error } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '$lib/server/db';
-import { doenerReviews } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { doenerReviews } from '#lib/server/schema';
 import { asc, count, desc, eq, sql } from 'drizzle-orm';
-import { getImageUrls } from '$lib/server/backblaze';
+import { getImageUrls } from '#lib/server/backblaze';
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;

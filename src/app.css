@@ -6,8 +6,9 @@
 	/* Only ship the components this app actually renders. */
 	exclude:
 		hover3d, kbd, megamenu, aura, countdown, divider, tab, tooltip, dock, carousel, skeleton,
-		fieldset, chat, toast, otp, diff, validator, mask, radio, stat, hovergallery, progress, stack,
-		breadcrumbs, textrotate, range, mockup, fileinput, indicator, radialprogress, fab, hero;
+		fieldset, chat, otp, diff, validator, mask, radio, stat, hovergallery, stack, breadcrumbs,
+		textrotate, range, mockup, fileinput, indicator, radialprogress, fab, hero, steps, filter, list,
+		rating, footer, drawer;
 }
 
 @plugin 'daisyui/theme' {
@@ -49,11 +50,17 @@
 	--font-sans: 'HPSimplified', system-ui, sans-serif;
 }
 
+/* Skip rendering work for off-screen list items until they scroll into view.
+   The intrinsic size keeps the scrollbar stable before a row has rendered;
+   override it per context with --defer-size. */
+@utility defer-render {
+	content-visibility: auto;
+	contain-intrinsic-size: auto none auto var(--defer-size, 150px);
+}
+
 @font-face {
 	font-family: 'HPSimplified';
-	src:
-		url('/fonts/HPSimplified.woff2') format('woff2'),
-		url('/fonts/HPSimplified.ttf') format('truetype');
+	src: url('/fonts/HPSimplified.woff2') format('woff2');
 	font-weight: 400;
 	font-style: normal;
 	font-display: swap;
@@ -72,6 +79,19 @@
 	select,
 	textarea {
 		font: inherit;
+	}
+}
+
+/* While the consent banner floats at the bottom, keep page actions (form
+   buttons, mobile nav) reachable instead of covered by it. Unlayered on
+   purpose: it must beat the pb-* utilities on <main>. */
+body.cookie-banner-open main {
+	padding-bottom: 13rem;
+}
+
+@media (min-width: 640px) {
+	body.cookie-banner-open main {
+		padding-bottom: 8rem;
 	}
 }
 

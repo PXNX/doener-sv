@@ -5,8 +5,8 @@
 	import FluentStar20Filled from '~icons/fluent/star-20-filled';
 	import FluentLocation20Filled from '~icons/fluent/location-20-filled';
 	import type { PageData } from './$types';
-	import { formatDate } from '$lib/utils/format';
-	import { t } from '$lib/i18n';
+	import { formatDate } from '#lib/utils/format';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		data: PageData;
@@ -89,7 +89,7 @@
 {:else}
 	<div class="grid gap-4 lg:grid-cols-2">
 		{#each data.reviews as review (review.id)}
-			<div class="flex min-w-0 flex-col gap-2">
+			<div class="defer-render flex min-w-0 flex-col gap-2 [--defer-size:12rem]">
 				<a
 					href={resolve('/doener/[id]', { id: String(review.restaurant.id) })}
 					class="card surface group flex-1 transition-colors hover:border-primary/50"
@@ -102,6 +102,8 @@
 									<img
 										src={review.imageUrl}
 										alt="Döner from {review.restaurant.name}"
+										width="1024"
+										height="1024"
 										loading="lazy"
 										decoding="async"
 										class="size-full object-cover"

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { superForm } from 'sveltekit-superforms';
 	import { valibotClient } from 'sveltekit-superforms/adapters/valibot';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 	import { createReviewSchema } from './schema';
-	import BackButton from '$lib/components/BackButton.svelte';
+	import BackButton from '#lib/components/BackButton.svelte';
 	import FluentCheckmark20Filled from '~icons/fluent/checkmark-20-filled';
 	import FluentImage20Filled from '~icons/fluent/image-20-filled';
 	import FluentCamera20Filled from '~icons/fluent/camera-20-filled';
@@ -1082,7 +1082,7 @@
 						rows="3"
 						placeholder="Share your thoughts about this döner..."
 						maxlength="200"
-						class="textarea w-full border-slate-600/30 bg-slate-700/50 text-white placeholder:text-gray-500"
+						class="textarea field-sizing-content w-full border-slate-600/30 bg-slate-700/50 text-white placeholder:text-gray-500"
 					></textarea>
 					<p class="text-xs text-gray-500">{$form.description?.length || 0}/200 characters</p>
 				</div>

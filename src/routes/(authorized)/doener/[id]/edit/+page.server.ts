@@ -2,15 +2,15 @@
 // This is for editing a döner LISTING (not a review)
 import { error, redirect, fail, isRedirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { db } from '$lib/server/db';
-import { doenerRestaurants, files } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { doenerRestaurants, files } from '#lib/server/schema';
 import { eq } from 'drizzle-orm';
 import { superValidate, message } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters/valibot';
 import { createDoenerSchema } from './schema';
-import { getImageUrl, uploadFileFromForm } from '$lib/server/backblaze';
+import { getSignedDownloadUrl, uploadFileFromForm } from '#lib/server/backblaze';
 import { randomUUID } from 'crypto';
-import { getCityFromCoordinates } from '$lib/server/geocode';
+import { getCityFromCoordinates } from '#lib/server/geocode';
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
 	if (!locals.user) {
@@ -65,7 +65,7 @@ export const load: PageServerLoad = async ({ params, locals, url }) => {
 			name: restaurant.name,
 			city: restaurant.city,
 			country: restaurant.country,
-			currentImageUrl: await getImageUrl(restaurant.image?.id ?? null),
+			currentImageUrl: restaurant.image ? getSignedDownloadUrl(restaurant.image.key) : null,
 		},
 		isAdmin: locals.user.isAdmin,
 	};

@@ -1,17 +1,17 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { db } from '$lib/server/db';
-import { doenerRestaurants, doenerReviews, files } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { doenerRestaurants, doenerReviews, files } from '#lib/server/schema';
 import { eq, and } from 'drizzle-orm';
-import { getImageUrl, uploadFileFromForm } from '$lib/server/backblaze';
+import { getImageUrl, uploadFileFromForm } from '#lib/server/backblaze';
 import { superValidate, message } from 'sveltekit-superforms';
 import type { InferInput } from 'valibot';
 import { valibot } from 'sveltekit-superforms/adapters/valibot';
 import { createReviewSchema } from './schema';
 import { randomUUID } from 'crypto';
-import { newlyUnlockedAchievements } from '$lib/server/achievements';
-import { loadUserStats } from '$lib/server/user-stats';
-import { refreshRestaurantRatingSummary } from '$lib/server/restaurant-stats';
+import { newlyUnlockedAchievements } from '#lib/server/achievements';
+import { loadUserStats } from '#lib/server/user-stats';
+import { refreshRestaurantRatingSummary } from '#lib/server/restaurant-stats';
 
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const account = locals.user!;
@@ -29,11 +29,16 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		throw error(404, 'Restaurant not found');
 	}
 
-	const existingReview = await db.query.doenerReviews.findFirst({
-		where: and(eq(doenerReviews.restaurantId, restaurantId), eq(doenerReviews.userId, account.id)),
-	});
-
-	const imageUrl = await getImageUrl(restaurant.doenerImage);
+	// Both only depend on the restaurant above - run them together.
+	const [existingReview, imageUrl] = await Promise.all([
+		db.query.doenerReviews.findFirst({
+			where: and(
+				eq(doenerReviews.restaurantId, restaurantId),
+				eq(doenerReviews.userId, account.id),
+			),
+		}),
+		getImageUrl(restaurant.doenerImage),
+	]);
 
 	// Editing reuses the same wizard, prefilled with the existing values. The
 	// stored row uses nulls where the schema applies defaults, and its image
@@ -172,9 +177,12 @@ export const actions: Actions = {
 			await db.insert(doenerReviews).values({ restaurantId, userId: account.id, ...values });
 		}
 
-		await refreshRestaurantRatingSummary(restaurantId);
-
-		const afterAchievements = (await loadUserStats(account.id)).achievements;
+		// The summary refresh and the achievement diff are independent.
+		const [, afterStats] = await Promise.all([
+			refreshRestaurantRatingSummary(restaurantId),
+			loadUserStats(account.id),
+		]);
+		const afterAchievements = afterStats.achievements;
 		const unlocked = newlyUnlockedAchievements(beforeAchievements, afterAchievements);
 		if (unlocked.length > 0) {
 			// Short-lived flash cookie; the detail page shows it once and clears it.

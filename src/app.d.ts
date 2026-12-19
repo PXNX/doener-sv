@@ -1,6 +1,6 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
-import type { Locale } from '$lib/i18n/messages';
+import type { Locale } from '#lib/i18n/messages';
 
 declare global {
 	namespace App {

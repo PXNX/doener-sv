@@ -149,7 +149,9 @@ export function topEntries(counts: Record<string, number>, total: number): Label
 function getMostCommon(counts: Record<string, number>): string | null {
 	const entries = Object.entries(counts);
 	if (entries.length === 0) return null;
-	return entries.reduce((a, b) => (a[1] > b[1] ? a : b))[0];
+	// Highest count wins; ties resolve alphabetically, the same way the SQL
+	// aggregates (topEntries and mode()) break them.
+	return entries.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
 }
 
 /**

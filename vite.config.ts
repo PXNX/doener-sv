@@ -9,11 +9,11 @@ export default defineConfig({
 		tailwindcss(),
 		sveltekit({
 			adapter: adapter({ runtime: 'bun1.x' }),
-			alias: { $lib: 'src/lib' },
 		}),
 		Icons({
 			compiler: 'svelte',
-			autoInstall: true,
+			// All icon sets are devDependencies; never write into node_modules.
+			autoInstall: false,
 			iconCustomizer(collection, icon, props) {
 				props.mode = 'url';
 			},

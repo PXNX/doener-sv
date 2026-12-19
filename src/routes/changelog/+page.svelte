@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { releases, type Change, type ChangeKind } from '$lib/changelog';
+	import { releases, type Change, type ChangeKind } from '#lib/changelog';
 	import FluentHistory24Regular from '~icons/fluent/history-24-regular';
 	import FluentChevronDown20Regular from '~icons/fluent/chevron-down-20-regular';
 	import FluentTag24Regular from '~icons/fluent/tag-24-regular';
@@ -102,7 +102,7 @@
 {:else}
 	<ul class="timeline timeline-vertical timeline-snap-icon max-md:timeline-compact">
 		{#each visibleReleases as release, index (release.date)}
-			<li>
+			<li class="defer-render [--defer-size:16rem]">
 				{#if index > 0}<hr class="bg-base-300" />{/if}
 				<div class="timeline-middle">
 					<span

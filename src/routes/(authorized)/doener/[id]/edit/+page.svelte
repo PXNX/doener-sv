@@ -3,8 +3,8 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { valibotClient } from 'sveltekit-superforms/adapters/valibot';
 	import { createDoenerSchema } from './schema';
-	import BackButton from '$lib/components/BackButton.svelte';
-	import LocationPicker from '$lib/components/maps/LocationPicker.svelte';
+	import BackButton from '#lib/components/BackButton.svelte';
+	import LocationPicker from '#lib/components/maps/LocationPicker.svelte';
 	import FluentEmojiStuffedFlatbread from '~icons/fluent-emoji/stuffed-flatbread';
 	import FluentCheckmark20Filled from '~icons/fluent/checkmark-20-filled';
 	import FluentImage20Filled from '~icons/fluent/image-20-filled';

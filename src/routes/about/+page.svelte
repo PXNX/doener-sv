@@ -1,9 +1,9 @@
 <!-- src/routes/about/+page.svelte -->
 <script lang="ts">
 	import type { Component } from 'svelte';
-	import { t } from '$lib/i18n';
-	import type { TranslationKey } from '$lib/i18n/messages';
-	import { releases } from '$lib/changelog';
+	import { t } from '#lib/i18n';
+	import type { TranslationKey } from '#lib/i18n/messages';
+	import { releases } from '#lib/changelog';
 	import FluentHistory24Regular from '~icons/fluent/history-24-regular';
 	import FluentFood20Filled from '~icons/fluent/food-20-filled';
 	import FluentBranchFork24Regular from '~icons/fluent/branch-fork-24-regular';

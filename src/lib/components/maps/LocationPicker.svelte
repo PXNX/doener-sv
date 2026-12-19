@@ -5,7 +5,7 @@
 	import FluentDismiss20Regular from '~icons/fluent/dismiss-20-regular';
 	import FluentMap24Regular from '~icons/fluent/map-24-regular';
 	import { browser } from '$app/env';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	interface NominatimPlace {
 		place_id: number;
@@ -38,6 +38,10 @@
 	let showResults = $state(false);
 	let isGettingLocation = $state(false);
 	let selectedAddress = $state('');
+	let locationMessage = $state('');
+
+	// Overlapping Nominatim requests must not apply stale results.
+	let searchController: AbortController | undefined;
 
 	// Default to Berlin if no location provided
 	const BERLIN_LAT = 52.52;
@@ -61,20 +65,26 @@
 	async function searchLocation() {
 		if (!searchQuery.trim()) return;
 
+		searchController?.abort();
+		const controller = new AbortController();
+		searchController = controller;
+
 		isSearching = true;
 		showResults = true;
 
 		try {
 			const response = await fetch(
 				`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(searchQuery)}&format=json&addressdetails=1&limit=5`,
-				{ headers: { 'Accept-Language': 'en' } },
+				{ headers: { 'Accept-Language': 'en' }, signal: controller.signal },
 			);
 			searchResults = await response.json();
 		} catch (error) {
+			// A newer search superseded this one; keep its results.
+			if (controller.signal.aborted) return;
 			console.error('Search failed:', error);
 			searchResults = [];
 		} finally {
-			isSearching = false;
+			if (searchController === controller) isSearching = false;
 		}
 	}
 
@@ -96,8 +106,9 @@
 	}
 
 	async function getCurrentLocation() {
+		locationMessage = '';
 		if (!navigator.geolocation) {
-			alert('Geolocation is not supported by your browser');
+			locationMessage = $t('location.unsupported');
 			return;
 		}
 
@@ -116,7 +127,7 @@
 			onLocationChange?.(latitude, longitude);
 			await reverseGeocode(latitude, longitude);
 		} catch {
-			alert('Unable to get your location. Please search or click on the map.');
+			locationMessage = $t('location.unavailable');
 		} finally {
 			isGettingLocation = false;
 		}
@@ -195,6 +206,12 @@
 			</button>
 		</div>
 
+		{#if locationMessage}
+			<p class="mt-2 rounded-lg bg-red-900/30 px-3 py-2 text-sm text-red-200" role="alert">
+				{locationMessage}
+			</p>
+		{/if}
+
 		<!-- Search Results -->
 		{#if showResults && searchResults.length > 0}
 			<div
@@ -251,7 +268,7 @@
 	<div class="overflow-hidden rounded-xl border-2 border-orange-500/40 bg-slate-900/50 shadow-xl">
 		<div class="h-100 w-full">
 			{#if browser}
-				{#await import('$lib/components/maps/InteractiveMap.svelte')}
+				{#await import('#lib/components/maps/InteractiveMap.svelte')}
 					<div class="flex h-full items-center justify-center">
 						<FluentMap24Regular class="size-12 animate-pulse text-orange-400/50" />
 					</div>

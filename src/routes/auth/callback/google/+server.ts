@@ -1,10 +1,10 @@
 // src/routes/auth/callback/google/+server.ts
 import { OAuth2RequestError } from 'arctic';
-import { google, generateSessionToken, createSession } from '$lib/server/auth';
-import { db } from '$lib/server/db';
+import { google, generateSessionToken, createSession } from '#lib/server/auth';
+import { db } from '#lib/server/db';
 import { eq } from 'drizzle-orm';
 import type { RequestHandler } from './$types';
-import { users } from '$lib/server/schema';
+import { users } from '#lib/server/schema';
 
 export const GET: RequestHandler = async ({ url, cookies }) => {
 	const code = url.searchParams.get('code');

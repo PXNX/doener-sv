@@ -23,13 +23,20 @@ export const users = pgTable('users', {
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
-export const sessions = pgTable('sessions', {
-	id: text('id').primaryKey(),
-	userId: text('user_id')
-		.notNull()
-		.references(() => users.id, { onDelete: 'cascade' }),
-	expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
-});
+export const sessions = pgTable(
+	'sessions',
+	{
+		id: text('id').primaryKey(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => users.id, { onDelete: 'cascade' }),
+		expiresAt: timestamp('expires_at', { withTimezone: true, mode: 'date' }).notNull(),
+	},
+	(table) => ({
+		// Deleting a user cascades into sessions.
+		userIdx: index('sessions_user_idx').on(table.userId),
+	}),
+);
 
 export const doenerRestaurants = pgTable(
 	'doener_restaurants',
@@ -77,6 +84,10 @@ export const doenerRestaurants = pgTable(
 		countryIdx: index('doener_restaurants_country_idx').on(table.country),
 		overallRatingIdx: index('doener_restaurants_overall_rating_idx').on(table.averageOverallRating),
 		nameIdx: index('doener_restaurants_name_idx').on(table.name),
+		// "My spots", author joins and the duplicate check on create.
+		addedByIdx: index('doener_restaurants_added_by_idx').on(table.addedBy),
+		// Bounding-box search around the user's coordinates.
+		locationIdx: index('doener_restaurants_location_idx').on(table.latitude, table.longitude),
 	}),
 );
 
@@ -155,6 +166,8 @@ export const doenerReviews = pgTable(
 			table.createdAt.desc(),
 		),
 		userIdx: index('doener_reviews_user_idx').on(table.userId),
+		// Admin list and other global "newest first" reads.
+		createdIdx: index('doener_reviews_created_idx').on(table.createdAt.desc()),
 		// Enforce one review per user and restaurant (the comment above used to
 		// promise this while only creating a plain index).
 		userRestaurantIdx: uniqueIndex('doener_reviews_user_restaurant_idx').on(
@@ -183,6 +196,8 @@ export const favorites = pgTable(
 		pk: primaryKey({ columns: [table.userId, table.restaurantId] }),
 		// Deleting a restaurant only needs this side of the pair.
 		restaurantIdx: index('favorites_restaurant_idx').on(table.restaurantId),
+		// "My favorites, newest first" walks the user's rows in order.
+		userCreatedIdx: index('favorites_user_created_idx').on(table.userId, table.createdAt),
 	}),
 );
 

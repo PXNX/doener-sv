@@ -7,10 +7,10 @@
 	import FluentEmojiStuffedFlatbread from '~icons/fluent-emoji/stuffed-flatbread';
 	import FluentLocation24Regular from '~icons/fluent/location-24-regular';
 	import type { PageData, ActionData } from './$types';
-	import type { DoenerRestaurantResult } from '$lib/types';
-	import type { TranslationKey } from '$lib/i18n/messages';
-	import { t } from '$lib/i18n';
-	import DoenerCard from '$lib/components/DoenerCard.svelte';
+	import type { DoenerRestaurantResult } from '#lib/types';
+	import type { TranslationKey } from '#lib/i18n/messages';
+	import { t } from '#lib/i18n';
+	import DoenerCard from '#lib/components/DoenerCard.svelte';
 
 	const sortValues = ['overall', 'meat', 'bread', 'veggies', 'sauce', 'distance'] as const;
 	type SortBy = (typeof sortValues)[number];
@@ -211,13 +211,18 @@
 		}
 	}
 
-	// Persist the search term and the filter selection between visits.
+	// Persist the search term and the filter selection between visits. Writes
+	// are debounced: serializing into localStorage on every keystroke blocks
+	// the main thread for no benefit.
+	let persistTimer: ReturnType<typeof setTimeout> | undefined;
 	$effect(() => {
-		setToStorage(STORAGE_KEYS.searchTerm, searchTerm);
-	});
-
-	$effect(() => {
-		setToStorage(STORAGE_KEYS.filters, { sortBy, ...filters });
+		const term = searchTerm;
+		const filterState = { sortBy, ...filters };
+		clearTimeout(persistTimer);
+		persistTimer = setTimeout(() => {
+			setToStorage(STORAGE_KEYS.searchTerm, term);
+			setToStorage(STORAGE_KEYS.filters, filterState);
+		}, 300);
 	});
 
 	// Keep results in sync with the latest action response or page data. An
@@ -456,7 +461,14 @@
 		</div>
 
 		{#if view === 'map'}
-			{#await import('$lib/components/maps/DiscoveryMap.svelte') then { default: DiscoveryMap }}
+			{#await import('#lib/components/maps/DiscoveryMap.svelte')}
+				<div
+					class="flex h-[420px] items-center justify-center rounded-2xl border border-base-300 bg-base-200/60"
+				>
+					<span class="loading loading-ring loading-lg text-primary"></span>
+					<span class="sr-only">{$t('map.loading')}</span>
+				</div>
+			{:then { default: DiscoveryMap }}
 				<DiscoveryMap restaurants={searchResults} />
 			{:catch}
 				<div class="alert alert-error" role="alert">

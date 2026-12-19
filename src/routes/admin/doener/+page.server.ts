@@ -1,21 +1,45 @@
 // src/routes/admin/doener/+page.server.ts
 import { redirect, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { db } from '$lib/server/db';
-import { doenerRestaurants, users, files } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { doenerRestaurants, users, files } from '#lib/server/schema';
 import { eq, desc } from 'drizzle-orm';
-import { getImageUrls } from '$lib/server/backblaze';
+import { getImageUrls } from '#lib/server/backblaze';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user?.isAdmin) {
 		throw redirect(302, '/');
 	}
 
-	// Fetch all döner listings with user info
+	// Fetch all döner listings with user info. Only the columns the admin
+	// table renders are selected, not the full rows of both tables.
 	const allRestaurants = await db
 		.select({
-			restaurant: doenerRestaurants,
-			user: users,
+			restaurant: {
+				id: doenerRestaurants.id,
+				name: doenerRestaurants.name,
+				city: doenerRestaurants.city,
+				country: doenerRestaurants.country,
+				latitude: doenerRestaurants.latitude,
+				longitude: doenerRestaurants.longitude,
+				breadShape: doenerRestaurants.breadShape,
+				breadHasSesame: doenerRestaurants.breadHasSesame,
+				breadFluffyInside: doenerRestaurants.breadFluffyInside,
+				breadCrispyOutside: doenerRestaurants.breadCrispyOutside,
+				meatType: doenerRestaurants.meatType,
+				meatProtein: doenerRestaurants.meatProtein,
+				meatSeasoning: doenerRestaurants.meatSeasoning,
+				onionLevel: doenerRestaurants.onionLevel,
+				krautLevel: doenerRestaurants.krautLevel,
+				hasYoghurtSauce: doenerRestaurants.hasYoghurtSauce,
+				hasGarlicSauce: doenerRestaurants.hasGarlicSauce,
+				reviewCount: doenerRestaurants.reviewCount,
+				averageOverallRating: doenerRestaurants.averageOverallRating,
+				createdAt: doenerRestaurants.createdAt,
+				updatedAt: doenerRestaurants.updatedAt,
+				doenerImage: doenerRestaurants.doenerImage,
+			},
+			user: { id: users.id, name: users.name, email: users.email },
 		})
 		.from(doenerRestaurants)
 		.innerJoin(users, eq(doenerRestaurants.addedBy, users.id))

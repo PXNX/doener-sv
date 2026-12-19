@@ -78,6 +78,7 @@ const english = {
 	'footer.privacy': 'Privacy',
 	'admin.reviews': 'Reviews',
 	'admin.doener': 'Döner listings',
+	'admin.overview': 'Overview',
 	'favorites.heading': 'My favorite döner spots',
 	'favorites.count': '{count} saved',
 	'favorites.clearAll': 'Clear all',
@@ -293,6 +294,9 @@ const english = {
 	'map.label': 'Map of döner spots',
 	'map.openSpot': 'Open spot',
 	'map.loadError': 'The map could not be loaded.',
+	'map.loading': 'Loading the map...',
+	'location.unsupported': 'Geolocation is not supported by your browser',
+	'location.unavailable': 'Unable to get your location. Please search or click on the map.',
 	'create.duplicateTitle': 'This spot may already exist',
 	'create.duplicateBody':
 		'Check these entries before adding a new one. If it is the same stand, review the existing spot instead.',
@@ -378,6 +382,7 @@ const german: Record<TranslationKey, string> = {
 	'footer.privacy': 'Datenschutz',
 	'admin.reviews': 'Bewertungen',
 	'admin.doener': 'Döner-Einträge',
+	'admin.overview': 'Übersicht',
 	'favorites.heading': 'Meine Lieblings-Dönerläden',
 	'favorites.count': '{count} gespeichert',
 	'favorites.clearAll': 'Alle löschen',
@@ -595,6 +600,10 @@ const german: Record<TranslationKey, string> = {
 	'map.label': 'Karte der Dönerläden',
 	'map.openSpot': 'Laden öffnen',
 	'map.loadError': 'Die Karte konnte nicht geladen werden.',
+	'map.loading': 'Karte wird geladen...',
+	'location.unsupported': 'Die Standortbestimmung wird von deinem Browser nicht unterstützt',
+	'location.unavailable':
+		'Dein Standort konnte nicht ermittelt werden. Suche bitte oder klicke auf die Karte.',
 	'create.duplicateTitle': 'Diesen Laden gibt es vielleicht schon',
 	'create.duplicateBody':
 		'Prüfe diese Einträge, bevor du einen neuen anlegst. Wenn es derselbe Laden ist, bewerte den bestehenden Eintrag.',

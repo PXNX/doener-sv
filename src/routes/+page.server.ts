@@ -1,12 +1,13 @@
 // src/routes/+page.server.ts
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { db } from '$lib/server/db';
-import { doenerRestaurants, doenerReviews } from '$lib/server/schema';
-import { and, or, sql, gte, inArray, desc, between } from 'drizzle-orm';
-import type { DoenerRestaurantResult } from '$lib/types';
-import { getImageUrls } from '$lib/server/backblaze';
-import { aggregateReviews, type AggregateData } from '$lib/server/review-stats';
+import { db } from '#lib/server/db';
+import { doenerRestaurants, doenerReviews } from '#lib/server/schema';
+import { and, or, sql, gte, inArray, between } from 'drizzle-orm';
+import type { DoenerRestaurantResult } from '#lib/types';
+import { getImageUrls } from '#lib/server/backblaze';
+import { EMPTY_AGGREGATE, type AggregateData } from '#lib/server/review-stats';
+import { cardAggregateColumns, toCardAggregate } from '#lib/server/card-stats';
 import {
 	boundingBox,
 	calculateDistance,
@@ -16,7 +17,7 @@ import {
 	parseSortBy,
 	type ReviewFilters,
 	type SortBy,
-} from '$lib/server/search';
+} from '#lib/server/search';
 
 const ratingSortColumns = {
 	overall: doenerRestaurants.averageOverallRating,
@@ -118,29 +119,26 @@ async function searchRestaurants(
 			restaurants = restaurants.slice(0, 50);
 		}
 
-		// Load every review for the candidate restaurants in one query, then
-		// aggregate in memory instead of one query per restaurant.
+		// Summarise the candidate restaurants in one grouped query instead of
+		// loading every review row and aggregating in memory.
 		const restaurantIds = restaurants.map((restaurant) => restaurant.id);
-		const allReviews =
+		const aggregateRows =
 			restaurantIds.length > 0
-				? await db.query.doenerReviews.findMany({
-						where: inArray(doenerReviews.restaurantId, restaurantIds),
-						orderBy: desc(doenerReviews.createdAt),
-					})
+				? await db
+						.select(cardAggregateColumns)
+						.from(doenerReviews)
+						.where(inArray(doenerReviews.restaurantId, restaurantIds))
+						.groupBy(doenerReviews.restaurantId)
 				: [];
-
-		const reviewsByRestaurant = new Map<number, typeof allReviews>();
-		for (const review of allReviews) {
-			const list = reviewsByRestaurant.get(review.restaurantId) ?? [];
-			list.push(review);
-			reviewsByRestaurant.set(review.restaurantId, list);
-		}
+		const aggregates = new Map(
+			aggregateRows.map((row) => [row.restaurantId, toCardAggregate(row)]),
+		);
 
 		const reviewFilterActive = hasReviewFilters(filters);
 		const matched: { restaurant: (typeof restaurants)[number]; aggregated: AggregateData }[] = [];
 
 		for (const restaurant of restaurants) {
-			const aggregated = aggregateReviews(reviewsByRestaurant.get(restaurant.id) ?? []);
+			const aggregated = aggregates.get(restaurant.id) ?? EMPTY_AGGREGATE;
 
 			if (reviewFilterActive && !matchesReviewFilters(aggregated, filters)) continue;
 			matched.push({ restaurant, aggregated });

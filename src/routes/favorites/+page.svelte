@@ -3,32 +3,39 @@
 	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { invalidateAll } from '$app/navigation';
 	import FluentEmojiGlowingStar from '~icons/fluent-emoji/glowing-star';
 	import FluentFood20Filled from '~icons/fluent/food-20-filled';
 	import FluentArrowRight24Regular from '~icons/fluent/arrow-right-24-regular';
 	import FluentDelete24Regular from '~icons/fluent/delete-24-regular';
 	import { resolve } from '$app/paths';
-	import { t } from '$lib/i18n';
-	import DoenerCard from '$lib/components/DoenerCard.svelte';
-	import type { DoenerRestaurantResult } from '$lib/types';
-	import {
-		readLocalFavorites,
-		writeLocalFavorites,
-		mergeLocalFavoritesIntoAccount,
-	} from '$lib/client/favorites';
+	import { t } from '#lib/i18n';
+	import DoenerCard from '#lib/components/DoenerCard.svelte';
+	import type { DoenerRestaurantResult } from '#lib/types';
+	import { readLocalFavorites, writeLocalFavorites } from '#lib/client/favorites';
+	import type { PageData } from './$types';
 
-	let favorites = $state<number[]>([]);
-	let isLoading = $state(true);
+	let { data }: { data: PageData } = $props();
+
+	// Guests: localStorage ids and cards fetched after mount.
+	let guestFavorites = $state<number[]>([]);
+	let guestRestaurants = $state<DoenerRestaurantResult[]>([]);
+	let guestLoading = $state(true);
+
 	let loadError = $state(false);
-	let restaurants: DoenerRestaurantResult[] = $state([]);
 	let clearDialog = $state<HTMLDialogElement>();
 
 	const signedIn = $derived(Boolean(page.data.user));
+	// Signed-in favorites are account data and come with the page load; after
+	// a merge or clear, invalidateAll() refreshes them.
+	const favorites = $derived(signedIn ? (data.favoriteIds ?? []) : guestFavorites);
+	const restaurants = $derived(signedIn ? (data.restaurants ?? []) : guestRestaurants);
+	const isLoading = $derived(!signedIn && guestLoading);
 
 	async function fetchFavoriteRestaurants(favoriteIds: number[]) {
 		if (favoriteIds.length === 0) {
-			isLoading = false;
-			restaurants = [];
+			guestLoading = false;
+			guestRestaurants = [];
 			return;
 		}
 
@@ -36,7 +43,7 @@
 			const response = await fetch(`/api/favorites?ids=${favoriteIds.join(',')}`);
 			if (response.ok) {
 				const data = await response.json();
-				restaurants = data.restaurants || [];
+				guestRestaurants = data.restaurants || [];
 			} else {
 				loadError = true;
 			}
@@ -44,25 +51,7 @@
 			console.error('Failed to fetch favorite restaurants:', error);
 			loadError = true;
 		} finally {
-			isLoading = false;
-		}
-	}
-
-	async function fetchAccountFavorites() {
-		try {
-			const response = await fetch('/api/favorites');
-			if (response.ok) {
-				const data = await response.json();
-				restaurants = data.restaurants || [];
-				favorites = restaurants.map((restaurant) => restaurant.id);
-			} else {
-				loadError = true;
-			}
-		} catch (error) {
-			console.error('Failed to fetch account favorites:', error);
-			loadError = true;
-		} finally {
-			isLoading = false;
+			guestLoading = false;
 		}
 	}
 
@@ -71,6 +60,7 @@
 			try {
 				const response = await fetch('/api/favorites', { method: 'DELETE' });
 				if (!response.ok) throw new Error(`Clear failed: ${response.status}`);
+				await invalidateAll();
 			} catch (error) {
 				console.error('Failed to clear favorites:', error);
 				loadError = true;
@@ -79,21 +69,21 @@
 			}
 		} else {
 			writeLocalFavorites([]);
+			guestFavorites = [];
+			guestRestaurants = [];
 		}
-		favorites = [];
-		restaurants = [];
 		clearDialog?.close();
 	}
 
 	onMount(() => {
 		if (!browser) return;
-		if (page.data.user) {
-			// First visit after signing in: adopt spots saved as a guest.
-			mergeLocalFavoritesIntoAccount().then(fetchAccountFavorites);
-		} else {
+		// Signed-in favorites come with the page load; the root layout merges
+		// guest favorites into the account and refreshes the data. Guests read
+		// their ids from localStorage and fetch the cards here.
+		if (!page.data.user) {
 			const loadedFavorites = readLocalFavorites();
-			favorites = loadedFavorites;
-			fetchFavoriteRestaurants(loadedFavorites);
+			guestFavorites = loadedFavorites;
+			void fetchFavoriteRestaurants(loadedFavorites);
 		}
 	});
 </script>

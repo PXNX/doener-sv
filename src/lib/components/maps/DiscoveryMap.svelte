@@ -3,8 +3,8 @@
 	import { onMount } from 'svelte';
 	import type * as Leaflet from 'leaflet';
 	import 'leaflet/dist/leaflet.css';
-	import type { DoenerRestaurantResult } from '$lib/types';
-	import { t } from '$lib/i18n';
+	import type { DoenerRestaurantResult } from '#lib/types';
+	import { t } from '#lib/i18n';
 
 	interface Props {
 		restaurants: DoenerRestaurantResult[];
@@ -72,10 +72,15 @@
 	});
 
 	// Redraw the pins whenever the results change (new search, filters, sort).
+	// Locale changes also re-run this effect ($t is reactive); skip those so the
+	// markers and the user's pan/zoom survive.
+	let lastPoints: DoenerRestaurantResult[] | undefined;
 	$effect(() => {
 		if (!ready || !leaflet || !map || !markersLayer) return;
 		const L = leaflet;
 		const current = points;
+		if (current === lastPoints) return;
+		lastPoints = current;
 
 		markersLayer.clearLayers();
 

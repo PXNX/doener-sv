@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
-	import { t } from '$lib/i18n';
+	import { t } from '#lib/i18n';
 
 	const STORAGE_KEY = 'doener_cookie_consent';
 
@@ -24,6 +24,13 @@
 		return () => window.removeEventListener('doener:cookie-settings', openSettings);
 	});
 
+	// The banner floats over the bottom of the page; reserve space for it so it
+	// never covers the last buttons of a form or the mobile navigation.
+	$effect(() => {
+		document.body.classList.toggle('cookie-banner-open', visible);
+		return () => document.body.classList.remove('cookie-banner-open');
+	});
+
 	function save(choice: { analytics: boolean; marketing: boolean }) {
 		try {
 			localStorage.setItem(
@@ -40,7 +47,7 @@
 
 {#if visible}
 	<div
-		class="fixed inset-x-0 bottom-0 z-50 p-3 sm:p-4"
+		class="fixed inset-x-0 bottom-0 z-50 p-3 transition-[translate,opacity] duration-300 ease-out starting:translate-y-4 starting:opacity-0 motion-reduce:transition-none sm:p-4"
 		role="region"
 		aria-label={$t('cookies.region')}
 	>

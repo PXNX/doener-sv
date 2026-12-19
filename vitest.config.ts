@@ -5,10 +5,11 @@ import Icons from 'unplugin-icons/vite';
 
 export default defineConfig({
 	plugins: [
-		sveltekit({ alias: { $lib: 'src/lib' } }),
+		sveltekit(),
 		Icons({
 			compiler: 'svelte',
-			autoInstall: true,
+			// All icon sets are devDependencies; never write into node_modules.
+			autoInstall: false,
 			iconCustomizer(collection, icon, props) {
 				props.mode = 'url';
 			},

@@ -1,8 +1,8 @@
 <!-- src/routes/(authorized)/my-spots/+page.svelte -->
 <script lang="ts">
 	import type { PageData } from './$types';
-	import { t } from '$lib/i18n';
-	import { formatDate } from '$lib/utils/format';
+	import { t } from '#lib/i18n';
+	import { formatDate } from '#lib/utils/format';
 	import FluentLocation20Filled from '~icons/fluent/location-20-filled';
 	import FluentStar20Filled from '~icons/fluent/star-20-filled';
 	import FluentAdd24Regular from '~icons/fluent/add-24-regular';
@@ -69,6 +69,8 @@
 								<img
 									src={spot.imageUrl}
 									alt="Döner from {spot.name}"
+									width="1024"
+									height="1024"
 									loading="lazy"
 									decoding="async"
 									class="size-full object-cover"

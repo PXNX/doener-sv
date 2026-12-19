@@ -6,9 +6,9 @@
 	import FluentCheckmark20Filled from '~icons/fluent/checkmark-20-filled';
 	import FluentImage20Filled from '~icons/fluent/image-20-filled';
 	import FluentLocation20Filled from '~icons/fluent/location-20-filled';
-	import BackButton from '$lib/components/BackButton.svelte';
-	import LocationPicker from '$lib/components/maps/LocationPicker.svelte';
-	import { t } from '$lib/i18n';
+	import BackButton from '#lib/components/BackButton.svelte';
+	import LocationPicker from '#lib/components/maps/LocationPicker.svelte';
+	import { t } from '#lib/i18n';
 	import type { PageData, ActionData } from './$types';
 
 	let { data, form: actionData }: { data: PageData; form: ActionData } = $props();

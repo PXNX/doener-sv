@@ -1,23 +1,38 @@
 // src/routes/admin/reviews/+page.server.ts
 import { redirect, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
-import { db } from '$lib/server/db';
-import { doenerReviews, doenerRestaurants, users } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { doenerReviews, doenerRestaurants, users } from '#lib/server/schema';
 import { eq, desc } from 'drizzle-orm';
-import { getImageUrls } from '$lib/server/backblaze';
-import { summarizeRatings } from '$lib/server/stats';
+import { getImageUrls } from '#lib/server/backblaze';
+import { refreshRestaurantRatingSummary } from '#lib/server/restaurant-stats';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.user?.isAdmin) {
 		throw redirect(302, '/');
 	}
 
-	// Fetch all reviews with restaurant and user info
+	// Fetch all reviews with restaurant and user info. Only the columns the
+	// table renders are selected, not the full rows of three tables.
 	const allReviews = await db
 		.select({
-			review: doenerReviews,
-			restaurant: doenerRestaurants,
-			user: users,
+			review: {
+				id: doenerReviews.id,
+				meatRating: doenerReviews.meatRating,
+				breadRating: doenerReviews.breadRating,
+				veggiesRating: doenerReviews.veggiesRating,
+				sauceRating: doenerReviews.sauceRating,
+				description: doenerReviews.description,
+				createdAt: doenerReviews.createdAt,
+			},
+			restaurant: {
+				id: doenerRestaurants.id,
+				name: doenerRestaurants.name,
+				city: doenerRestaurants.city,
+				country: doenerRestaurants.country,
+				doenerImage: doenerRestaurants.doenerImage,
+			},
+			user: { id: users.id, name: users.name, email: users.email },
 		})
 		.from(doenerReviews)
 		.innerJoin(doenerRestaurants, eq(doenerReviews.restaurantId, doenerRestaurants.id))
@@ -94,21 +109,9 @@ export const actions: Actions = {
 
 		await db.delete(doenerReviews).where(eq(doenerReviews.id, reviewIdNum));
 
-		// Update restaurant stats from the remaining reviews (only the rated columns).
-		const remainingReviews = await db
-			.select({
-				meatRating: doenerReviews.meatRating,
-				breadRating: doenerReviews.breadRating,
-				veggiesRating: doenerReviews.veggiesRating,
-				sauceRating: doenerReviews.sauceRating,
-			})
-			.from(doenerReviews)
-			.where(eq(doenerReviews.restaurantId, review.restaurantId));
-
-		await db
-			.update(doenerRestaurants)
-			.set({ ...summarizeRatings(remainingReviews), updatedAt: new Date() })
-			.where(eq(doenerRestaurants.id, review.restaurantId));
+		// Rebuild the restaurant summary with one SQL aggregate instead of
+		// loading every remaining review into the app.
+		await refreshRestaurantRatingSummary(review.restaurantId);
 
 		return { success: true };
 	},

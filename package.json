@@ -3,9 +3,13 @@
 	"private": true,
 	"version": "0.0.1",
 	"type": "module",
-	"packageManager": "bun@1.4.5",
+	"imports": {
+		"#lib": "./src/lib/index.ts",
+		"#lib/*": "./src/lib/*"
+	},
+	"packageManager": "bun@1.5.0",
 	"engines": {
-		"bun": "1.4.x"
+		"bun": ">=1.4.0"
 	},
 	"scripts": {
 		"dev": "bun --smol run --bun vite dev --host",
@@ -22,6 +26,7 @@
 		"verify:bun-image": "bun --smol scripts/verify-bun-image.ts",
 		"verify:bun-s3": "bun --smol scripts/verify-bun-s3.ts",
 		"verify:bun-auth": "bun --smol scripts/verify-bun-auth.ts",
+		"bench": "bun scripts/bench.ts",
 		"ci": "bun --smol run check && bun --smol lint && bun --smol fmt --check && bun --smol run test && bun --smol run build"
 	},
 	"devDependencies": {

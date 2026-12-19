@@ -17,7 +17,15 @@ export async function createMockDb(): Promise<MockDb> {
 	const client = new PGlite();
 	await client.waitReady;
 
-	const db = drizzle(client, { schema });
+	// MOCK_DB_LOG=1 prints every SQL statement to stderr, which the A/B
+	// performance harness (scripts/bench.ts) uses to count queries per request.
+	const db = drizzle(client, {
+		schema,
+		logger:
+			process.env.MOCK_DB_LOG === '1'
+				? { logQuery: (query) => console.error('[SQL]', query) }
+				: false,
+	});
 
 	const { apply } = await pushSchema(schema, db as unknown as Parameters<typeof pushSchema>[1]);
 	await apply();

@@ -1,10 +1,10 @@
 // src/routes/(authorized)/profile/+page.server.ts
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-import { db } from '$lib/server/db';
-import { users } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { users } from '#lib/server/schema';
 import { eq } from 'drizzle-orm';
-import { loadUserStats } from '$lib/server/user-stats';
+import { loadUserStats } from '#lib/server/user-stats';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.user) {

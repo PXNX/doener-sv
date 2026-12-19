@@ -2,9 +2,9 @@
 	import FluentChevronRight20Regular from '~icons/fluent/chevron-right-20-regular';
 	import FluentStar20Filled from '~icons/fluent/star-20-filled';
 	import FluentLocation20Filled from '~icons/fluent/location-20-filled';
-	import { t } from '$lib/i18n';
-	import type { TranslationKey } from '$lib/i18n/messages';
-	import type { DoenerRestaurantResult } from '$lib/types';
+	import { t } from '#lib/i18n';
+	import type { TranslationKey } from '#lib/i18n/messages';
+	import type { DoenerRestaurantResult } from '#lib/types';
 	import PreviewImage from './PreviewImage.svelte';
 
 	interface Props {
@@ -53,13 +53,13 @@
 <a
 	href="/doener/{restaurant.id}"
 	aria-label={$t('card.openRestaurant', { name: restaurant.name })}
-	class="group relative flex items-start gap-4 overflow-hidden rounded-2xl border border-base-300/60 bg-base-200/70 p-3 shadow-lg shadow-black/20 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/40 hover:bg-base-200 hover:shadow-xl hover:shadow-black/30 sm:p-4"
-	style="view-transition-name: restaurant-{restaurant.id}"
+	class="group defer-render relative flex items-start gap-4 overflow-hidden rounded-2xl border border-base-300/60 bg-base-200/70 p-3 shadow-lg shadow-black/20 transition-all duration-300 [--defer-size:9rem] hover:-translate-y-0.5 hover:border-primary/40 hover:bg-base-200 hover:shadow-xl hover:shadow-black/30 sm:p-4"
 >
 	<div class="relative h-32 w-32 shrink-0 overflow-hidden rounded-xl bg-slate-800 sm:h-36 sm:w-44">
 		<PreviewImage
 			src={restaurant.latestReviewImage ?? restaurant.doenerImage}
 			alt={restaurant.name}
+			priority={position !== undefined && position <= 2}
 			class="size-full rounded-none transition-transform duration-500 group-hover:scale-105"
 		/>
 		{#if position}

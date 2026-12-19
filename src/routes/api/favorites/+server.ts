@@ -1,81 +1,9 @@
 import { json } from '@sveltejs/kit';
 import type { RequestHandler } from './$types';
-import { db } from '$lib/server/db';
-import { doenerRestaurants, doenerReviews, favorites } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { doenerRestaurants, favorites } from '#lib/server/schema';
 import { and, desc, eq, inArray } from 'drizzle-orm';
-import { getImageUrls } from '$lib/server/backblaze';
-import { aggregateReviews } from '$lib/server/review-stats';
-
-/** Turn a list of restaurant ids into the card data the favorites page renders. */
-async function loadFavoriteRestaurants(restaurantIds: number[]) {
-	if (restaurantIds.length === 0) return [];
-
-	const dbRestaurants = await db
-		.select({
-			id: doenerRestaurants.id,
-			name: doenerRestaurants.name,
-			doenerImage: doenerRestaurants.doenerImage,
-			city: doenerRestaurants.city,
-			country: doenerRestaurants.country,
-			latitude: doenerRestaurants.latitude,
-			longitude: doenerRestaurants.longitude,
-			reviewCount: doenerRestaurants.reviewCount,
-		})
-		.from(doenerRestaurants)
-		.where(inArray(doenerRestaurants.id, restaurantIds));
-
-	// One query for all reviews and one for all images, regardless of how many
-	// favorites there are.
-	const reviews = await db.query.doenerReviews.findMany({
-		where: inArray(
-			doenerReviews.restaurantId,
-			dbRestaurants.map((restaurant) => restaurant.id),
-		),
-		orderBy: desc(doenerReviews.createdAt),
-	});
-
-	const reviewsByRestaurant = new Map<number, typeof reviews>();
-	for (const review of reviews) {
-		const list = reviewsByRestaurant.get(review.restaurantId) ?? [];
-		list.push(review);
-		reviewsByRestaurant.set(review.restaurantId, list);
-	}
-
-	const aggregatedRestaurants = dbRestaurants.map((restaurant) => ({
-		restaurant,
-		aggregated: aggregateReviews(reviewsByRestaurant.get(restaurant.id) ?? []),
-	}));
-
-	// Only the listing photo and the latest review photo are rendered per card.
-	const imageUrls = await getImageUrls(
-		aggregatedRestaurants.flatMap(({ restaurant, aggregated }) => [
-			restaurant.doenerImage,
-			aggregated.latestReviewImageId,
-		]),
-	);
-
-	const order = new Map(restaurantIds.map((id, index) => [id, index]));
-	return aggregatedRestaurants
-		.map(({ restaurant, aggregated }) => ({
-			id: restaurant.id,
-			name: restaurant.name,
-			doenerImage: restaurant.doenerImage ? (imageUrls.get(restaurant.doenerImage) ?? null) : null,
-			city: restaurant.city,
-			country: restaurant.country,
-			latitude: restaurant.latitude,
-			longitude: restaurant.longitude,
-			reviewCount: restaurant.reviewCount,
-			averageRating: aggregated.averageRating,
-			avgPrice: aggregated.avgPrice,
-			topProteins: aggregated.topProteins,
-			topSauces: aggregated.topSauces,
-			mostCommonMeatType: aggregated.mostCommonMeatType,
-			latestReviewImage: aggregated.latestReviewImageId
-				? (imageUrls.get(aggregated.latestReviewImageId) ?? null)
-				: null,
-		}))
-		.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
-}
+import { loadFavoriteRestaurants } from '#lib/server/favorites';
 
 export const GET: RequestHandler = async ({ url, locals, setHeaders }) => {
 	// Per-restaurant data changes rarely; let the browser reuse it briefly.
@@ -101,7 +29,10 @@ export const GET: RequestHandler = async ({ url, locals, setHeaders }) => {
 	const restaurantIds = idsParam
 		.split(',')
 		.map((id) => parseInt(id))
-		.filter((id) => !isNaN(id));
+		.filter((id) => !isNaN(id))
+		// Guests control this list; cap it so a crafted URL can't trigger a
+		// huge IN (...) and load unbounded review aggregates.
+		.slice(0, 100);
 
 	return json({ restaurants: await loadFavoriteRestaurants(restaurantIds) });
 };

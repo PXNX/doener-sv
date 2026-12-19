@@ -1,15 +1,15 @@
-import { db } from '$lib/server/db';
-import { doenerRestaurants, files } from '$lib/server/schema';
+import { db } from '#lib/server/db';
+import { doenerRestaurants, files } from '#lib/server/schema';
 import { fail, redirect } from '@sveltejs/kit';
 import { and, or, sql } from 'drizzle-orm';
 import { randomUUID } from 'crypto';
 import type { Actions, PageServerLoad } from './$types';
-import { uploadFileFromForm } from '$lib/server/backblaze';
+import { uploadFileFromForm } from '#lib/server/backblaze';
 import { superValidate, message } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters/valibot';
 import { createDoenerSchema } from './schema';
-import { getCityFromCoordinates } from '$lib/server/geocode';
-import { calculateDistance } from '$lib/server/search';
+import { getCityFromCoordinates } from '#lib/server/geocode';
+import { calculateDistance } from '#lib/server/search';
 
 function cleanRestaurantName(name: string): string {
 	return name.split(',')[0].trim();

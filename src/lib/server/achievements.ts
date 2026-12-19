@@ -2,7 +2,7 @@
  * Pure achievement logic. Kept free of database imports so it can be unit
  * tested directly and reused by every server load.
  */
-import type { TranslationKey } from '$lib/i18n/messages';
+import type { TranslationKey } from '#lib/i18n/messages';
 
 export interface ReviewStatInput {
 	meatRating: number;
