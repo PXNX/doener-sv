@@ -49,14 +49,15 @@ test.describe('reviews', () => {
 		// The redirect lands on the restaurant page again.
 		await page.waitForURL(/\/doener\/1$/);
 
-		const reviews = await (await request.get('/doener/1/reviews')).json();
+		// The endpoint is paginated: it returns { reviews, total, limit, offset }.
+		const { reviews } = await (await request.get('/doener/1/reviews')).json();
 		expect(reviews.some((review: { description: string }) => review.description === updated)).toBe(
 			true,
 		);
 	});
 
 	test('creates a review and deletes it again from my reviews', async ({ page, request }) => {
-		const before = (await (await request.get('/doener/4/reviews')).json()).length;
+		const before = (await (await request.get('/doener/4/reviews')).json()).total;
 
 		await open(page, '/doener/4/review');
 
@@ -73,7 +74,7 @@ test.describe('reviews', () => {
 
 		await expect(page.getByRole('button', { name: 'Delete: Wiener Döner Eck' })).toHaveCount(0);
 
-		const after = await (await request.get('/doener/4/reviews')).json();
-		expect(after).toHaveLength(before);
+		const after = (await (await request.get('/doener/4/reviews')).json()).total;
+		expect(after).toBe(before);
 	});
 });

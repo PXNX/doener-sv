@@ -26,7 +26,8 @@ export default defineConfig({
 	],
 	webServer: {
 		// Mock database and a signed-in viewer, so the suite needs no secrets.
-		command: 'MOCK_DB=1 MN_DEV_AUTH=user bun run dev',
+		// Admin is a superset of the normal role, so admin pages are covered too.
+		command: 'MOCK_DB=1 MN_DEV_AUTH=admin bun run dev',
 		url: `http://localhost:${PORT}`,
 		reuseExistingServer: !process.env.CI,
 		timeout: 120_000,

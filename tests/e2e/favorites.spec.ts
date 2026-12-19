@@ -14,7 +14,7 @@ test.describe('favorites', () => {
 		await request.delete('/api/favorites');
 	});
 
-	test('saves a spot to the account and keeps it across reloads', async ({ page }) => {
+	test('saves a spot to the account and keeps it across reloads', async ({ page, request }) => {
 		await open(page, '/doener/2');
 
 		const addButton = page.getByRole('button', { name: 'Add to favorites' });
@@ -24,7 +24,11 @@ test.describe('favorites', () => {
 		const removeButton = page.getByRole('button', { name: 'Remove from favorites' });
 		await expect(removeButton).toHaveAttribute('aria-pressed', 'true');
 
-		// A reload reads the state back from the account, not just page memory.
+		// A reload reads the state back from the account, not just page memory -
+		// but the save POST must have landed first (the button is optimistic).
+		await expect
+			.poll(async () => (await (await request.get('/api/favorites')).json()).restaurants.length)
+			.toBe(1);
 		await page.reload();
 		await page.waitForLoadState('networkidle');
 		await expect(page.getByRole('button', { name: 'Remove from favorites' })).toHaveAttribute(
@@ -34,9 +38,14 @@ test.describe('favorites', () => {
 
 		await open(page, '/favorites');
 		await expect(page.getByRole('link', { name: 'Open Döner Kebab Haus' })).toBeVisible();
+
+		// Account favorites are server-rendered: the card is in the HTML before
+		// any client JavaScript runs, instead of a spinner + fetch waterfall.
+		const html = await (await request.get('/favorites')).text();
+		expect(html).toContain('Open Döner Kebab Haus');
 	});
 
-	test('removes a spot again from the restaurant page', async ({ page }) => {
+	test('removes a spot again from the restaurant page', async ({ page, request }) => {
 		await open(page, '/doener/2');
 		await page.getByRole('button', { name: 'Add to favorites' }).click();
 		await page.getByRole('button', { name: 'Remove from favorites' }).click();
@@ -45,6 +54,11 @@ test.describe('favorites', () => {
 			'false',
 		);
 
+		// The remove click is dropped while a save is still pending; wait until
+		// the account agrees before reloading.
+		await expect
+			.poll(async () => (await (await request.get('/api/favorites')).json()).restaurants.length)
+			.toBe(0);
 		await page.reload();
 		await page.waitForLoadState('networkidle');
 		await expect(page.getByRole('button', { name: 'Add to favorites' })).toBeVisible();
