@@ -9,7 +9,6 @@ import { superValidate, message } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters/valibot';
 import { createDoenerSchema } from './schema';
 import { getSignedDownloadUrl, uploadFileFromForm } from '#lib/server/backblaze';
-import { randomUUID } from 'crypto';
 import { getCityFromCoordinates } from '#lib/server/geocode';
 
 export const load: PageServerLoad = async ({ params, locals, url }) => {
@@ -127,7 +126,7 @@ export const actions: Actions = {
 					return message(form, 'Failed to upload image', { status: 500 });
 				}
 
-				const fileId = randomUUID();
+				const fileId = crypto.randomUUID();
 				await db.insert(files).values({
 					id: fileId,
 					key: uploadResult.key,

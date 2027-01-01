@@ -1,5 +1,4 @@
 // src/lib/server/backblaze.ts
-import { randomUUID } from 'crypto';
 import {
 	BACKBLAZE_APPLICATION_KEY,
 	BACKBLAZE_BUCKET_NAME,
@@ -76,7 +75,7 @@ export async function uploadFile(buffer: Buffer): Promise<UploadResult> {
 		const processedBuffer = await processImageToWebP(buffer);
 
 		// Generate unique key with .webp extension
-		const uniqueKey = `${randomUUID()}.webp`;
+		const uniqueKey = `${crypto.randomUUID()}.webp`;
 
 		if (!isMockStorage()) {
 			await s3().write(uniqueKey, processedBuffer, {

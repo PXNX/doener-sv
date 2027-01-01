@@ -2,7 +2,6 @@ import { db } from '#lib/server/db';
 import { doenerRestaurants, files } from '#lib/server/schema';
 import { fail, redirect } from '@sveltejs/kit';
 import { and, or, sql } from 'drizzle-orm';
-import { randomUUID } from 'crypto';
 import type { Actions, PageServerLoad } from './$types';
 import { uploadFileFromForm } from '#lib/server/backblaze';
 import { superValidate, message } from 'sveltekit-superforms';
@@ -113,7 +112,7 @@ export const actions: Actions = {
 				return message(form, 'Failed to upload image', { status: 500 });
 			}
 
-			const fileId = randomUUID();
+			const fileId = crypto.randomUUID();
 			await db.insert(files).values({
 				id: fileId,
 				key: uploadResult.key,

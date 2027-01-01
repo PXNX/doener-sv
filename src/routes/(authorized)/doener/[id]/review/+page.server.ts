@@ -8,7 +8,6 @@ import { superValidate, message } from 'sveltekit-superforms';
 import type { InferInput } from 'valibot';
 import { valibot } from 'sveltekit-superforms/adapters/valibot';
 import { createReviewSchema } from './schema';
-import { randomUUID } from 'crypto';
 import { newlyUnlockedAchievements } from '#lib/server/achievements';
 import { loadUserStats } from '#lib/server/user-stats';
 import { refreshRestaurantRatingSummary } from '#lib/server/restaurant-stats';
@@ -108,7 +107,7 @@ export const actions: Actions = {
 			if (!uploadResult.success) {
 				return message(form, 'Failed to upload image', { status: 500 });
 			}
-			const fileId = randomUUID();
+			const fileId = crypto.randomUUID();
 			await db.insert(files).values({
 				id: fileId,
 				key: uploadResult.key,
