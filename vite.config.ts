@@ -25,6 +25,11 @@ export default defineConfig({
 	server: {
 		allowedHosts: true,
 		port: 5188,
+		watch: {
+			ignored: (path) =>
+				/[\\/](node_modules|\.git|build|dist|\.vercel)[\\/]/.test(path) ||
+				(path.includes('.svelte-kit') && !path.includes('paraglide')),
+		},
 	},
 	build: {
 		// Ship the latest ES to every browser: Oxc performs minimal transpiling
