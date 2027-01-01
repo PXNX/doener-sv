@@ -26,8 +26,13 @@
 		"verify:bun-image": "bun --smol scripts/verify-bun-image.ts",
 		"verify:bun-s3": "bun --smol scripts/verify-bun-s3.ts",
 		"verify:bun-auth": "bun --smol scripts/verify-bun-auth.ts",
-		"bench": "bun scripts/bench.ts",
-		"ci": "bun --smol run check && bun --smol lint && bun --smol fmt --check && bun --smol run test && bun --smol run build"
+		"bench": "bun --smol scripts/bench.ts",
+		"ci": "bun --smol run check && bun --smol lint && bun --smol fmt --check && bun --smol run test && bun --smol run build",
+		"fmt": "bun --smol fmt --no-script",
+		"format": "bun --smol run fmt",
+		"fmt:check": "bun --smol fmt --check --no-script",
+		"lint": "bun --smol lint --no-script",
+		"lint:fix": "bun --smol lint --fix --no-script"
 	},
 	"devDependencies": {
 		"@electric-sql/pglite": "0.6.3",
