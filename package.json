@@ -16,9 +16,9 @@
 		"build": "bun --smol run --bun vite build",
 		"preview": "bun --smol run --bun vite preview",
 		"prepare": "bun --smol run svelte-kit sync || echo ''",
-		"check": "bun --smol run svelte-kit sync && bun --smol run svelte-check --tsgo --tsconfig ./tsconfig.json",
-		"check:watch": "bun --smol run svelte-kit sync && bun --smol run svelte-check --tsgo --tsconfig ./tsconfig.json --watch",
-		"typecheck:ts6": "bun --smol run svelte-kit sync && bun --smol run tsc --project ./tsconfig.json --noEmit",
+		"check": "bun --smol run svelte-kit sync && bun --smol run svelte-typecheck --checker bun --tsconfig ./tsconfig.json",
+		"check:watch": "bun --smol run svelte-kit sync && bun --smol run svelte-typecheck --checker bun --tsconfig ./tsconfig.json --watch",
+		"typecheck:ts6": "bun --smol run svelte-kit sync && bun --smol check --no-script",
 		"verify": "bun --smol run check && bun --smol lint && bun --smol run test",
 		"test": "bun --smol run vitest run",
 		"test:watch": "bun --smol run vitest",
@@ -32,7 +32,8 @@
 		"format": "bun --smol run fmt",
 		"fmt:check": "bun --smol fmt --check --no-script",
 		"lint": "bun --smol lint --no-script",
-		"lint:fix": "bun --smol lint --fix --no-script"
+		"lint:fix": "bun --smol lint --fix --no-script",
+		"start": "./build/server"
 	},
 	"devDependencies": {
 		"@electric-sql/pglite": "0.6.3",
@@ -50,7 +51,6 @@
 		"@testing-library/svelte": "5.4.2",
 		"@types/bun": "1.4.5",
 		"@types/leaflet": "^1.9.23",
-		"@typescript/native": "npm:typescript@7.0.2",
 		"arctic": "3.7.0",
 		"daisyui": "5.8.3",
 		"drizzle-kit": "0.31.11",
@@ -58,13 +58,13 @@
 		"happy-dom": "^21.0.4",
 		"leaflet": "1.9.4",
 		"svelte": "5.60.2",
-		"svelte-check": "4.8.0",
 		"sveltekit-superforms": "3.1.0",
 		"tailwindcss": "4.3.5",
-		"typescript": "6.0.3",
 		"unplugin-icons": "24.0.1",
 		"valibot": "1.6.0",
 		"vite": "8.4.2",
-		"vitest": "5.1.2"
+		"vitest": "5.1.2",
+		"svelte-typecheck": "^0.11.2",
+		"@sveltejs/adapter-bun": "^1.1.0"
 	}
 }
