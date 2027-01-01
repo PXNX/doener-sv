@@ -31,6 +31,9 @@ export default defineConfig({
 				(path.includes('.svelte-kit') && !path.includes('paraglide')),
 		},
 	},
+	ssr: {
+		external: ['drizzle-orm', 'drizzle-kit'],
+	},
 	build: {
 		// Ship the latest ES to every browser: Oxc performs minimal transpiling
 		// instead of lowering to the Baseline Widely Available set
